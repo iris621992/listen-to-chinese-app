@@ -67,6 +67,7 @@ export default function ProfileEditor({ locale, initialName, initialAvatarPath }
       setName(cleanName);
       setSavedName(cleanName);
       setEditingName(false);
+      window.dispatchEvent(new Event("yunchinese:learner-profile-updated"));
       setNotice({ kind: "success", message: vi ? "Đã lưu tên hiển thị." : "Display name saved." });
     } catch {
       setNotice({ kind: "error", message: vi ? "Không thể lưu tên. Vui lòng đăng nhập lại và thử lại." : "Unable to save the name. Please sign in and try again." });
@@ -112,6 +113,7 @@ export default function ProfileEditor({ locale, initialName, initialAvatarPath }
       setAvatarSrc(!signedError && signed?.signedUrl ? signed.signedUrl : null);
       setFile(null);
       if (fileInput.current) fileInput.current.value = "";
+      window.dispatchEvent(new Event("yunchinese:learner-profile-updated"));
       setNotice({
         kind: "success",
         message: vi

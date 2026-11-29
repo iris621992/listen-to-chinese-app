@@ -89,3 +89,34 @@ test("avatar picker is activated by its image button, and save/cancel remain hid
   assert.match(css, /\.avatarEditButton:focus-visible/);
   assert.doesNotMatch(editor, /type="file"[\s\S]{0,400}className=\{styles\.input\}/);
 });
+
+
+test("header displays a verified learner name and private avatar with scoped fallbacks", async () => {
+  const [header, authLink, css, editor] = await Promise.all([
+    read("components/Header.tsx"),
+    read("components/LearnerAuthLink.tsx"),
+    read("components/Header.module.css"),
+    read("app/account/ProfileEditor.tsx"),
+  ]);
+  assert.match(header, /LearnerAuthLink/);
+  assert.match(authLink, /auth\.getUser\(\)/);
+  assert.match(authLink, /\.from\("profiles"\)/);
+  assert.match(authLink, /\.eq\("user_id", user\.id\)/);
+  assert.match(authLink, /\.select\("display_name,avatar_url"\)/);
+  assert.match(authLink, /user\.email\?\.split\("@"\)\[0\]/);
+  assert.match(authLink, /\.createSignedUrl\(path, 3600\)/);
+  assert.match(authLink, /path\?\.startsWith\(user\.id \+ "\/"\)/);
+  assert.match(authLink, /styles\.headerUserAvatar/);
+  assert.match(authLink, /styles\.headerUserFallback/);
+  assert.match(authLink, /styles\.headerUserName/);
+  assert.match(authLink, /hrefFor\(signedIn \? "\/account" : "\/login"\)/);
+  assert.match(authLink, /onAuthStateChange/);
+  assert.match(authLink, /setIdentity\(null\)/);
+  assert.match(css, /\.accountIdentityLink/);
+  assert.match(css, /\.headerUserName \{/);
+  assert.match(css, /text-overflow: ellipsis/);
+  const event = "yunchinese:learner-profile-updated";
+  assert.ok(authLink.includes(event));
+  assert.equal(editor.split(event).length - 1, 2, "saving both name and avatar refreshes header");
+  assert.doesNotMatch(authLink, /getPublicUrl|service_role|localStorage|user_metadata|auth\.admin/);
+});
