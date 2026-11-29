@@ -120,3 +120,32 @@ test("header displays a verified learner name and private avatar with scoped fal
   assert.equal(editor.split(event).length - 1, 2, "saving both name and avatar refreshes header");
   assert.doesNotMatch(authLink, /getPublicUrl|service_role|localStorage|user_metadata|auth\.admin/);
 });
+
+
+test("mobile drawer keeps account above navigation and language, without a bottom CTA", async () => {
+  const [header, css] = await Promise.all([
+    read("components/Header.tsx"),
+    read("components/Header.module.css"),
+  ]);
+  const drawer = header.slice(header.indexOf("{drawerOpen ? ("), header.indexOf("function LocalizedHeader"));
+  const headerIndex = drawer.indexOf("styles.drawerHead");
+  const accountIndex = drawer.indexOf("styles.drawerAccountBlock");
+  const navIndex = drawer.indexOf("styles.drawerNav");
+  const controlsIndex = drawer.indexOf("styles.drawerControls");
+  assert.ok(headerIndex >= 0 && headerIndex < accountIndex
+    && accountIndex < navIndex && navIndex < controlsIndex,
+    "expected Header > Account > Navigation > Language");
+  assert.match(drawer, /styles\.drawerBrand/);
+  assert.match(drawer, /className=\{styles\.drawerAccount\}/);
+  assert.match(drawer, /onNavigate=\{\(\) => setDrawerOpen\(false\)\}/);
+  assert.equal(drawer.match(/<LearnerAuthLink/g)?.length, 1);
+  assert.ok(drawer.indexOf("styles.drawerControl") > navIndex);
+  assert.doesNotMatch(drawer, /className=\{styles\.drawerSignIn\}/);
+  assert.match(css, /\.drawerAccountBlock/);
+  assert.match(css, /\.drawerAccount\.accountIdentityLink/);
+  assert.match(css, /\.drawerAccount \.headerUserName/);
+  assert.match(css, /text-overflow: ellipsis/);
+  assert.match(css, /\.drawerAccount::after/);
+  assert.match(css, /\.drawerControls \{ padding-top: 16px/);
+  assert.match(css, /@media \(max-width: 620px\)/);
+});

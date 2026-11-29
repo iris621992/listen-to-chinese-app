@@ -293,8 +293,14 @@ function HeaderContent({
           <button type="button" className={styles.drawerBackdrop} aria-label={labels.closeMenu} onClick={() => setDrawerOpen(false)} />
           <div ref={drawerPanelRef} className={styles.drawerPanel}>
             <div className={styles.drawerHead}>
-              <strong>YunChinese</strong>
+              <span className={styles.drawerBrand}>
+                <Image src="/brand/yunchinese-logo.png" alt="" width={36} height={36} />
+                <strong>YunChinese</strong>
+              </span>
               <button type="button" className={styles.drawerClose} aria-label={labels.closeMenu} onClick={() => setDrawerOpen(false)}><CloseIcon /></button>
+            </div>
+            <div className={styles.drawerAccountBlock}>
+              <LearnerAuthLink className={styles.drawerAccount} signIn={labels.signIn} account={labels.account} hrefFor={hrefFor} onNavigate={() => setDrawerOpen(false)} />
             </div>
             <nav aria-label={labels.menu} className={styles.drawerNav}>{primaryLinks}</nav>
             <div className={styles.drawerControls}>
@@ -307,7 +313,6 @@ function HeaderContent({
                   <ChevronDown />
                 </span>
               </label>
-              <LearnerAuthLink className={styles.drawerSignIn} signIn={labels.signIn} account={labels.account} hrefFor={hrefFor} onNavigate={() => setDrawerOpen(false)} />
             </div>
           </div>
         </div>

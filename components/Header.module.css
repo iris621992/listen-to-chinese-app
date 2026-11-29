@@ -12,3 +12,18 @@
   .signIn.accountIdentityLink { max-width: 175px; padding-inline: 9px; }
   .signIn .headerUserName { max-width: 112px; }
 }
+
+/* PR #56: mobile drawer — profile first, navigation second, locale last. */
+.drawerBrand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.drawerBrand img { width: 36px; height: 36px; flex: 0 0 auto; object-fit: contain; }
+.drawerAccountBlock { padding: 18px 0 16px; }
+.drawerAccount { width: 100%; min-height: 68px; max-width: 100%; padding: 11px 13px; gap: 12px; display: flex; align-items: center; justify-content: flex-start; min-width: 0; border: 1px solid #ded6c7; border-radius: 12px; background: #f7f0e2; color: #2d302a; font-weight: 750; overflow: hidden; }
+.drawerAccount:hover, .drawerAccount:focus-visible { background: #f1e6d3; }
+.drawerAccount.accountIdentityLink { max-width: 100%; justify-content: flex-start; }
+.drawerAccount .headerUserAvatar, .drawerAccount .headerUserFallback { width: 42px; height: 42px; flex: 0 0 42px; }
+.drawerAccount .headerUserFallback { color: #596a4e; background: #fffdf8; border: 1px solid #ded6c7; }
+.drawerAccount .headerUserName { max-width: none; flex: 1; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawerAccount::after { content: "›"; margin-inline-start: auto; flex: 0 0 auto; font-size: 24px; font-weight: 400; color: #596a4e; line-height: 1; }
+.drawerNav { border-top: 1px solid #ded6c7; padding: 14px 0; }
+.drawerControls { padding-top: 16px; border-top: 1px solid #ded6c7; }
+@media (max-width: 620px) { .drawerAccountBlock { padding: 16px 0 14px; } .drawerAccount { min-height: 64px; } }
