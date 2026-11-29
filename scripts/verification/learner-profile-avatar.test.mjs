@@ -57,3 +57,35 @@ test("UI stays in existing account and CI includes bounded regression suite", as
   assert.match(pkg.scripts["test:learner-profile-avatar"], /learner-profile-avatar\.test\.mjs/);
   assert.match(pkg.scripts.build, /test:learner-profile-avatar/);
 });
+
+
+test("saved profile defaults to read-only; editing is explicit, reversible, and collapses on save", async () => {
+  const editor = await read("app/account/ProfileEditor.tsx");
+  assert.match(editor, /const \[editingName, setEditingName\] = useState\(false\)/);
+  assert.match(editor, /const \[savedName, setSavedName\] = useState\(initialName\)/);
+  assert.match(editor, /!editingName \? \(/);
+  assert.match(editor, /editingName \? \(/);
+  assert.match(editor, /setEditingName\(true\)/);
+  assert.match(editor, /setSavedName\(cleanName\)/);
+  assert.match(editor, /setEditingName\(false\)/);
+  assert.match(editor, /onClick=\{cancelNameEdit\}/);
+  assert.match(editor, /Chỉnh sửa/);
+  assert.match(editor, /Hủy/);
+  assert.match(editor, /autoFocus/);
+});
+
+test("avatar picker is activated by its image button, and save/cancel remain hidden until a file is selected", async () => {
+  const [editor, css] = await Promise.all([
+    read("app/account/ProfileEditor.tsx"),
+    read("app/auth/auth.module.css"),
+  ]);
+  assert.match(editor, /fileInput\.current\?\.click\(\)/);
+  assert.match(editor, /className=\{styles\.avatarEditButton\}/);
+  assert.match(editor, /className=\{styles\.avatarCameraBadge\}/);
+  assert.match(editor, /file \? \(/);
+  assert.match(editor, /onClick=\{cancelAvatarEdit\}/);
+  assert.match(editor, /if \(fileInput\.current\) fileInput\.current\.value = ""/);
+  assert.match(css, /\.hiddenFileInput \{ display: none; \}/);
+  assert.match(css, /\.avatarEditButton:focus-visible/);
+  assert.doesNotMatch(editor, /type="file"[\s\S]{0,400}className=\{styles\.input\}/);
+});
