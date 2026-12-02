@@ -324,7 +324,12 @@ test("sections render full-width ordered copy with common ground, examples and c
     assert.equal((html.match(/data-comparison-contrast-examples="true"/g)??[]).length,1);
     assert.equal((html.match(/data-comparison-context-examples="true"/g)??[]).length,1);
     assert.ok(html.indexOf("Authored closing.")>html.indexOf("独立例句。"));
-    assert.doesNotMatch(html,/class="comparisonRowLabel"/);
+    const differencesRegion=html.split('data-comparison-section="differences"')[1]
+      .split('data-comparison-section="examples"')[0];
+    assert.doesNotMatch(differencesRegion,/class="comparisonRowLabel"/);
+    assert.doesNotMatch(differencesRegion,/role="table"/);
+    // Paired examples deliberately retain the existing aligned A/B grid.
+    assert.match(html,/class="comparisonRowLabel"/);
   }
   const css=await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.module.css");
   assert.match(css,/\.comparisonContentSections \{/);
