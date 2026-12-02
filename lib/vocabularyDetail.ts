@@ -120,6 +120,35 @@ export type VocabularyComparisonRow = {
   contentLocale: string;
 };
 
+export type VocabularyComparisonContentSection = {
+  sectionKey: string;
+  heading: string;
+  text: string;
+  contentLocale: string;
+};
+
+export function parseVocabularyComparisonSections(
+  value: unknown,
+  locale: string | null,
+): VocabularyComparisonContentSection[] {
+  if (!locale) return [];
+  return asArray(value).flatMap((item) => {
+    const row = asObject(item);
+    const localizations = row ? asObject(row.localizations) : null;
+    const localized = localizations ? asObject(localizations[locale]) : null;
+    const sectionKey = row ? stringValue(row.section_key) : null;
+    const heading = localized?.heading;
+    const text = localized?.text;
+    if (
+      !sectionKey || !/^[a-z][a-z0-9_]*$/u.test(sectionKey)
+      || typeof heading !== "string" || !heading.trim()
+      || typeof text !== "string" || !text.trim()
+    ) return [];
+    // Return accepted learner copy verbatim; never derive labels from section_key.
+    return [{ sectionKey, heading, text, contentLocale: locale }];
+  });
+}
+
 export type VocabularyComparisonContextExample = {
   chinese: string;
   pinyin: string;
@@ -167,6 +196,9 @@ export type VocabularyQuickDistinction = {
   targetUseWhen: string | null;
   contrastExamples: VocabularyQuickDistinctionContrastExample[];
   comparisonRows: VocabularyComparisonRow[];
+  // Absence retains the accepted v5/legacy mode and rendering.
+  presentationMode?: "table" | "sections";
+  contentSections?: VocabularyComparisonContentSection[];
   contextExamples: VocabularyComparisonContextExample[];
   closingNote: string | null;
   contentLocale: string | null;
@@ -503,6 +535,10 @@ function parseQuickDistinction(value: unknown, readingItemPublicId: string): Voc
       .map(parseQuickDistinctionContrastExample)
       .filter((item): item is VocabularyQuickDistinctionContrastExample => item !== null),
     comparisonRows: parseVocabularyComparisonRows(row.comparison_rows, contentLocale),
+    ...(row.presentation_mode === "table" || row.presentation_mode === "sections"
+      ? { presentationMode: row.presentation_mode } : {}),
+    ...(row.presentation_mode === "sections"
+      ? { contentSections: parseVocabularyComparisonSections(row.content_sections, contentLocale) } : {}),
     contextExamples: parseVocabularyContextExamples(row.context_examples, contentLocale),
     closingNote: stringValue(row.closing_note),
     contentLocale,

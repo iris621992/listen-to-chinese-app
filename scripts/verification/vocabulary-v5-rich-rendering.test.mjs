@@ -229,3 +229,111 @@ test("approved Knowledge PR #124 uses common differences/examples sections witho
   assert.match(css,/\.comparisonSectionHeading/);
   assert.match(css,/\.comparisonExamplesRegion \.comparisonContextExamples \.exampleItem/);
 });
+
+
+test("sections preserve authored ZH/VI/EN copy in public and draft parsers", async () => {
+  const source=await read("lib/vocabularyDetail.ts");
+  const draft=await read("lib/vocabularyDraftPreview.ts");
+  function loadForTest(sourceCode, name, resolve) {
+    const code=ts.transpileModule(sourceCode+"\nexport const __testQuick = "+name+";",{
+      compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
+    }).outputText;
+    const module={exports:{}};
+    vm.runInNewContext(code,{module,exports:module.exports,require:resolve});
+    return module.exports;
+  }
+  const publicModule=loadForTest(source,"parseQuickDistinction",name=>{
+    if(name==="@/lib/learnerLocaleRegistry")return {getLearnerLocale:()=>({code:"vi",fallbackLocaleCode:"en"})};
+    throw Error("Unexpected public dependency: "+name);
+  });
+  const draftModule=loadForTest(draft,"parseQuickDistinction",name=>{
+    if(name==="@/lib/vocabularyDetail")return publicModule;
+    throw Error("Unexpected draft dependency: "+name);
+  });
+  const localizations={
+    zh:{heading:"具体情况",text:"知道消息；不是“认识”一个人。"},
+    vi:{heading:"Trường hợp cụ thể",text:"Biết tin tức; không đồng nghĩa “quen biết”."},
+    en:{heading:"Specific context",text:"Know the news; not “know someone personally”."},
+  };
+  const section={section_key:"context",localizations};
+  for(const locale of ["zh","vi","en"]){
+    const raw={public_id:"quick-1",reading_item_public_id:"ri-1",target_expression:"认识",
+      content_locale:locale,presentation_mode:"sections",content_sections:[section],
+      comparison_rows:[],contrast_examples:[],context_examples:[],closing_note:"Note — "+locale};
+    const one=publicModule.__testQuick(raw,"ri-1");
+    const two=draftModule.__testQuick(raw,"ri-1","draft-quick");
+    for(const quick of [one,two]){
+      assert.ok(quick);
+      assert.equal(quick.presentationMode,"sections");
+      assert.equal(quick.contentSections.length,1);
+      assert.equal(quick.contentSections[0].sectionKey,"context");
+      assert.equal(quick.contentSections[0].heading,localizations[locale].heading);
+      assert.equal(quick.contentSections[0].text,localizations[locale].text);
+      assert.equal(quick.closingNote,"Note — "+locale);
+    }
+    const legacy=publicModule.__testQuick({...raw,presentation_mode:undefined,content_sections:undefined},"ri-1");
+    assert.equal(Object.hasOwn(legacy,"presentationMode"),false);
+    assert.equal(Object.hasOwn(legacy,"contentSections"),false);
+    const table=draftModule.__testQuick({...raw,presentation_mode:"table",content_sections:undefined},"ri-1","draft-quick");
+    assert.equal(table.presentationMode,"table");
+    assert.equal(Object.hasOwn(table,"contentSections"),false);
+  }
+  assert.equal(publicModule.parseVocabularyComparisonSections([{...section,section_key:"Bad.Key"}],"zh").length,0);
+  assert.equal(publicModule.parseVocabularyComparisonSections([section],"de").length,0);
+});
+
+test("sections render full-width ordered copy with common ground, examples and closing note",async()=>{
+  const React=require("react");
+  const support=await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx",name=>{
+    if(name.endsWith("VocabularyRichSupport.module.css"))
+      return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
+    if(name==="./VocabularyRichText")
+      return {__esModule:true,default:({text})=>React.createElement("span",null,text),
+        VocabularyRichInline:({text})=>React.createElement("span",null,text)};
+    return require(name);
+  });
+  const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
+    usageContext:"",socialContext:"",pragmaticExplanation:"",translationEquivalents:[],
+    collocations:[],classifiers:[],constructions:[],examples:[],lexicalRelations:[],
+    relatedWords:[],commonMistakes:[],memoryTip:"",knowledgeLinks:[],practiceLinks:[],quickDistinctions:[]};
+  const copy={
+    zh:["汉字特点","这是全文。"],
+    vi:["Đặc điểm chữ Hán","Đây là toàn văn."],
+    en:["Character distinction","This is the complete text."],
+  };
+  for(const locale of ["zh","vi","en"]){
+    const entry={publicId:"q",targetExpression:"认识",contentLocale:locale,participant:null,
+      learnerExplanation:"Common ground",sourceUseWhen:"",targetUseWhen:"",
+      presentationMode:"sections",contentSections:[
+        {sectionKey:"first",heading:copy[locale][0],text:copy[locale][1],contentLocale:locale},
+        {sectionKey:"second",heading:"Second heading",text:"Second full text.",contentLocale:locale},
+      ],comparisonRows:[],
+      contrastExamples:[{sourceExpression:"我知道",targetExpression:"我认识",sourcePinyin:"Wǒ zhīdào",targetPinyin:"Wǒ rènshi",sourceTranslation:"source",targetTranslation:"target"}],
+      contextExamples:[{chinese:"独立例句。",pinyin:"Dúlì lìjù.",translation:locale==="zh"?null:"Standalone translation."}],
+      closingNote:"Authored closing."};
+    const html=renderToStaticMarkup(React.createElement(support.default,{
+      item:{...empty,quickDistinctions:[entry]},sourceExpression:"知道",labels:{quickDistinction:"Word comparison"},
+    }));
+    assert.equal((html.match(/data-comparison-mode="sections"/g)??[]).length,1);
+    assert.equal((html.match(/data-comparison-content-section=/g)??[]).length,2);
+    assert.ok(html.indexOf(copy[locale][0])<html.indexOf("Second heading"),"section order");
+    assert.ok(html.includes(copy[locale][1]),"exact localized copy");
+    assert.ok(html.includes("Common ground"));
+    assert.equal((html.match(/data-comparison-section="differences"/g)??[]).length,1);
+    assert.equal((html.match(/data-comparison-section="examples"/g)??[]).length,1);
+    assert.equal((html.match(/data-comparison-contrast-examples="true"/g)??[]).length,1);
+    assert.equal((html.match(/data-comparison-context-examples="true"/g)??[]).length,1);
+    assert.ok(html.indexOf("Authored closing.")>html.indexOf("独立例句。"));
+    const differencesRegion=html.split('data-comparison-section="differences"')[1]
+      .split('data-comparison-section="examples"')[0];
+    assert.doesNotMatch(differencesRegion,/class="comparisonRowLabel"/);
+    assert.doesNotMatch(differencesRegion,/role="table"/);
+    // Paired examples deliberately retain the existing aligned A/B grid.
+    assert.match(html,/class="comparisonRowLabel"/);
+  }
+  const css=await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.module.css");
+  assert.match(css,/\.comparisonContentSections \{/);
+  assert.match(css,/\.comparisonContentSectionHeading \{/);
+  assert.match(css,/\.comparisonContentSectionText \{/);
+  assert.match(css,/\.comparisonRow \{[\s\S]*?grid-template-columns:/);
+});
