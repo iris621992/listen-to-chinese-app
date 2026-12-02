@@ -362,6 +362,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
               // New structured comparisons use the exact authored row inventory.
               // Keep the legacy rendering branch below byte-for-byte for 懂 and older entries.
               const hasExtendedComparison = distinction.comparisonRows.length > 0
+                || distinction.presentationMode === "sections"
                 || distinction.contextExamples.length > 0 || Boolean(distinction.closingNote);
               if (hasExtendedComparison) {
                 const zh = distinction.contentLocale === "zh";
@@ -408,6 +409,19 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
                               <div role="cell"><ComparisonInline text={row.sourceText} /></div>
                               <div role="cell"><ComparisonInline text={row.targetText} /></div>
                             </div>
+                          ))}
+                        </div>
+                      </section>
+                    ) : null}
+                    {distinction.presentationMode === "sections" && (distinction.contentSections?.length ?? 0) > 0 ? (
+                      <section className={styles.comparisonSection} data-comparison-section="differences" data-comparison-mode="sections">
+                        <h5 className={styles.comparisonSectionHeading}>{differencesLabel}</h5>
+                        <div className={styles.comparisonContentSections}>
+                          {distinction.contentSections!.map(section => (
+                            <article key={section.sectionKey} className={styles.comparisonContentSection} data-comparison-content-section={section.sectionKey}>
+                              <h6 className={styles.comparisonContentSectionHeading}><ComparisonInline text={section.heading} /></h6>
+                              <div className={styles.comparisonContentSectionText}><ComparisonInline text={section.text} /></div>
+                            </article>
                           ))}
                         </div>
                       </section>
