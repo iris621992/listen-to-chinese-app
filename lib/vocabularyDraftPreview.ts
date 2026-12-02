@@ -1,5 +1,9 @@
 import type { VocabularyCharacterOccurrence } from "@/lib/vocabularyCharacterDelivery";
-import { parseVocabularyComparisonRows, parseVocabularyContextExamples } from "@/lib/vocabularyDetail";
+import {
+  parseVocabularyComparisonRows,
+  parseVocabularyComparisonSections,
+  parseVocabularyContextExamples,
+} from "@/lib/vocabularyDetail";
 import type {
   VocabularyClassifier,
   VocabularyLexicalRelation,
@@ -235,6 +239,12 @@ function parseQuickDistinction(
           item !== null,
       ),
     comparisonRows: parseVocabularyComparisonRows(row.comparison_rows, stringValue(row.content_locale)),
+    ...(row.presentation_mode === "table" || row.presentation_mode === "sections"
+      ? { presentationMode: row.presentation_mode } : {}),
+    ...(row.presentation_mode === "sections"
+      ? { contentSections: parseVocabularyComparisonSections(
+          row.content_sections, stringValue(row.content_locale),
+        ) } : {}),
     contextExamples: parseVocabularyContextExamples(row.context_examples, stringValue(row.content_locale)),
     closingNote: stringValue(row.closing_note),
     contentLocale: stringValue(row.content_locale),
