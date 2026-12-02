@@ -616,6 +616,39 @@
   font-weight: 700;
   line-height: 1.55;
 }
+.comparisonContentSections {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle, #ddd2bb);
+  border-radius: 8px;
+}
+.comparisonContentSection {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 12px;
+  background: #f9f8f3;
+}
+.comparisonContentSection + .comparisonContentSection {
+  border-top: 1px solid var(--border-subtle, #ddd2bb);
+}
+.comparisonContentSectionHeading {
+  margin: 0;
+  color: var(--brand-brown, #7b603b);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.comparisonContentSectionText {
+  color: #304d34;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
 .comparisonExamplesRegion .comparisonRows {
   border-color: #ddd2bb;
 }
