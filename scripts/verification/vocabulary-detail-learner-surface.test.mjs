@@ -747,7 +747,7 @@ test("Vocabulary learner POS labels never expose raw surname code", async () => 
   const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
   assert.match(view, /surname:\s*\{ en: "Surname", vi: "Họ"/);
   assert.match(view, /const learnerPosLabel = posLabel\(/);
-  assert.match(view, /<span className=\{styles\.posLabel\}>\{learnerPosLabel\}<\/span>/);
+  assert.match(view, /<h2[\s\S]*?className=\{styles\.posLabel\}[\s\S]*?\{learnerPosLabel\}[\s\S]*?<\/h2>/);
   assert.doesNotMatch(view, /<span[^>]*>\{group\.posCode\}<\/span>/);
 });
 
