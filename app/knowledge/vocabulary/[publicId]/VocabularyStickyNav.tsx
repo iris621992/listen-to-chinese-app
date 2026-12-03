@@ -134,7 +134,9 @@ export default function VocabularyStickyNav({
       });
 
       if (visibleItems.length > 0) {
-        const threshold = offset + 116;
+        // Account for the actual compact navigation height when selecting the active POS.
+        const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
+        const threshold = Math.max(offset + 116, (compact?.getBoundingClientRect().bottom ?? 0) + 16);
         let current = visibleItems[0].item.href;
         for (const entry of visibleItems) {
           if (entry.target.getBoundingClientRect().top <= threshold) current = entry.item.href;

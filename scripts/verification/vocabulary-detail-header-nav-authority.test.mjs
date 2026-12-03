@@ -78,3 +78,36 @@ test("Demo v8.3.7 preserves in-page POS anchors and authored example content", a
   assert.match(rich, /<LearnerInline text=\{distinction\.sourceUseWhen!\} \/>/u);
   assert.match(rich, /<LearnerInline text=\{collocation\.learnerMeaning\} \/>/u);
 });
+
+
+test("POS groups are visible headings with unchanged canonical RI keys and per-POS display numbering", async () => {
+  const [view, css] = await Promise.all([
+    read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx"),
+    read("app/knowledge/vocabulary/[publicId]/VocabularyDetail.module.css"),
+  ]);
+  assert.match(view, /const posGroups = groupByPartOfSpeech\(pronunciation\.readingItems\)/u);
+  assert.match(view, /id=\{\x60pos-\$\{pronunciation\.publicId\}-\$\{group\.key\}\x60\}/u);
+  assert.match(view, /aria-labelledby=\{learnerPosLabel \? \x60pos-label-\$\{pronunciation\.publicId\}-\$\{group\.key\}\x60 : undefined\}/u);
+  assert.match(view, /<h2[\s\S]*?className=\{styles\.posLabel\}[\s\S]*?\{learnerPosLabel\}[\s\S]*?<\/h2>/u);
+  assert.match(view, /group\.items\.map\(\(item, itemIndex\) =>/u);
+  assert.match(view, /className=\{styles\.senseNum\}>\{itemIndex \+ 1\}/u);
+  assert.match(view, /key=\{item\.publicId\}/u);
+  assert.match(css, /\.page\[data-demo-v837="true"\] \.posSectionHead \{[\s\S]*?display: flex;[\s\S]*?background:/u);
+  assert.match(css, /\.page\[data-demo-v837="true"\] \.posLabel \{[\s\S]*?font-weight:/u);
+  assert.doesNotMatch(css, /\.page\[data-demo-v837="true"\] \.sectionTitle,\s*\.page\[data-demo-v837="true"\] \.posSectionHead/u);
+});
+
+test("POS anchors clear fixed navigation across desktop, phone, and short landscape", async () => {
+  const [view, css, nav] = await Promise.all([
+    read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx"),
+    read("app/knowledge/vocabulary/[publicId]/VocabularyDetail.module.css"),
+    read("app/knowledge/vocabulary/[publicId]/VocabularyStickyNav.tsx"),
+  ]);
+  assert.match(view, /anchors\.set\(group\.posCode, \x60#pos-\$\{pronunciationPublicId\}-\$\{group\.key\}\x60\)/u);
+  assert.match(view, /href=\{primaryPosAnchors\.get\(code\)\}/u);
+  assert.match(css, /\.page\[data-demo-v837="true"\] \.readingSection,\s*\.page\[data-demo-v837="true"\] \.posSection \{[\s\S]*?scroll-margin-top: 12rem;/u);
+  assert.match(css, /@media \(max-width: 620px\)[\s\S]*?scroll-margin-top: 11\.5rem;/u);
+  assert.match(css, /@media \(max-width: 900px\) and \(max-height: 520px\) and \(orientation: landscape\) \{[\s\S]*?scroll-margin-top: 5\.5rem;/u);
+  assert.match(nav, /document\.getElementById\(item\.href\.slice\(1\)\)/u);
+  assert.match(nav, /Math\.max\(offset \+ 116, \(compact\?\.getBoundingClientRect\(\)\.bottom \?\? 0\) \+ 16\)/u);
+});

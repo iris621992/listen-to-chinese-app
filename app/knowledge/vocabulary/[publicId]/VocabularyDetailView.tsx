@@ -372,10 +372,16 @@ export default function VocabularyDetailView({
                               key={`${pronunciation.publicId}-${group.key}`}
                               id={`pos-${pronunciation.publicId}-${group.key}`}
                               className={styles.posSection}
+                              aria-labelledby={learnerPosLabel ? `pos-label-${pronunciation.publicId}-${group.key}` : undefined}
                             >
                               {learnerPosLabel ? (
                                 <div className={styles.posSectionHead}>
-                                  <span className={styles.posLabel}>{learnerPosLabel}</span>
+                                  <h2
+                                    id={`pos-label-${pronunciation.publicId}-${group.key}`}
+                                    className={styles.posLabel}
+                                  >
+                                    {learnerPosLabel}
+                                  </h2>
                                   <span className={styles.posCount}>
                                     {group.items.length} {group.items.length === 1 ? labels.sense : labels.senses}
                                   </span>
