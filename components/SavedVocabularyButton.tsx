@@ -125,13 +125,13 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
         .eq("lexical_entry_id", entryId),
     ]);
     if (folderResult.error || memberResult.error) throw new Error("folders");
-    const owned = (folderResult.data ?? []).filter((folder) =>
+    const owned = ((folderResult.data ?? []) as Folder[]).filter((folder: Folder) =>
       folder.family_code === "vocabulary");
-    const ownedIds = new Set(owned.map((folder) => folder.id));
+    const ownedIds = new Set<string>(owned.map((folder: Folder) => folder.id));
     setFolders(owned);
-    setSelectedFolderIds((memberResult.data ?? [])
-      .map((item) => item.folder_id)
-      .filter((id) => ownedIds.has(id)));
+    setSelectedFolderIds(((memberResult.data ?? []) as { folder_id: string }[])
+      .map((item: { folder_id: string }) => item.folder_id)
+      .filter((id: string) => ownedIds.has(id)));
   }
 
   async function openPicker() {
@@ -228,7 +228,8 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
         .eq("user_id", uid).eq("family_code", "vocabulary")
         .eq("lexical_entry_id", entryId);
       if (membershipError) throw membershipError;
-      const currentIds = new Set((current ?? []).map((item) => item.folder_id));
+      const currentIds = new Set<string>(((current ?? []) as { folder_id: string }[])
+        .map((item: { folder_id: string }) => item.folder_id));
       const selectedSet = new Set(selectedFolderIds);
       const toAdd = selectedFolderIds.filter((id) => !currentIds.has(id));
       const toRemove = [...currentIds].filter((id) => !selectedSet.has(id));
