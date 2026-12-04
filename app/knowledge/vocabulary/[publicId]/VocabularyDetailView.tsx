@@ -282,7 +282,7 @@ export default function VocabularyDetailView({
               ) : null}
             </div>
             <div className={styles.headerActions}>
-              <SavedVocabularyButton publicId={detail.publicId} locale={interfaceLocaleCode} />
+              <SavedVocabularyButton publicId={detail.publicId} locale={interfaceLocaleCode} headword={detail.displayForm} />
               <KnowledgeLanguageToggle
                 value={knowledgeLanguage}
                 userLanguageLabel={knowledgeLanguageUserLabel(interfaceLocaleCode)}

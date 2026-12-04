@@ -59,3 +59,42 @@ test("non-destructive folder removal and destructive unsave have separate confir
   assert.match(pkg.scripts["test:saved-vocabulary-ui"], /learner-saved-vocabulary-ui-v1\.test\.mjs/);
   assert.match(pkg.scripts.build, /test:learner-account && npm run test:saved-vocabulary-ui &&/);
 });
+
+test("save button opens a folder picker before any vocabulary save", async () => {
+  const [source, styles, detail] = await Promise.all([
+    read("components/SavedVocabularyButton.tsx"),
+    read("components/SavedVocabularyButton.module.css"),
+    read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx"),
+  ]);
+  assert.match(source, /async function openPicker\(/);
+  assert.match(source, /setPickerOpen\(true\)/);
+  assert.match(source, /onClick=\{\(\) => \{ void openPicker\(\); \}\}/);
+  assert.match(source, /role="dialog" aria-modal="true"/);
+  assert.match(source, /type="search"/);
+  assert.match(source, /filteredFolders\.map/);
+  assert.match(source, /type="checkbox"/);
+  assert.match(source, /async function createFolder\(/);
+  assert.match(source, /async function saveSelection\(/);
+  assert.match(source, /onClick=\{\(\) => \{ void saveSelection\(\); \}\}/);
+  assert.match(source, /if \(toAdd\.length > 0\)/);
+  assert.match(source, /if \(toRemove\.length > 0\)/);
+  assert.match(source, /saved_library_vocabulary_folder_items/);
+  assert.match(source, /Tất cả từ đã lưu/);
+  assert.match(source, /family_code: "vocabulary"/);
+  assert.match(source, /async function unsave\(/);
+  assert.match(detail, /headword=\{detail\.displayForm\}/);
+  assert.match(styles, /@media \(max-width: 560px\)/);
+  assert.doesNotMatch(source, /service_role|localStorage|user_metadata/);
+});
+
+test("picker defers write until confirm and prevents unchecked folder-state mutation", async () => {
+  const button = await read("components/SavedVocabularyButton.tsx");
+  const open = button.split("async function openPicker()")[1].split("function closePicker()")[0];
+  assert.doesNotMatch(open, /from\("saved_library_vocabulary"\)\s*\.insert|\.insert\(\{/);
+  const save = button.split("async function saveSelection()")[1].split("async function unsave()")[0];
+  const saveInsert = save.indexOf('.insert({ user_id: userId, lexical_entry_id: entryId })');
+  const membershipInsert = save.indexOf('.insert(toAdd.map');
+  assert.ok(saveInsert >= 0 && membershipInsert > saveInsert);
+  assert.match(save, /if \(selectedFolderIds\.some\(\(id\) => !validIds\.has\(id\)\)\)/);
+  assert.match(save, /setState\("saved"\)/);
+});
