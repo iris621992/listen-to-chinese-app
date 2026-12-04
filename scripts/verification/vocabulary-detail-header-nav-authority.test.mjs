@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
 
 const read = (path) => readFile(path, "utf8");
 
@@ -110,4 +112,52 @@ test("POS anchors clear fixed navigation across desktop, phone, and short landsc
   assert.match(css, /@media \(max-width: 900px\) and \(max-height: 520px\) and \(orientation: landscape\) \{[\s\S]*?scroll-margin-top: 5\.5rem;/u);
   assert.match(nav, /document\.getElementById\(item\.href\.slice\(1\)\)/u);
   assert.match(nav, /Math\.max\(offset \+ 116, \(compact\?\.getBoundingClientRect\(\)\.bottom \?\? 0\) \+ 16\)/u);
+});
+
+test("Vocabulary POS/category label compatibility: approved codes render in both navigation modes without invisible links", async () => {
+  const [moduleSource, viewSource, stickySource] = await Promise.all([
+    read("lib/vocabularyPosLabels.ts"),
+    read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx"),
+    read("app/knowledge/vocabulary/[publicId]/VocabularyStickyNav.tsx"),
+  ]);
+  const transformed = ts.transpileModule(moduleSource, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const module = { exports: {} };
+  vm.runInNewContext(transformed, { module, exports: module.exports, Object });
+  const { posLabel, VOCABULARY_V5_APPROVED_POS_CODES } = module.exports;
+  assert.deepEqual(Array.from(VOCABULARY_V5_APPROVED_POS_CODES), [
+    "noun", "verb", "adjective", "numeral", "surname",
+  ], "Only the current Knowledge v5 approved codes are authoring authority");
+
+  const required = [
+    ["noun", "Danh từ", "Noun"],
+    ["verb", "Động từ", "Verb"],
+    ["adjective", "Tính từ", "Adjective"],
+    ["numeral", "Số từ", "Numeral"],
+    ["surname", "Họ", "Surname"],
+  ];
+  for (const [code, vi, en] of required) {
+    assert.equal(posLabel(code, "vi"), vi);
+    assert.equal(posLabel(code, "en"), en);
+    assert.ok(posLabel(code, "ar"), "missing locale must use the approved English label");
+  }
+  assert.equal(posLabel("numeral", "zh"), "数词");
+  assert.equal(posLabel("adverb", "vi"), "Phó từ", "existing legacy display must remain");
+  assert.equal(posLabel("surname", "ar"), "اسم عائلة", "existing Arabic label must remain");
+  assert.equal(posLabel("numeral", "ar"), "Numeral", "no fabricated Arabic semantic translation");
+  assert.equal(posLabel("unregistered_category", "vi"), "unregistered_category",
+    "unknown category remains visibly identifiable; never invent or coerce a POS");
+  assert.equal(posLabel("__proto__", "vi"), "__proto__",
+    "prototype properties must never masquerade as an approved code");
+  assert.equal(posLabel(null, "vi"), null);
+
+  assert.match(viewSource, /import \{ posLabel \} from "@\/lib\/vocabularyPosLabels"/u);
+  assert.doesNotMatch(viewSource, /const POS_LABELS\s*:/u);
+  assert.doesNotMatch(viewSource, /const posLabel\s*=/u);
+  // In-page anchors, sticky nav labels and headings use the identical function.
+  assert.match(viewSource, /label: posLabel\(code, interfaceLocaleCode\)/u);
+  assert.match(viewSource, /\{posLabel\(code, interfaceLocaleCode\)\}/u);
+  assert.match(viewSource, /const learnerPosLabel = posLabel\(/u);
+  assert.match(stickySource, /\{item\.label\}/u);
 });
