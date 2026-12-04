@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
 import styles from "./SavedVocabulary.module.css";
 
@@ -36,11 +36,7 @@ export default function SavedVocabularyManager({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ success: boolean; text: string } | null>(null);
 
-  useEffect(() => {
-    setFolders(initialFolders);
-    setMemberships(initialMemberships);
-    setWords(initialWords);
-  }, [initialFolders, initialMemberships, initialWords]);
+  // Successful writes update local state; route navigation remounts with fresh server data.
 
   async function write(action: (userId: string) => Promise<void>, success: string) {
     if (busy) return;
