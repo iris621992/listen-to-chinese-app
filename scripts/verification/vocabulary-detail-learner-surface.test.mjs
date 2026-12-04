@@ -471,14 +471,14 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(pronunciationMetaStyles, /font-size:\s*24px/);
   assert.match(pronunciationMetaStyles, /\.secondaryLine/);
   assert.match(pronunciationMetaStyles, /\.hanViet/);
-  assert.match(pronunciationMetaStyles, /font-size:\s*14\.5px/);
+  assert.match(pronunciationMetaStyles, /\.hanViet,\s*\n\.traditional\s*\{[^}]*font-size:\s*16px/s);
   assert.match(pronunciationMetaStyles, /\.traditional/);
-  // The alternate Traditional glyph is larger without changing the headword,
-  // Hán Việt, or labels. The smaller-screen size stays proportional.
+  // The alternate Traditional glyph stays larger than Hán Việt and labels,
+  // while small-screen typography remains legible.
   assert.match(pronunciationMeta, /data-script-variant=\{form\.scriptVariantCode \?\? undefined\}/);
   assert.ok(pronunciationMetaStyles.includes('.secondaryItem[data-script-variant="traditional"] .traditional'));
-  assert.match(pronunciationMetaStyles, /font-size:\s*16px/);
-  assert.match(pronunciationMetaStyles, /font-size:\s*15px/);
+  assert.match(pronunciationMetaStyles, /font-size:\s*18px/);
+  assert.match(pronunciationMetaStyles, /font-size:\s*17px/);
 
   assert.match(characterRail, /^"use client";/);
   assert.match(characterRail, /useState/);
