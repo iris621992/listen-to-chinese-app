@@ -137,6 +137,12 @@
   font-weight: 620;
 }
 
+/* Keep the Character glyph clear without changing the accepted Production Pinyin scale. */
+.characterFactLine:first-child .bigChinese {
+  font-size: 21px;
+  line-height: 1.45;
+}
+
 .bigChinese,
 .fallbackGlyph {
   font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
@@ -242,6 +248,7 @@
     gap: 7px;
     font-size: 14px;
   }
+
 }
 
 @media (max-width: 800px) and (min-width: 621px) and (min-height: 521px) {
