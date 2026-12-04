@@ -137,6 +137,16 @@
   font-weight: 620;
 }
 
+/* Tone marks must remain readable in the Character rail, independently of
+   ordinary Character facts and labels. */
+.characterFactLine .characterPinyin {
+  font-family: "Segoe UI", "Noto Sans", Arial, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+}
+
 .bigChinese,
 .fallbackGlyph {
   font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
@@ -241,6 +251,10 @@
     grid-template-columns: 70px minmax(0, 1fr);
     gap: 7px;
     font-size: 14px;
+  }
+
+  .characterFactLine .characterPinyin {
+    font-size: 22px;
   }
 }
 
