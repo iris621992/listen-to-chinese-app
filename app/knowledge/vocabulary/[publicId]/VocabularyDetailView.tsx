@@ -14,6 +14,7 @@ import VocabularyCharacterRail from "./VocabularyCharacterRail";
 import VocabularyPronunciationMeta from "./VocabularyPronunciationMeta";
 import VocabularyRichSupport, { LearnerInline } from "./VocabularyRichSupport";
 import VocabularyStickyNav from "./VocabularyStickyNav";
+import SavedVocabularyButton from "@/components/SavedVocabularyButton";
 import {
   knowledgeLanguageUserLabel,
   vocabularyDetailLabelsFor,
@@ -281,6 +282,7 @@ export default function VocabularyDetailView({
               ) : null}
             </div>
             <div className={styles.headerActions}>
+              <SavedVocabularyButton publicId={detail.publicId} locale={interfaceLocaleCode} />
               <KnowledgeLanguageToggle
                 value={knowledgeLanguage}
                 userLanguageLabel={knowledgeLanguageUserLabel(interfaceLocaleCode)}

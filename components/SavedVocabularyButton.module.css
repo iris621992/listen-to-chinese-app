@@ -1,0 +1,12 @@
+.wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.saveButton {
+  display: inline-flex; align-items: center; gap: 7px; justify-content: center;
+  min-height: 42px; padding: 8px 13px; border: 1px solid #b7c8b5; border-radius: 10px;
+  background: #f5f8f2; color: #355a40; font-size: .85rem; font-weight: 750; cursor: pointer;
+}
+.saveButton:hover { border-color: #6a8f70; background: #edf4e9; }
+.saveButton[data-saved="true"] { color: #8b493e; background: #fff2ec; border-color: #e4b5a6; }
+.saveButton:disabled { cursor: progress; opacity: .65; }
+.saveButton:focus-visible, .libraryLink:focus-visible { outline: 3px solid #9dbd91; outline-offset: 3px; }
+.libraryLink { color: #926447; font-size: .79rem; text-underline-offset: 3px; }
+.error { color: #9c3737; font-size: .78rem; width: 100%; }
