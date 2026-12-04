@@ -477,8 +477,8 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   // while small-screen typography remains legible.
   assert.match(pronunciationMeta, /data-script-variant=\{form\.scriptVariantCode \?\? undefined\}/);
   assert.ok(pronunciationMetaStyles.includes('.secondaryItem[data-script-variant="traditional"] .traditional'));
-  assert.match(pronunciationMetaStyles, /font-size:\s*18px/);
-  assert.match(pronunciationMetaStyles, /font-size:\s*17px/);
+  assert.match(pronunciationMetaStyles, /\.secondaryItem\[data-script-variant="traditional"\] \.traditional\s*\{\s*font-size:\s*24px/);
+  assert.match(pronunciationMetaStyles, /@media[^}]+\.secondaryItem\[data-script-variant="traditional"\] \.traditional\s*\{\s*font-size:\s*22px/s);
 
   assert.match(characterRail, /^"use client";/);
   assert.match(characterRail, /useState/);
@@ -492,6 +492,9 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(characterRail, /character\.strokeCount/);
   assert.match(characterRail, /CharacterWritingPreview/);
   assert.match(characterRail, /selectedOccurrenceKey/);
+  assert.match(characterRail, /className=\{styles\.characterPinyin\}/);
+  assert.match(characterRailStyles, /\.characterFactLine \.characterPinyin\s*\{[^}]*font-size:\s*23px/s);
+  assert.match(characterRailStyles, /@media[^}]+\.characterFactLine \.characterPinyin\s*\{\s*font-size:\s*22px/s);
   assert.match(characterRail, /return occurrence\.character\.structureFormula/);
   assert.doesNotMatch(characterRail, /structureCode\s*===\s*["']single["']/);
   assert.doesNotMatch(characterRail, /structureSingle|Single-component|Độc thể/);
