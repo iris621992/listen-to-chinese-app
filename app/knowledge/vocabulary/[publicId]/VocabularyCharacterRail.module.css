@@ -37,7 +37,7 @@
 .railSubtitle {
   margin: 5px 0 12px;
   color: #70766f;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -95,7 +95,7 @@
 .writingLabel {
   margin: 0 0 8px;
   color: #657066;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -122,7 +122,7 @@
   padding: 8px 0;
   border-top: 1px dashed #e5ddcf;
   color: #6c736c;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -133,7 +133,7 @@
 
 .characterFactLine strong {
   color: #39463b;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 620;
 }
 
@@ -150,13 +150,13 @@
 
 .structureValue {
   font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .attribution {
   margin: 8px 0 0;
   color: #686d65;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -173,7 +173,7 @@
   background: #f4f7f2;
   color: #425542;
   padding: 7px 10px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 680;
   text-decoration: none;
 }
@@ -208,7 +208,7 @@
 .writingUnavailable p {
   margin: 0;
   color: #5b6158;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
   text-align: center;
 }
@@ -224,7 +224,7 @@
   }
 
   .railSubtitle {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .characterSelectorButton {
@@ -240,7 +240,7 @@
   .characterFactLine {
     grid-template-columns: 70px minmax(0, 1fr);
     gap: 7px;
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 
@@ -250,7 +250,7 @@
   }
 
   .characterRail h2 {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .writingUnavailable {
@@ -283,7 +283,7 @@
   }
 
   .embedded .railSubtitle {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .embedded .characterSelector {
@@ -313,7 +313,7 @@
 
   .embedded .characterFactLine {
     grid-template-columns: 82px minmax(0, 1fr);
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .embedded .attribution {
