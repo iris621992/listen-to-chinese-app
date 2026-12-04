@@ -493,8 +493,9 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(characterRail, /CharacterWritingPreview/);
   assert.match(characterRail, /selectedOccurrenceKey/);
   assert.match(characterRail, /className=\{styles\.characterPinyin\}/);
-  assert.match(characterRailStyles, /\.characterFactLine \.characterPinyin\s*\{[^}]*font-size:\s*23px/s);
-  assert.match(characterRailStyles, /\.characterFactLine \.characterPinyin\s*\{\s*font-size:\s*22px/);
+  assert.match(characterRailStyles, /\.characterFactLine \.characterPinyin\s*\{[^}]*font-size:\s*20px/s);
+  assert.match(characterRailStyles, /\.characterFactLine \.characterPinyin\s*\{\s*font-size:\s*19px/);
+  assert.match(characterRailStyles, /\.characterFactLine:first-child \.bigChinese\s*\{[^}]*font-size:\s*21px/s);
   assert.match(characterRail, /return occurrence\.character\.structureFormula/);
   assert.doesNotMatch(characterRail, /structureCode\s*===\s*["']single["']/);
   assert.doesNotMatch(characterRail, /structureSingle|Single-component|Độc thể/);
