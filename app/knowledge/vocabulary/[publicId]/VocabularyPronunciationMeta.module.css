@@ -24,7 +24,7 @@
   gap: 9px;
   margin-top: 9px;
   color: #4e584f;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .secondaryItem {
@@ -37,14 +37,14 @@
 
 .secondaryLabel {
   color: #82877f;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 560;
 }
 
 .hanViet,
 .traditional {
   color: #475148;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 620;
   line-height: 1.45;
 }
@@ -57,13 +57,13 @@
 
 .traditional {
   font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 520;
 }
 
 .dot {
   color: #d3cabd;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 @media (max-width: 800px) and (min-width: 621px) and (min-height: 521px) {
@@ -79,7 +79,7 @@
 
   .hanViet,
   .traditional {
-    font-size: 14px;
+    font-size: 16px;
   }
 }
 
@@ -89,12 +89,12 @@
   margin-top: 0;
   gap: 14px;
   color: #6a716a;
-  font-size: 13px;
+  font-size: 16px;
 }
 .pronMeta[data-secondary-only="true"] .secondaryItem { gap: 4px; }
-.pronMeta[data-secondary-only="true"] .secondaryLabel { color: #6a716a; font-size: 13px; }
+.pronMeta[data-secondary-only="true"] .secondaryLabel { color: #6a716a; font-size: 16px; }
 .pronMeta[data-secondary-only="true"] .hanViet,
-.pronMeta[data-secondary-only="true"] .traditional { color: #33433a; font-size: 13px; font-weight: 750; }
+.pronMeta[data-secondary-only="true"] .traditional { color: #33433a; font-size: 16px; font-weight: 750; }
 
 /* Secondary Traditional glyphs need more room for complex strokes; keep
    Hán Việt and the label at their accepted sizes. */
@@ -105,7 +105,7 @@
 }
 @media (max-width: 620px), (max-width: 900px) and (max-height: 520px) {
   .pronMeta[data-secondary-only="true"] .secondaryItem[data-script-variant="traditional"] .traditional {
-    font-size: 15px;
+    font-size: 16px;
   }
 }
 
