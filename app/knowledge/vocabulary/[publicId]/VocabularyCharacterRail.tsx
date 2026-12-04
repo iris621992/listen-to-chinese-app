@@ -251,7 +251,7 @@ function CharacterSurface({
                 {selectedOccurrence.lexicalContextPronunciation ? (
                   <div className={styles.characterFactLine}>
                     <span>{previewLabels.pinyin}: </span>
-                    <strong className={styles.characterPinyin}>{selectedOccurrence.lexicalContextPronunciation}</strong>
+                    <strong>{selectedOccurrence.lexicalContextPronunciation}</strong>
                   </div>
                 ) : null}
 
