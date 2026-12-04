@@ -11,7 +11,7 @@
 }
 .eyebrow {
   color: var(--interactive-secondary);
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 750;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 .profileSection { border-top: 1px solid var(--border-subtle); margin: 22px 0 26px; padding-top: 20px; }
 .profileRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .profileDisplay { display: grid; gap: 5px; min-width: 0; }
-.profileCaption { font-weight: 750; font-size: .92rem; color: var(--text-secondary); margin: 0; }
+.profileCaption { font-weight: 750; font-size: .9375rem; color: var(--text-secondary); margin: 0; }
 .profileValue { color: var(--text-primary); font-size: 1.05rem; font-weight: 750; overflow-wrap: anywhere; }
 .editButton { border: 1px solid var(--border-strong); background: transparent; color: var(--interactive-secondary); padding: 8px 12px; border-radius: 9px; font-weight: 750; flex-shrink: 0; cursor: pointer; }
 .editButton:hover, .smallSecondaryButton:hover { background: var(--surface-subtle); }
@@ -69,10 +69,10 @@
 .avatarCameraBadge { position: absolute; bottom: -2px; right: -3px; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: var(--interactive-primary); color: var(--interactive-on-primary); border: 2px solid var(--surface-card); }
 .avatarEditButton:hover .avatarCameraBadge { background: var(--interactive-primary-hover); }
 .avatarText { min-width: 0; }
-.avatarHelp { color: var(--text-secondary); font-size: .83rem; margin: 4px 0 0; }
+.avatarHelp { color: var(--text-secondary); font-size: .9375rem; margin: 4px 0 0; }
 .hiddenFileInput { display: none; }
 .avatarPending { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle); display: grid; gap: 12px; }
-.avatarFileName { margin: 0; overflow-wrap: anywhere; font-size: .9rem; color: var(--text-primary); }
+.avatarFileName { margin: 0; overflow-wrap: anywhere; font-size: .9375rem; color: var(--text-primary); }
 .editButton:focus-visible, .avatarEditButton:focus-visible, .smallPrimaryButton:focus-visible, .smallSecondaryButton:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .editButton:disabled, .avatarEditButton:disabled, .smallPrimaryButton:disabled, .smallSecondaryButton:disabled { opacity: .55; cursor: not-allowed; }
 .button:disabled { cursor: not-allowed; opacity: .55; }
