@@ -748,7 +748,9 @@ test("Vocabulary learner uses the shared canonical-first, multi-glyph Character 
 
 test("Vocabulary learner POS labels never expose raw surname code", async () => {
   const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
-  assert.match(view, /surname:\s*\{ en: "Surname", vi: "Họ"/);
+  const posLabels = await read("lib/vocabularyPosLabels.ts");
+  assert.match(posLabels, /surname:\s*\{ en: "Surname", vi: "Họ"/);
+  assert.match(view, /import \{ posLabel \} from "@\/lib\/vocabularyPosLabels"/u);
   assert.match(view, /const learnerPosLabel = posLabel\(/);
   assert.match(view, /<h2[\s\S]*?className=\{styles\.posLabel\}[\s\S]*?\{learnerPosLabel\}[\s\S]*?<\/h2>/);
   assert.doesNotMatch(view, /<span[^>]*>\{group\.posCode\}<\/span>/);
@@ -758,7 +760,9 @@ test("Surname stays a category and navigation target but never appears as a POS 
   const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
   assert.match(view, /allPosCodes\.filter\(\(code\) => code !== "surname"\)\.map/);
   assert.match(view, /className=\{styles\.headerPosChip\}/);
-  assert.match(view, /surname:\s*\{ en: "Surname", vi: "Họ"/);
+  const posLabels = await read("lib/vocabularyPosLabels.ts");
+  assert.match(posLabels, /surname:\s*\{ en: "Surname", vi: "Họ"/);
+  assert.match(view, /import \{ posLabel \} from "@\/lib\/vocabularyPosLabels"/u);
   assert.match(view, /allPosCodes\.map\(\(code\) => \(/);
   assert.match(view, /const learnerPosLabel = posLabel\(/);
 });
