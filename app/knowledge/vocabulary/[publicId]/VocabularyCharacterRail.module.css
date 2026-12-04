@@ -137,15 +137,7 @@
   font-weight: 620;
 }
 
-/* Balance tone legibility with Character identity and compact fact labels. */
-.characterFactLine .characterPinyin {
-  font-family: "Segoe UI", "Noto Sans", Arial, sans-serif;
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 1.45;
-  letter-spacing: 0.005em;
-}
-
+/* Keep the Character glyph clear without changing the accepted Production Pinyin scale. */
 .characterFactLine:first-child .bigChinese {
   font-size: 21px;
   line-height: 1.45;
@@ -257,9 +249,6 @@
     font-size: 14px;
   }
 
-  .characterFactLine .characterPinyin {
-    font-size: 19px;
-  }
 }
 
 @media (max-width: 800px) and (min-width: 621px) and (min-height: 521px) {
