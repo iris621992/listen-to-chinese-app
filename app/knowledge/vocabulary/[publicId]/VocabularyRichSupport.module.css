@@ -35,7 +35,7 @@
 .sourceRelationContext {
   margin-top: 6px;
   color: #576159;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -86,13 +86,13 @@
 .examplePinyin {
   margin-top: 1px;
   color: #a25f3c;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
 .exampleTranslation {
   color: #6a716a;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -107,7 +107,7 @@
   width: fit-content;
   cursor: pointer;
   color: #526153;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 650;
   list-style: none;
 }
@@ -119,7 +119,7 @@
 .translationDetails summary::before {
   content: "⌄";
   color: #6f8062;
-  font-size: 15px;
+  font-size: 16px;
   transform: translateY(-1px);
 }
 
@@ -135,7 +135,7 @@
   border-radius: 999px;
   background: #f0f3ed;
   color: #657162;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .translationList {
@@ -158,19 +158,19 @@
 .translationContext {
   min-width: 0;
   color: #576159;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.65;
 }
 .translationMismatch {
   grid-column: 1 / -1;
   min-width: 0;
   color: #576159;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .translationItem strong {
   color: #37453a;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
 }
 
@@ -178,7 +178,7 @@
 .translationItem small {
   margin: 0;
   color: #6b716a;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -201,7 +201,7 @@
 
 .constructionExampleLabel {
   color: #657066;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -218,7 +218,7 @@
   padding: 4px 0;
   color: #536a55;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 680;
   cursor: pointer;
 }
@@ -241,7 +241,7 @@
 }
 
 .constructionPattern {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 680;
   line-height: 1.55;
 }
@@ -254,7 +254,7 @@
 .practiceItem p {
   margin: 0;
   color: #5e655e;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -275,14 +275,14 @@
 }
 
 .collocationExpression {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   line-height: 1.5;
 }
 
 .collocationMeaning {
   color: #6a716a;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -313,7 +313,7 @@
 .distinctionIntro {
   margin: 0;
   color: #565e57;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.62;
 }
 
@@ -346,7 +346,7 @@
 .distinctionUse {
   margin: 5px 0 0;
   color: #5c635d;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -363,14 +363,14 @@
   gap: 2px;
   color: #344137;
   font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
 .distinctionPinyin {
   color: #a25f3c;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -378,7 +378,7 @@
 .distinctionTranslation {
   color: #737972;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -408,7 +408,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -439,7 +439,7 @@
 .mistakePinyin {
   color: #a25f3c;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -447,7 +447,7 @@
 .mistakeTranslation {
   color: #737972;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -498,14 +498,14 @@
   background: #f4f5f1;
   padding: 3px 7px;
   color: #6a7169;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 .relationItem strong,
 .practiceItem strong {
   color: #39463b;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   line-height: 1.5;
 }
@@ -612,7 +612,7 @@
   border: 1px solid #ddd2bb;
   border-radius: 8px;
   padding: 7px 11px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.55;
 }
@@ -636,7 +636,7 @@
 .comparisonContentSectionHeading {
   margin: 0;
   color: var(--brand-brown, #7b603b);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -644,7 +644,7 @@
 }
 .comparisonContentSectionText {
   color: #304d34;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -678,7 +678,7 @@
 .comparisonRow > * {
   min-width: 0;
   padding: 11px 12px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.65;
   font-weight: 400;
   white-space: pre-wrap;
@@ -717,7 +717,7 @@
   margin: 0;
   padding: 4px 2px 0;
   color: #394f45;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -762,7 +762,7 @@
   display: grid;
   gap: 10px;
   color: #394f45;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.75;
 }
 .richTextHeading {
@@ -772,7 +772,7 @@
   border-radius: 9px;
   background: #edf4f8;
   color: #345a70;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 720;
   line-height: 1.65;
 }
@@ -790,7 +790,7 @@
 .richTextList li { padding-left: 3px; overflow-wrap: anywhere; }
 .richTextList em, .richText em { color: #9c5c3e; font-style: italic; }
 .richTextTableScroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
-.richTextTable { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.65; }
+.richTextTable { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.65; }
 .richTextTable th, .richTextTable td {
   border: 1px solid #e4e8df;
   padding: 9px 11px;
@@ -801,7 +801,7 @@
 .richTextTable th { background: #edf4f8; color: #345a70; font-weight: 690; }
 .richTextTable td { background: #fcfdfb; }
 @container (max-width: 460px) {
-  .richText { font-size: 13px; }
+  .richText { font-size: 16px; }
   .richTextTable { min-width: 450px; }
   .richTextList { padding-left: 26px; }
 }

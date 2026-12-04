@@ -29,7 +29,7 @@
   gap: 8px;
   margin-bottom: 20px;
   color: var(--yc-muted);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .breadcrumb strong {
@@ -53,7 +53,7 @@
 .asideEyebrow {
   margin: 0 0 13px;
   color: var(--yc-terracotta);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 850;
   letter-spacing: 0.085em;
   line-height: 1.3;
@@ -85,7 +85,7 @@
   padding: 26px 28px;
   color: var(--yc-muted);
   box-shadow: var(--yc-shadow);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .heroAside strong {
@@ -103,7 +103,7 @@
 
 .asideEyebrow {
   margin-bottom: 8px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .heroFlow {
@@ -113,7 +113,7 @@
   flex-wrap: wrap;
   margin-top: 18px;
   color: var(--yc-sage);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -226,7 +226,7 @@
 
 .searchForm [data-control-label] {
   color: var(--yc-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -253,7 +253,7 @@
   padding: 10px 34px 10px 13px;
   color: var(--yc-charcoal);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   text-align: start;
 }
@@ -303,7 +303,7 @@
   background: transparent;
   color: var(--yc-charcoal);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   text-align: start;
   cursor: pointer;
 }
@@ -327,7 +327,7 @@
   flex-wrap: wrap;
   margin: 12px 3px 0;
   color: var(--yc-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .queryExamples {
@@ -342,7 +342,7 @@
   background: #fff;
   padding: 6px 9px;
   color: #5d6259;
-  font-size: 11.5px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -376,14 +376,14 @@
 .resultsHead p {
   margin: 5px 0 0;
   color: var(--yc-muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
 .resultsCount {
   padding-top: 4px;
   color: var(--yc-muted);
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -414,7 +414,7 @@
 .contextRail h3 {
   margin: 0 0 10px;
   color: #70766c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -424,7 +424,7 @@
   border-top: 1px solid var(--yc-line);
   padding: 10px 0;
   color: #596057;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -450,7 +450,7 @@
   align-items: center;
   gap: 8px;
   color: #3c4339;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -464,7 +464,7 @@
   background: #eaf0e6;
   color: #3f5039;
   font-family: var(--yc-font-zh);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -476,7 +476,7 @@
 
 .groupCount {
   color: var(--yc-muted);
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .resultList {
@@ -528,7 +528,7 @@
 
 .resultPinyin {
   color: var(--yc-terracotta);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -548,13 +548,13 @@
   background: #fbfaf6;
   padding: 3px 7px;
   color: #666b62;
-  font-size: 10.5px;
+  font-size: 14px;
 }
 
 .resultSummary {
   margin-top: 7px;
   color: #494e47;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -626,7 +626,7 @@
 .stateInner p {
   margin: 0 auto;
   color: var(--yc-muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -662,7 +662,7 @@
 
 .initialCard span {
   color: var(--yc-muted);
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -741,7 +741,7 @@
 
   .breadcrumb {
     margin-bottom: 10px;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .hero {
@@ -752,7 +752,7 @@
 
   .eyebrow {
     margin-bottom: 9px;
-    font-size: 10.5px;
+    font-size: 14px;
   }
 
   .hero h1 {
@@ -761,7 +761,7 @@
 
   .heroCopy {
     margin-top: 10px;
-    font-size: 13.5px;
+    font-size: 16px;
     line-height: 1.55;
   }
 
@@ -784,22 +784,22 @@
 
   .searchForm input[type="search"] {
     min-height: 50px;
-    font-size: 13.5px;
+    font-size: 16px;
   }
 
   .searchForm [data-search-row] > button {
     width: auto;
     min-height: 38px;
     padding: 0 11px;
-    font-size: 11.5px;
+    font-size: 14px;
   }
 
   .searchForm [data-search-controls] { gap: 9px; }
   .searchForm [data-family-selector],
   .searchForm [data-search-scope] { flex-basis: 130px; }
   .searchForm [data-family-trigger],
-  .searchForm [data-search-scope] select { height: 38px; font-size: 11.5px; padding: 7px 24px 7px 9px; }
-  .searchForm [data-control-label] { font-size: 11px; }
+  .searchForm [data-search-scope] select { height: 38px; font-size: 14px; padding: 7px 24px 7px 9px; }
+  .searchForm [data-control-label] { font-size: 14px; }
   .searchHelp {
     display: none;
   }
@@ -813,7 +813,7 @@
   }
 
   .resultsHead p {
-    font-size: 11.5px;
+    font-size: 14px;
   }
 
   .resultsCount {
@@ -838,7 +838,7 @@
   }
 
   .resultSummary {
-    font-size: 12.8px;
+    font-size: 14px;
   }
 
   .resultArrow {
@@ -888,7 +888,7 @@
 
   .heroCopy {
     margin-top: 7px;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.45;
   }
 
@@ -909,13 +909,13 @@
 
   .searchForm input[type="search"] {
     min-height: 44px;
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .searchForm [data-search-row] > button {
     min-height: 34px;
     padding: 0 12px;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .searchForm [data-search-controls] { margin-top: 8px; gap: 8px; }
@@ -945,7 +945,7 @@
   }
 
   .resultsCount {
-    font-size: 10.5px;
+    font-size: 14px;
   }
 
   .resultsGrid {
@@ -984,7 +984,7 @@
 
   .resultSummary {
     margin-top: 3px;
-    font-size: 11.5px;
+    font-size: 14px;
   }
 
   .resultMeta {
@@ -1026,3 +1026,8 @@
     transition: none;
   }
 }
+
+/* Keep search controls legible in both desktop and mobile states. */
+.searchForm [data-search-row] > button,
+.searchForm [data-search-scope] select { font-size: 16px; }
+.searchForm [data-family-chip] { font-size: 15px; }
