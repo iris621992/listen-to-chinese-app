@@ -9,6 +9,7 @@ import type {
   VocabularyReadingItem,
 } from "@/lib/vocabularyDetail";
 import { vocabularySenseHeading } from "@/lib/vocabularySenseHeading";
+import { posLabel } from "@/lib/vocabularyPosLabels";
 import KnowledgeLanguageToggle from "./KnowledgeLanguageToggle";
 import VocabularyCharacterRail from "./VocabularyCharacterRail";
 import VocabularyPronunciationMeta from "./VocabularyPronunciationMeta";
@@ -33,19 +34,6 @@ type PosGroup = {
   items: VocabularyReadingItem[];
 };
 
-const POS_LABELS: Record<string, Record<string, string>> = {
-  noun: { en: "Noun", vi: "Danh từ", ar: "اسم" },
-  verb: { en: "Verb", vi: "Động từ", ar: "فعل" },
-  adjective: { en: "Adjective", vi: "Tính từ", ar: "صفة" },
-  surname: { en: "Surname", vi: "Họ", ar: "اسم عائلة" },
-  adverb: { en: "Adverb", vi: "Phó từ", ar: "حال" },
-  pronoun: { en: "Pronoun", vi: "Đại từ", ar: "ضمير" },
-  preposition: { en: "Preposition", vi: "Giới từ", ar: "حرف جر" },
-  conjunction: { en: "Conjunction", vi: "Liên từ", ar: "أداة ربط" },
-  particle: { en: "Particle", vi: "Trợ từ", ar: "أداة" },
-  measure_word: { en: "Measure word", vi: "Lượng từ", ar: "كلمة قياس" },
-};
-
 const REGION_LABELS: Record<string, Record<string, string>> = {
   mainland_mandarin: {
     en: "Mainland China",
@@ -62,9 +50,6 @@ const localizedCodeLabel = (
   if (!code) return null;
   return dictionary[code]?.[localeCode] ?? dictionary[code]?.en ?? null;
 };
-
-const posLabel = (code: string | null, localeCode: string) =>
-  code ? POS_LABELS[code]?.[localeCode] ?? POS_LABELS[code]?.en ?? null : null;
 
 const proficiencyLabel = (
   systemCode: string,
