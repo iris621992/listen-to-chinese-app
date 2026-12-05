@@ -126,24 +126,39 @@ test("Vocabulary POS/category label compatibility: approved codes render in both
   const module = { exports: {} };
   vm.runInNewContext(transformed, { module, exports: module.exports, Object });
   const { posLabel, VOCABULARY_V5_APPROVED_POS_CODES } = module.exports;
-  assert.deepEqual(Array.from(VOCABULARY_V5_APPROVED_POS_CODES), [
-    "noun", "verb", "adjective", "numeral", "surname",
-  ], "Only the current Knowledge v5 approved codes are authoring authority");
-
+  // Exact display projection of Knowledge Registry PR #130, merged at
+  // 9fd44e60b69e3db1bd988461ab1479b5b247a48c.
   const required = [
-    ["noun", "Danh từ", "Noun"],
-    ["verb", "Động từ", "Verb"],
-    ["adjective", "Tính từ", "Adjective"],
-    ["numeral", "Số từ", "Numeral"],
-    ["surname", "Họ", "Surname"],
+    ["noun", "名词", "Danh từ", "Noun"],
+    ["verb", "动词", "Động từ", "Verb"],
+    ["adjective", "形容词", "Tính từ", "Adjective"],
+    ["numeral", "数词", "Số từ", "Numeral"],
+    ["surname", "姓氏用法", "Họ", "Surname"],
+    ["adverb", "副词", "Phó từ", "Adverb"],
+    ["pronoun", "代词", "Đại từ", "Pronoun"],
+    ["measure_word", "量词", "Lượng từ", "Measure word"],
+    ["preposition", "介词", "Giới từ", "Preposition"],
+    ["conjunction", "连词", "Liên từ", "Conjunction"],
+    ["particle", "助词", "Trợ từ", "Particle"],
+    ["modal_particle", "语气词", "Trợ từ ngữ khí", "Modal particle"],
+    ["interjection", "叹词", "Thán từ", "Interjection"],
+    ["onomatopoeia", "拟声词", "Từ tượng thanh", "Onomatopoeia"],
+    ["distinguishing_word", "区别词", "Từ phân biệt", "Distinguishing word"],
+    ["affix", "词缀（词的前缀、后缀）", "Phụ tố", "Affix"],
   ];
-  for (const [code, vi, en] of required) {
+  assert.deepEqual(Array.from(VOCABULARY_V5_APPROVED_POS_CODES), required.map(([code]) => code),
+    "The entire 16-code Knowledge registry is the only authoring authority");
+  for (const [code, zh, vi, en] of required) {
+    assert.equal(posLabel(code, "zh"), zh);
     assert.equal(posLabel(code, "vi"), vi);
     assert.equal(posLabel(code, "en"), en);
-    assert.ok(posLabel(code, "ar"), "missing locale must use the approved English label");
+    assert.ok(posLabel(code, "ar"), "untranslated locale must use approved English fallback");
   }
-  assert.equal(posLabel("numeral", "zh"), "数词");
-  assert.equal(posLabel("adverb", "vi"), "Phó từ", "existing legacy display must remain");
+  assert.notEqual(posLabel("particle", "vi"), posLabel("modal_particle", "vi"));
+  assert.notEqual(posLabel("adjective", "en"), posLabel("distinguishing_word", "en"));
+  assert.equal(posLabel("classifier", "vi"), "Lượng từ (mã cũ)");
+  assert.equal(posLabel("proper_noun", "en"), "Proper noun (legacy)");
+  assert.equal(posLabel("predicative", "en"), "Predicative (legacy)");
   assert.equal(posLabel("surname", "ar"), "اسم عائلة", "existing Arabic label must remain");
   assert.equal(posLabel("numeral", "ar"), "Numeral", "no fabricated Arabic semantic translation");
   assert.equal(posLabel("unregistered_category", "vi"), "unregistered_category",
