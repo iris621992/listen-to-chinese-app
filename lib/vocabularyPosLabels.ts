@@ -1,42 +1,53 @@
-// Vocabulary v5 controlled POS/category authority:
-// iris621992/yunchinese-knowledge-authority
-// authority/VOCABULARY_V5_CONTROLLED_SERIALIZATION_VOCABULARY_v1.md
-// authoring/VOCABULARY_LEARNER_SURFACE_MODULE_LABEL_CONTRACT_v1.md
-// Current authority: Knowledge main 49bc4b3a2db8829b0d0e687f7b83ed905f991380 (PR #129).
-//
-// The codes are Knowledge-owned. This file is a bounded Learner display
-// projection, not a second semantic taxonomy or permission to author new codes.
-// Keep the approved set and labels in sync during every approved POS extension.
+// Vocabulary v5 display projection of merged Knowledge POS Registry PR #130
+// Authority main: 9fd44e60b69e3db1bd988461ab1479b5b247a48c.
+// These codes are Knowledge-owned; the Learner never assigns POS semantics.
+// The mapping supplies approved labels, not a second taxonomy.
 export const VOCABULARY_V5_APPROVED_POS_CODES = [
   "noun",
   "verb",
   "adjective",
   "numeral",
   "surname",
+  "adverb",
+  "pronoun",
+  "measure_word",
+  "preposition",
+  "conjunction",
+  "particle",
+  "modal_particle",
+  "interjection",
+  "onomatopoeia",
+  "distinguishing_word",
+  "affix",
 ] as const;
 
 type V5PosCode = (typeof VOCABULARY_V5_APPROVED_POS_CODES)[number];
-type PosLocaleLabels = Readonly<
-  Record<"en" | "vi", string> & Partial<Record<"zh" | "ar", string>>
->;
+type PosLocaleLabels = Readonly<Record<"en" | "vi" | "zh", string> & Partial<Record<"ar", string>>>;
 
 const APPROVED_POS_LABELS = {
-  noun: { en: "Noun", vi: "Danh từ", ar: "اسم" },
-  verb: { en: "Verb", vi: "Động từ", ar: "فعل" },
-  adjective: { en: "Adjective", vi: "Tính từ", ar: "صفة" },
-  numeral: { zh: "数词", en: "Numeral", vi: "Số từ" },
-  surname: { en: "Surname", vi: "Họ", ar: "اسم عائلة" },
+  noun: { zh: "名词", vi: "Danh từ", en: "Noun", ar: "اسم" },
+  verb: { zh: "动词", vi: "Động từ", en: "Verb", ar: "فعل" },
+  adjective: { zh: "形容词", vi: "Tính từ", en: "Adjective", ar: "صفة" },
+  numeral: { zh: "数词", vi: "Số từ", en: "Numeral" },
+  surname: { zh: "姓氏用法", vi: "Họ", en: "Surname", ar: "اسم عائلة" },
+  adverb: { zh: "副词", vi: "Phó từ", en: "Adverb", ar: "حال" },
+  pronoun: { zh: "代词", vi: "Đại từ", en: "Pronoun", ar: "ضمير" },
+  measure_word: { zh: "量词", vi: "Lượng từ", en: "Measure word", ar: "كلمة قياس" },
+  preposition: { zh: "介词", vi: "Giới từ", en: "Preposition", ar: "حرف جر" },
+  conjunction: { zh: "连词", vi: "Liên từ", en: "Conjunction", ar: "أداة ربط" },
+  particle: { zh: "助词", vi: "Trợ từ", en: "Particle", ar: "أداة" },
+  modal_particle: { zh: "语气词", vi: "Trợ từ ngữ khí", en: "Modal particle" },
+  interjection: { zh: "叹词", vi: "Thán từ", en: "Interjection" },
+  onomatopoeia: { zh: "拟声词", vi: "Từ tượng thanh", en: "Onomatopoeia" },
+  distinguishing_word: { zh: "区别词", vi: "Từ phân biệt", en: "Distinguishing word" },
+  affix: { zh: "词缀（词的前缀、后缀）", vi: "Phụ tố", en: "Affix" },
 } satisfies Record<V5PosCode, PosLocaleLabels>;
 
-// Display-only legacy support for existing learner data. These codes are not
-// new Vocabulary v5 authoring permissions.
+// Legacy-only technical/storage labels: never authorize new Vocabulary v5 codes.
 const LEGACY_POS_LABELS: Record<string, PosLocaleLabels> = {
-  adverb: { en: "Adverb", vi: "Phó từ", ar: "حال" },
-  pronoun: { en: "Pronoun", vi: "Đại từ", ar: "ضمير" },
-  preposition: { en: "Preposition", vi: "Giới từ", ar: "حرف جر" },
-  conjunction: { en: "Conjunction", vi: "Liên từ", ar: "أداة ربط" },
-  particle: { en: "Particle", vi: "Trợ từ", ar: "أداة" },
-  measure_word: { en: "Measure word", vi: "Lượng từ", ar: "كلمة قياس" },
+  classifier: { zh: "量词（旧码）", vi: "Lượng từ (mã cũ)", en: "Classifier (legacy)" },
+  proper_noun: { zh: "专有名词（旧码）", vi: "Danh từ riêng (mã cũ)", en: "Proper noun (legacy)" },
+  predicative: { zh: "谓语（旧码）", vi: "Vị ngữ (mã cũ)", en: "Predicative (legacy)" },
 };
 
 const POS_LABELS: Readonly<Record<string, PosLocaleLabels>> = {
