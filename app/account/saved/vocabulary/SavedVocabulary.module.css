@@ -25,16 +25,12 @@
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e7e7df; padding-bottom: 12px; }
 .sectionHeading h2 { font-size: 1.15rem; margin: 0; color: #2b4c35; }
 .sectionHeading span { font-size: .87rem; color: #6b736b; }
-.wordList { list-style: none; display: grid; gap: 12px; padding: 0; margin: 16px 0 0; }
-.wordCard { border: 1px solid #e9e6dd; border-radius: 11px; padding: 15px; background: #fffefa; }
+.wordList { list-style: none; display: grid; gap: 8px; padding: 0; margin: 16px 0 0; }
+.wordCard { border: 1px solid #e9e6dd; border-radius: 11px; padding: 12px 15px; background: #fffefa; }
 .wordHead { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
 .wordLink { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 1.75rem; font-weight: 680; color: #29583b; text-decoration: none; }
 .wordLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pinyin { display: block; color: #71756d; font-size: .9rem; margin-top: 3px; }
-.membership { border: 0; padding: 0; margin: 15px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.membership legend { width: 100%; font-size: .8rem; color: #68736b; padding-bottom: 9px; }
-.folderCheckbox { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #e2e6dd; border-radius: 8px; background: #fafcf8; font-size: .84rem; cursor: pointer; }
-.folderCheckbox input { accent-color: #4d7754; }
 .notice, .error { padding: 11px 14px; border-radius: 9px; margin: 14px 0 0; font-size: .87rem; }
 .notice { background: #edf6ed; color: #2d6541; }
 .error { background: #fff0ea; color: #9a352b; }

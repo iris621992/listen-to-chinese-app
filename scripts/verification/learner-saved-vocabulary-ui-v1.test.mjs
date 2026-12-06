@@ -34,19 +34,47 @@ test("saved Vocabulary library is authenticated, RLS-backed and obtains canonica
   assert.doesNotMatch(page, /service_role|localStorage|user_metadata/);
 });
 
-test("folders never mix families, remain user-owned, and allow a saved word in many folders", async () => {
-  const source = await read("app/account/saved/vocabulary/SavedVocabularyManager.tsx");
-  assert.match(source, /getBrowserAuthClient\(\)\.auth\.getUser\(\)/);
-  assert.match(source, /from\("saved_library_folders"\)/);
-  assert.match(source, /from\("saved_library_vocabulary_folder_items"\)/);
-  assert.match(source, /family_code: "vocabulary"/);
-  assert.match(source, /folder\.family_code !== "vocabulary"/);
-  assert.match(source, /from\("saved_library_vocabulary"\)/);
-  assert.match(source, /\.eq\("user_id", uid\)/);
-  assert.match(source, /\.insert\(\{ user_id: uid, lexical_entry_id: wordId, folder_id: folderId, family_code: "vocabulary" \}\)/);
-  assert.match(source, /setMemberships\(\(previous\) => \[\.\.\.previous,/);
-  assert.match(source, /router\.refresh\(\)/);
-  assert.doesNotMatch(source, /service_role|\\.upsert\(|localStorage/);
+test("library keeps owner-scoped folder management and detail picker owns membership edits", async () => {
+  const [manager, button, page] = await Promise.all([
+    read("app/account/saved/vocabulary/SavedVocabularyManager.tsx"),
+    read("components/SavedVocabularyButton.tsx"),
+    read("app/account/saved/vocabulary/page.tsx"),
+  ]);
+  assert.match(manager, /getBrowserAuthClient\(\)\.auth\.getUser\(\)/);
+  assert.match(manager, /from\("saved_library_folders"\)/);
+  assert.match(manager, /family_code: "vocabulary"/);
+  assert.match(manager, /setMemberships\(\(previous\) => previous\.filter/);
+  assert.match(manager, /item\.folder_id === selectedFolder && item\.lexical_entry_id === word\.lexicalEntryId/);
+  assert.match(manager, /from\("saved_library_vocabulary"\)/);
+  assert.match(manager, /\.eq\("user_id", uid\)/);
+  assert.match(manager, /router\.refresh\(\)/);
+  assert.match(page, /saved_library_vocabulary_folder_items/);
+  assert.match(button, /saved_library_vocabulary_folder_items/);
+  assert.match(button, /\.insert\(toAdd\.map/);
+  assert.match(button, /if \(toRemove\.length > 0\)/);
+  assert.match(button, /family_code: "vocabulary"/);
+  assert.doesNotMatch(manager, /service_role|\.upsert\(|localStorage/);
+});
+
+test("saved word list omits the per-word checkbox grid but keeps detail link and unsave", async () => {
+  const [manager, css, button] = await Promise.all([
+    read("app/account/saved/vocabulary/SavedVocabularyManager.tsx"),
+    read("app/account/saved/vocabulary/SavedVocabulary.module.css"),
+    read("components/SavedVocabularyButton.tsx"),
+  ]);
+  const card = manager.split("visibleWords.map((word) =>")[1]?.split("</li>)}")[0];
+  assert.ok(card, "saved word card must be present");
+  assert.match(card, /<Link className=\{styles\.wordLink\}/);
+  assert.match(card, /\/knowledge\/vocabulary\//);
+  assert.match(card, /word\.pronunciation/);
+  assert.match(card, /unsaveWord\(word\.lexicalEntryId\)/);
+  assert.doesNotMatch(card, /fieldset|folderCheckbox|type="checkbox"|folders\.map\(|toggleMembership|styles\.membership/);
+  assert.doesNotMatch(manager, /function toggleMembership\(/);
+  assert.doesNotMatch(css, /\.membership\s*\{|\.folderCheckbox\s*\{/);
+  assert.match(manager, /folders\.map\(\(folder\) => <div key=\{folder\.id\}/);
+  assert.match(button, /async function saveSelection\(/);
+  assert.match(button, /filteredFolders\.map/);
+  assert.match(button, /type="checkbox"/);
 });
 
 test("non-destructive folder removal and destructive unsave have separate confirmation", async () => {

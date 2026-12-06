@@ -113,29 +113,6 @@ export default function SavedVocabularyManager({
     }, vi ? "Đã xóa thư mục. Từ đã lưu vẫn được giữ." : "Folder deleted. Saved words are retained.");
   }
 
-  function toggleMembership(wordId: string, folderId: string, checked: boolean) {
-    const folder = folders.find((item) => item.id === folderId);
-    if (!folder || folder.family_code !== "vocabulary"
-        || !words.some((word) => word.lexicalEntryId === wordId)) return;
-    void write(async (uid) => {
-      const client = getBrowserAuthClient();
-      if (checked) {
-        const { data, error } = await client.from("saved_library_vocabulary_folder_items")
-          .insert({ user_id: uid, lexical_entry_id: wordId, folder_id: folderId, family_code: "vocabulary" })
-          .select("folder_id").single();
-        if (error || !data) throw error ?? new Error("assign folder");
-        setMemberships((previous) => [...previous, { folder_id: folderId, lexical_entry_id: wordId }]);
-      } else {
-        const { data, error } = await client.from("saved_library_vocabulary_folder_items")
-          .delete().eq("user_id", uid).eq("folder_id", folderId)
-          .eq("lexical_entry_id", wordId).select("folder_id").single();
-        if (error || !data) throw error ?? new Error("remove folder");
-        setMemberships((previous) => previous.filter((item) =>
-          !(item.folder_id === folderId && item.lexical_entry_id === wordId)));
-      }
-    }, vi ? "Đã cập nhật thư mục." : "Folder assignment updated.");
-  }
-
   function unsaveWord(wordId: string) {
     if (!window.confirm(vi
       ? "Bỏ lưu từ này? Từ sẽ được gỡ khỏi mọi thư mục của bạn."
@@ -231,18 +208,6 @@ export default function SavedVocabularyManager({
             <button className={styles.unsave} type="button" disabled={busy}
               onClick={() => unsaveWord(word.lexicalEntryId)}>{vi ? "Bỏ lưu" : "Unsave"}</button>
           </div>
-          {folders.length > 0 ? <fieldset className={styles.membership}>
-            <legend>{vi ? "Lưu trong thư mục" : "Place in folders"}</legend>
-            {folders.map((folder) => <label key={folder.id} className={styles.folderCheckbox}>
-              <input type="checkbox" disabled={busy}
-                checked={memberships.some((m) => m.folder_id === folder.id
-                  && m.lexical_entry_id === word.lexicalEntryId)}
-                onChange={(event) => toggleMembership(word.lexicalEntryId, folder.id, event.target.checked)} />
-              <span>{folder.folder_name}</span>
-            </label>)}
-          </fieldset> : <p className={styles.note}>{vi
-            ? "Tạo thư mục bên cạnh nếu bạn muốn phân loại từ."
-            : "Create a folder to organize this word."}</p>}
         </li>)}
       </ul>}
     </section>
