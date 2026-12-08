@@ -183,7 +183,7 @@ test("Vocabulary final visual corrections keep exact toggle labels and sticky ra
 });
 
 
-function runHeaderLocaleSwitch(header, { pathname, from, to, query }) {
+function runHeaderLocaleSwitch(header, { pathname, from, to, query, hash = "" }) {
   const match = header.match(
     /  function handleLanguageChange\(nextInterfaceLocaleCode: string\) \{\n([\s\S]*?)\n  \}\n\n  return \(\n    <HeaderContent/u,
   );
@@ -192,6 +192,7 @@ function runHeaderLocaleSwitch(header, { pathname, from, to, query }) {
   const ctx = {
     visibleInterfaceLocales: [{ code: "vi" }, { code: "en" }],
     pathname,
+    window: { location: { hash } },
     interfaceLocale: { code: from },
     searchParams: new URLSearchParams(query),
     URLSearchParams,
@@ -219,15 +220,16 @@ test("Vocabulary detail VI/EN switching preserves current scroll without losing 
   const header = await read("components/Header.tsx");
   const detail = "/knowledge/vocabulary/vocab_" + "a".repeat(64);
   const queries = [
-    { from: "vi", to: "en", knowledgeLang: "user" },
-    { from: "en", to: "vi", knowledgeLang: "zh" },
+    { from: "vi", to: "en", knowledgeLang: "user", hash: "#reading-pron_example" },
+    { from: "en", to: "vi", knowledgeLang: "zh", hash: "#pos-pron_example-verb" },
   ];
 
-  for (const { from, to, knowledgeLang } of queries) {
+  for (const { from, to, knowledgeLang, hash } of queries) {
     const navigations = runHeaderLocaleSwitch(header, {
       pathname: detail,
       from,
       to,
+      hash,
       query: "uiLang=" + from + "&lang=" + from + "&knowledgeLang=" + knowledgeLang
         + "&levelSystem=gf0025_2021&level=2&cursor=legacy",
     });
@@ -235,6 +237,7 @@ test("Vocabulary detail VI/EN switching preserves current scroll without losing 
     assert.equal(navigations[0].scroll, false, from + " → " + to + ": keep the current reading position");
     const href = new URL(navigations[0].href, "https://yunchinese.example");
     assert.equal(href.pathname, detail, "The headword route must not change");
+    assert.equal(href.hash, hash, "Keep the current pronunciation or POS anchor");
     assert.equal(href.searchParams.get("uiLang"), to);
     assert.equal(href.searchParams.get("lang"), to);
     assert.equal(href.searchParams.get("knowledgeLang"), knowledgeLang);
