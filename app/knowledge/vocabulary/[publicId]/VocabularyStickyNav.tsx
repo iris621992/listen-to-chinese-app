@@ -90,9 +90,12 @@ export default function VocabularyStickyNav({
 
   useEffect(() => {
     const syncPronunciation = () => {
-      const selected = navItems.find(
-        (item) => item.href.startsWith("#reading-") && item.href === window.location.hash,
-      );
+      const hash = window.location.hash;
+      const readingNavItems = navItems.filter((item) => item.href.startsWith("#reading-"));
+      const selected = readingNavItems.find((item) => (
+        item.href === hash
+        || (hash.startsWith("#pos-") && hash.startsWith(`#pos-${item.href.slice("#reading-".length)}-`))
+      ));
       setActivePronunciation(selected?.label ?? pronunciation);
     };
 
