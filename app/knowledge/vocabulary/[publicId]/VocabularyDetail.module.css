@@ -1069,3 +1069,9 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+
+@media (max-width: 899px) {
+  :global(html):has(.hasMultipleReadings) {
+    scrollbar-gutter: stable;
+  }
+}

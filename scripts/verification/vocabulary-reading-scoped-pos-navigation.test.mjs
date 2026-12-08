@@ -103,6 +103,7 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(css, /\.readingButton\[data-current="true"\]/);
   assert.match(view, /data-reading-active=\{pronunciation\.publicId === activeReading\?\.publicId/);
   assert.match(css, /\.readingSection\[data-reading-active="true"\]/);
+  assert.match(css, /:global\(html\):has\(\.hasMultipleReadings\)\s*\{\s*scrollbar-gutter: stable/);
   assert.match(sticky, /data-sticky-nav/);
   assert.match(sticky, /<span>\{pronunciation\}<\/span>/);
   assert.match(header, /router\.push\(\x60\$\{destination\}\$\{window\.location\.hash\}\x60, \{ scroll: false \}\)/);
