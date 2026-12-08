@@ -11,6 +11,7 @@ import {
 } from "@/lib/interfaceLocaleRegistry";
 import {
   KNOWLEDGE_LANGUAGE_PARAM,
+  VOCABULARY_LOCALE_CHANGE_EVENT,
   isKnowledgeLanguageValue,
 } from "@/lib/knowledgeLanguage";
 import {
@@ -362,7 +363,8 @@ function LocalizedHeader() {
       (interfaceLocale.code === "vi" || interfaceLocale.code === "en")
       && (nextInterfaceLocaleCode === "vi" || nextInterfaceLocaleCode === "en");
     if ((isVocabularyDetail || isVocabularyDraftPreview) && isViEnSwitch) {
-      router.push(destination, { scroll: false });
+      window.dispatchEvent(new Event(VOCABULARY_LOCALE_CHANGE_EVENT));
+      router.push(`${destination}${window.location.hash}`, { scroll: false });
     } else {
       router.push(destination);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { InterfaceTextDirection } from "@/lib/interfaceLocaleRegistry";
 import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
 import type { VocabularyCharacterOccurrence } from "@/lib/vocabularyCharacterDelivery";
@@ -10,6 +11,7 @@ import type {
 } from "@/lib/vocabularyDetail";
 import { vocabularySenseHeading } from "@/lib/vocabularySenseHeading";
 import { posLabel } from "@/lib/vocabularyPosLabels";
+import { readingIdForVocabularyHash, readingPosTargets } from "@/lib/vocabularyReadingPosNavigation";
 import KnowledgeLanguageToggle from "./KnowledgeLanguageToggle";
 import VocabularyCharacterRail from "./VocabularyCharacterRail";
 import VocabularyPronunciationMeta from "./VocabularyPronunciationMeta";
@@ -142,7 +144,28 @@ export default function VocabularyDetailView({
     : null;
   const allPosCodes = distinctPosCodes(allReadingItems);
   const hasReadingNavigation = detail.pronunciations.length > 1;
+  const [activeReadingId, setActiveReadingId] = useState(primaryPronunciation?.publicId ?? null);
 
+  useEffect(() => {
+    if (!hasReadingNavigation) return;
+    const syncReading = () => {
+      const hash = window.location.hash;
+      setActiveReadingId((previous) =>
+        readingIdForVocabularyHash(detail.pronunciations, hash, previous)
+        ?? primaryPronunciation?.publicId
+        ?? null,
+      );
+    };
+    syncReading();
+    window.addEventListener("hashchange", syncReading);
+    return () => window.removeEventListener("hashchange", syncReading);
+  }, [detail.pronunciations, hasReadingNavigation, primaryPronunciation?.publicId]);
+
+  const activeReading = detail.pronunciations.find((reading) => reading.publicId === activeReadingId)
+    ?? primaryPronunciation;
+  const activePosTargets = activeReading
+    ? readingPosTargets(activeReading)
+    : [];
   const primaryGroups = primaryPronunciation
     ? groupByPartOfSpeech(primaryPronunciation.readingItems)
     : [];
@@ -154,10 +177,16 @@ export default function VocabularyDetailView({
     && allPosCodes.every((code) => primaryPosAnchors.has(code));
 
   const navItems: VocabularyNavItem[] = hasReadingNavigation
-    ? detail.pronunciations.map((pronunciation) => ({
-        label: pronunciation.pronunciation,
-        href: `#reading-${pronunciation.publicId}`,
-      }))
+    ? [
+        ...detail.pronunciations.map((pronunciation) => ({
+          label: pronunciation.pronunciation,
+          href: `#reading-${pronunciation.publicId}`,
+        })),
+        ...activePosTargets.map((target) => ({
+          label: posLabel(target.code, interfaceLocaleCode) ?? labels.partOfSpeech,
+          href: target.href,
+        })),
+      ]
     : hasPosNavigation
       ? allPosCodes.map((code) => ({
           label: posLabel(code, interfaceLocaleCode) ?? labels.partOfSpeech,
@@ -194,8 +223,12 @@ export default function VocabularyDetailView({
 
       <VocabularyStickyNav
         headword={detail.displayForm}
-        pronunciation={primaryPronunciation?.pronunciation ?? null}
+        pronunciation={activeReading?.pronunciation ?? null}
+        activeReadingHref={hasReadingNavigation && activeReading ? `#reading-${activeReading.publicId}` : null}
+        readingsLabel={labels.readings}
+        sectionsLabel={labels.sensesUsage}
         navItems={navItems}
+        interfaceLocaleCode={interfaceLocaleCode}
         knowledgeLanguage={knowledgeLanguage}
         userLanguageLabel={knowledgeLanguageUserLabel(interfaceLocaleCode)}
       />
@@ -210,8 +243,8 @@ export default function VocabularyDetailView({
             <div className={styles.headwordWrap}>
               <div className={styles.identityRow}>
                 <h1 className={styles.headword}>{detail.displayForm}</h1>
-                {primaryPronunciation ? (
-                  <span className={styles.inlinePinyin}>{primaryPronunciation.pronunciation}</span>
+                {activeReading ? (
+                  <span className={styles.inlinePinyin}>{activeReading.pronunciation}</span>
                 ) : null}
                 {headerProficiency.map((row) => (
                   <span
@@ -223,7 +256,7 @@ export default function VocabularyDetailView({
                       : `${row.levelSystemCode} ${row.levelCode}`}
                   </span>
                 ))}
-                {allPosCodes.filter((code) => code !== "surname").map((code) => {
+                {!hasReadingNavigation && allPosCodes.filter((code) => code !== "surname").map((code) => {
                   const label = posLabel(code, interfaceLocaleCode);
                   return label ? (
                     <span key={code} className={styles.headerPosChip}>{label}</span>
@@ -250,12 +283,14 @@ export default function VocabularyDetailView({
               ) : null}
 
               {hasReadingNavigation ? (
-                <div className={styles.readingSelector} aria-label={labels.readings}>
+                <div className={styles.readingSelector} role="group" aria-label={labels.readings}>
                   {detail.pronunciations.map((pronunciation) => (
                     <a
                       key={pronunciation.publicId}
                       className={styles.readingButton}
                       href={`#reading-${pronunciation.publicId}`}
+                      data-current={activeReading?.publicId === pronunciation.publicId ? "true" : undefined}
+                      aria-current={activeReading?.publicId === pronunciation.publicId ? "true" : undefined}
                     >
                       <strong>{pronunciation.pronunciation}</strong>
                       <span>
@@ -299,11 +334,14 @@ export default function VocabularyDetailView({
           ) : null}
 
           {(hasReadingNavigation || hasPosNavigation) ? (
-            <nav className={styles.sectionNav} aria-label={labels.sensesUsage}>
+            <nav className={styles.sectionNav} aria-label={hasReadingNavigation ? `${labels.sensesUsage} · ${activeReading?.pronunciation}` : labels.sensesUsage}>
+              {hasReadingNavigation && activeReading ? (
+                <bdi className={styles.sectionReading}>{activeReading.pronunciation}</bdi>
+              ) : null}
               {hasReadingNavigation
-                ? detail.pronunciations.map((pronunciation) => (
-                    <a key={pronunciation.publicId} href={`#reading-${pronunciation.publicId}`}>
-                      {pronunciation.pronunciation}
+                ? activePosTargets.map((target) => (
+                    <a key={target.href} href={target.href}>
+                      {posLabel(target.code, interfaceLocaleCode)}
                     </a>
                   ))
                 : allPosCodes.map((code) => (
@@ -327,7 +365,8 @@ export default function VocabularyDetailView({
                     <section
                       key={pronunciation.publicId}
                       id={`reading-${pronunciation.publicId}`}
-                      className={`${styles.readingSection} ${pronunciation.publicId === primaryPronunciation?.publicId ? styles.defaultReading : ""}`}
+                      className={styles.readingSection}
+                      data-reading-active={pronunciation.publicId === activeReading?.publicId ? "true" : undefined}
                     >
                       {hasReadingNavigation ? (
                         <div className={styles.readingHeading}>
@@ -363,6 +402,11 @@ export default function VocabularyDetailView({
                             >
                               {learnerPosLabel ? (
                                 <div className={styles.posSectionHead}>
+                                  {hasReadingNavigation ? (
+                                    <span className={styles.posReading}>
+                                      {labels.pronunciation} <bdi>{pronunciation.pronunciation}</bdi>
+                                    </span>
+                                  ) : null}
                                   <h2
                                     id={`pos-label-${pronunciation.publicId}-${group.key}`}
                                     className={styles.posLabel}
