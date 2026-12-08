@@ -110,21 +110,37 @@ export default function VocabularyStickyNav({
   }, [activeHref, hasReadingNavigation]);
 
   useLayoutEffect(() => {
-    const position = positionBeforeLocaleChange.current;
-    if (!position) return;
+    const savedPosition = positionBeforeLocaleChange.current;
+    if (!savedPosition) return;
+    const position = savedPosition;
     positionBeforeLocaleChange.current = null;
 
     // Translated content can change the order and height of the POS groups.
-    const frame = window.requestAnimationFrame(() => {
+    function restorePosition() {
       const target = document.getElementById(position.id);
       if (!target || target.offsetParent === null) return;
       const rect = target.getBoundingClientRect();
       const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
       const headerBottom = compact?.getBoundingClientRect().bottom ?? learnerHeaderOffset();
-      const top = Math.max(position.top, headerBottom + 16 - rect.height);
-      window.scrollBy({ top: rect.top - top, behavior: "instant" });
+      const landingTop = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+      const top = position.top >= 0
+        ? Math.max(position.top, landingTop)
+        : Math.max(position.top, headerBottom + 16 - rect.height);
+      if (Math.abs(rect.top - top) >= 1) {
+        window.scrollBy({ top: rect.top - top, behavior: "instant" });
+      }
+    }
+
+    let followUpFrame = 0;
+    const frame = window.requestAnimationFrame(() => {
+      restorePosition();
+      // Scroll anchoring may still adjust the viewport after translated content lays out.
+      followUpFrame = window.requestAnimationFrame(restorePosition);
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(followUpFrame);
+    };
   }, [interfaceLocaleCode, knowledgeLanguage]);
 
   useEffect(() => {

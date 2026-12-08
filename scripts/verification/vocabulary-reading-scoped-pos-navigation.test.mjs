@@ -109,5 +109,7 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(header, /window\.dispatchEvent\(new Event\(VOCABULARY_LOCALE_CHANGE_EVENT\)\)/);
   assert.match(contentToggle, /window\.dispatchEvent\(new Event\(VOCABULARY_LOCALE_CHANGE_EVENT\)\)/);
   assert.match(sticky, /window\.addEventListener\(VOCABULARY_LOCALE_CHANGE_EVENT, rememberPosition\)/);
+  assert.match(sticky, /window\.getComputedStyle\(target\)\.scrollMarginTop/);
+  assert.match(sticky, /requestAnimationFrame\(restorePosition\)/);
   assert.match(sticky, /window\.scrollBy\(\{ top: rect\.top - top, behavior: "instant" \}\)/);
 });
