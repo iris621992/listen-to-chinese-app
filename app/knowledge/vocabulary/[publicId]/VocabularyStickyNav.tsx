@@ -180,8 +180,16 @@ export default function VocabularyStickyNav({
         const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
         const threshold = Math.max(offset + 116, (compact?.getBoundingClientRect().bottom ?? 0) + 16);
         let current = visibleItems[0].item.href;
+        const hash = window.location.hash;
         for (const entry of visibleItems) {
-          if (entry.target.getBoundingClientRect().top <= threshold) current = entry.item.href;
+          const href = entry.item.href;
+          const top = entry.target.getBoundingClientRect().top;
+          // A selected anchor can settle just below the scroll-spy line when the drawer closes.
+          const nearSelectedPos = hasReadingNavigation
+            && href === hash
+            && href.startsWith("#pos-")
+            && top <= threshold + 16;
+          if (top <= threshold || nearSelectedPos) current = href;
         }
 
         const reachedDocumentEnd =
@@ -210,7 +218,7 @@ export default function VocabularyStickyNav({
       window.removeEventListener("hashchange", schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [navItems]);
+  }, [hasReadingNavigation, navItems]);
 
   useEffect(() => {
     const links = document.querySelectorAll<HTMLAnchorElement>("#vocabulary-entry-card > nav a[href^='#']");

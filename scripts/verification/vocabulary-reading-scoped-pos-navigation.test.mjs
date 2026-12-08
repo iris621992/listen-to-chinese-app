@@ -105,6 +105,7 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(css, /\.readingSection\[data-reading-active="true"\]/);
   assert.match(css, /:global\(html\):has\(\.hasMultipleReadings\)\s*\{\s*scrollbar-gutter: stable/);
   assert.match(sticky, /data-sticky-nav/);
+  assert.match(sticky, /href === hash[\s\S]*?top <= threshold \+ 16;[\s\S]*?top <= threshold \|\| nearSelectedPos/);
   assert.match(sticky, /<span>\{pronunciation\}<\/span>/);
   assert.match(header, /router\.push\(\x60\$\{destination\}\$\{window\.location\.hash\}\x60, \{ scroll: false \}\)/);
   assert.match(header, /window\.dispatchEvent\(new Event\(VOCABULARY_LOCALE_CHANGE_EVENT\)\)/);
