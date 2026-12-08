@@ -1,5 +1,7 @@
 // Learner-only navigation projection: pronunciation → its own POS/category anchors.
 // Do not infer categories from other pronunciations or turn these anchors into Knowledge IDs.
+export const VOCABULARY_LOCALE_CHANGE_EVENT = "vocabulary:locale-change";
+
 export type ReadingPosSource = {
   publicId: string;
   readingItems: ReadonlyArray<{ partOfSpeechCode: string | null }>;

@@ -18,6 +18,7 @@ import {
   PROFICIENCY_LEVEL_PARAM,
   PROFICIENCY_LEVEL_SYSTEM_PARAM,
 } from "@/lib/proficiencyContext";
+import { VOCABULARY_LOCALE_CHANGE_EVENT } from "@/lib/vocabularyReadingPosNavigation";
 import styles from "./Header.module.css";
 import { LearnerAuthLink } from "./LearnerAuthLink";
 
@@ -362,6 +363,7 @@ function LocalizedHeader() {
       (interfaceLocale.code === "vi" || interfaceLocale.code === "en")
       && (nextInterfaceLocaleCode === "vi" || nextInterfaceLocaleCode === "en");
     if ((isVocabularyDetail || isVocabularyDraftPreview) && isViEnSwitch) {
+      window.dispatchEvent(new Event(VOCABULARY_LOCALE_CHANGE_EVENT));
       router.push(`${destination}${window.location.hash}`, { scroll: false });
     } else {
       router.push(destination);

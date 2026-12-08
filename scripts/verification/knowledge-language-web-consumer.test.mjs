@@ -192,7 +192,9 @@ function runHeaderLocaleSwitch(header, { pathname, from, to, query, hash = "" })
   const ctx = {
     visibleInterfaceLocales: [{ code: "vi" }, { code: "en" }],
     pathname,
-    window: { location: { hash } },
+    window: { location: { hash }, dispatchEvent() {} },
+    Event,
+    VOCABULARY_LOCALE_CHANGE_EVENT: "vocabulary:locale-change",
     interfaceLocale: { code: from },
     searchParams: new URLSearchParams(query),
     URLSearchParams,

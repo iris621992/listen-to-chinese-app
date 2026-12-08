@@ -225,6 +225,7 @@ export default function VocabularyDetailView({
         headword={detail.displayForm}
         pronunciation={activeReading?.pronunciation ?? null}
         navItems={navItems}
+        interfaceLocaleCode={interfaceLocaleCode}
         knowledgeLanguage={knowledgeLanguage}
         userLanguageLabel={knowledgeLanguageUserLabel(interfaceLocaleCode)}
       />

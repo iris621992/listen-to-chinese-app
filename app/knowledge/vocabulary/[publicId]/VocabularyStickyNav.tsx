@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
+import { VOCABULARY_LOCALE_CHANGE_EVENT } from "@/lib/vocabularyReadingPosNavigation";
 import KnowledgeLanguageToggle from "./KnowledgeLanguageToggle";
 import styles from "./VocabularyDetail.module.css";
 
@@ -15,6 +16,7 @@ type Props = {
   headword: string;
   pronunciation: string | null;
   navItems: NavItem[];
+  interfaceLocaleCode: string;
   knowledgeLanguage: KnowledgeLanguage;
   userLanguageLabel: string;
 };
@@ -79,6 +81,7 @@ export default function VocabularyStickyNav({
   headword,
   pronunciation,
   navItems,
+  interfaceLocaleCode,
   knowledgeLanguage,
   userLanguageLabel,
 }: Props) {
@@ -86,6 +89,44 @@ export default function VocabularyStickyNav({
   const [effectiveNavItems, setEffectiveNavItems] = useState(navItems);
   const [activeHref, setActiveHref] = useState<string | null>(navItems[0]?.href ?? null);
   const [geometry, setGeometry] = useState<StickyGeometry | null>(null);
+  const positionBeforeLocaleChange = useRef<{ id: string; top: number } | null>(null);
+  const hasReadingNavigation = navItems.some((item) => item.href.startsWith("#reading-"));
+
+  useEffect(() => {
+    if (!hasReadingNavigation) return;
+
+    function rememberPosition() {
+      positionBeforeLocaleChange.current = null;
+      const href = activeHref?.startsWith("#pos-") ? activeHref : window.location.hash;
+      if (!href.startsWith("#pos-")) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target || target.offsetParent === null) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.top >= window.innerHeight || rect.bottom <= learnerHeaderOffset()) return;
+      positionBeforeLocaleChange.current = { id: target.id, top: rect.top };
+    }
+
+    window.addEventListener(VOCABULARY_LOCALE_CHANGE_EVENT, rememberPosition);
+    return () => window.removeEventListener(VOCABULARY_LOCALE_CHANGE_EVENT, rememberPosition);
+  }, [activeHref, hasReadingNavigation]);
+
+  useLayoutEffect(() => {
+    const position = positionBeforeLocaleChange.current;
+    if (!position) return;
+    positionBeforeLocaleChange.current = null;
+
+    // Translated content can change the order and height of the POS groups.
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(position.id);
+      if (!target || target.offsetParent === null) return;
+      const rect = target.getBoundingClientRect();
+      const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
+      const headerBottom = compact?.getBoundingClientRect().bottom ?? learnerHeaderOffset();
+      const top = Math.max(position.top, headerBottom + 16 - rect.height);
+      window.scrollBy({ top: rect.top - top, behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [interfaceLocaleCode, knowledgeLanguage]);
 
   useEffect(() => {
     let frame = 0;

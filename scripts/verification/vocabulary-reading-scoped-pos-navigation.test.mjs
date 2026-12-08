@@ -85,11 +85,12 @@ test("entry-wide fragments keep the selected reading; clearing a fragment restor
 });
 
 test("Learner header, section navigation and sticky use active reading POS, not all-entry flattened POS", async () => {
-  const [view, sticky, css, header] = await Promise.all([
+  const [view, sticky, css, header, contentToggle] = await Promise.all([
     read(viewPath),
     read("app/knowledge/vocabulary/[publicId]/VocabularyStickyNav.tsx"),
     read(cssPath),
     read("components/Header.tsx"),
+    read("app/knowledge/vocabulary/[publicId]/KnowledgeLanguageToggle.tsx"),
   ]);
   assert.match(view, /const activePosTargets = activeReading\s*\? readingPosTargets\(activeReading\)/);
   assert.match(view, /readingIdForVocabularyHash\(detail\.pronunciations, hash, previous\)/);
@@ -105,4 +106,8 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(sticky, /data-sticky-nav/);
   assert.match(sticky, /<span>\{pronunciation\}<\/span>/);
   assert.match(header, /router\.push\(\x60\$\{destination\}\$\{window\.location\.hash\}\x60, \{ scroll: false \}\)/);
+  assert.match(header, /window\.dispatchEvent\(new Event\(VOCABULARY_LOCALE_CHANGE_EVENT\)\)/);
+  assert.match(contentToggle, /window\.dispatchEvent\(new Event\(VOCABULARY_LOCALE_CHANGE_EVENT\)\)/);
+  assert.match(sticky, /window\.addEventListener\(VOCABULARY_LOCALE_CHANGE_EVENT, rememberPosition\)/);
+  assert.match(sticky, /window\.scrollBy\(\{ top: rect\.top - top, behavior: "instant" \}\)/);
 });
