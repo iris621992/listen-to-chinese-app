@@ -24,15 +24,17 @@ export function readingPosTargets(reading: ReadingPosSource): ReadingPosTarget[]
   }));
 }
 
-// Only exact existing reading/POS targets may switch the active pronunciation.
-// A global Entry-wide POS lookup could incorrectly select the other reading.
+// A reading/POS fragment selects its owner. Other in-page navigation,
+// such as the character rail, leaves the current pronunciation selected.
 export function readingIdForVocabularyHash(
   readings: ReadonlyArray<ReadingPosSource>,
   hash: string,
+  currentReadingId: string | null = null,
 ): string | null {
+  if (!hash) return null;
   for (const reading of readings) {
     if (hash === `#reading-${reading.publicId}`) return reading.publicId;
     if (readingPosTargets(reading).some((item) => item.href === hash)) return reading.publicId;
   }
-  return null;
+  return readings.some((reading) => reading.publicId === currentReadingId) ? currentReadingId : null;
 }

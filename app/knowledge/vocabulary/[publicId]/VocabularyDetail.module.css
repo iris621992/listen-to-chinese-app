@@ -271,7 +271,7 @@
   display: none;
 }
 
-.hasMultipleReadings .defaultReading {
+.hasMultipleReadings .readingSection[data-reading-active="true"] {
   display: block;
 }
 
@@ -283,8 +283,7 @@
   display: block;
 }
 
-/* A POS deep link also selects the pronunciation that owns that POS.
-   Hidden sibling readings must never steal the active jump target. */
+/* Reveal the fragment's reading before React handles the native scroll. */
 .hasMultipleReadings:has(.posSection:target) .readingSection {
   display: none;
 }

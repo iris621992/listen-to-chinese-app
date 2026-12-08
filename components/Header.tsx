@@ -362,7 +362,7 @@ function LocalizedHeader() {
       (interfaceLocale.code === "vi" || interfaceLocale.code === "en")
       && (nextInterfaceLocaleCode === "vi" || nextInterfaceLocaleCode === "en");
     if ((isVocabularyDetail || isVocabularyDraftPreview) && isViEnSwitch) {
-      router.push(destination, { scroll: false });
+      router.push(`${destination}${window.location.hash}`, { scroll: false });
     } else {
       router.push(destination);
     }

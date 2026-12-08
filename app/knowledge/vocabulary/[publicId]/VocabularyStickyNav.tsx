@@ -83,26 +83,9 @@ export default function VocabularyStickyNav({
   userLanguageLabel,
 }: Props) {
   const [active, setActive] = useState(false);
-  const [activePronunciation, setActivePronunciation] = useState(pronunciation);
   const [effectiveNavItems, setEffectiveNavItems] = useState(navItems);
   const [activeHref, setActiveHref] = useState<string | null>(navItems[0]?.href ?? null);
   const [geometry, setGeometry] = useState<StickyGeometry | null>(null);
-
-  useEffect(() => {
-    const syncPronunciation = () => {
-      const hash = window.location.hash;
-      const readingNavItems = navItems.filter((item) => item.href.startsWith("#reading-"));
-      const selected = readingNavItems.find((item) => (
-        item.href === hash
-        || (hash.startsWith("#pos-") && hash.startsWith(`#pos-${item.href.slice("#reading-".length)}-`))
-      ));
-      setActivePronunciation(selected?.label ?? pronunciation);
-    };
-
-    syncPronunciation();
-    window.addEventListener("hashchange", syncPronunciation);
-    return () => window.removeEventListener("hashchange", syncPronunciation);
-  }, [navItems, pronunciation]);
 
   useEffect(() => {
     let frame = 0;
@@ -204,7 +187,7 @@ export default function VocabularyStickyNav({
           <div data-sticky-top-row>
             <div className={styles.compactIdentity}>
               <strong>{headword}</strong>
-              {activePronunciation ? <span>{activePronunciation}</span> : null}
+              {pronunciation ? <span>{pronunciation}</span> : null}
             </div>
             <div data-sticky-action-slot>
               <KnowledgeLanguageToggle
@@ -243,7 +226,7 @@ export default function VocabularyStickyNav({
       >
         <div className={styles.landscapeIdentity}>
           <strong>{headword}</strong>
-          {activePronunciation ? <span>{activePronunciation}</span> : null}
+          {pronunciation ? <span>{pronunciation}</span> : null}
         </div>
         {effectiveNavItems.length > 0 ? (
           <nav aria-label="Vocabulary sections">

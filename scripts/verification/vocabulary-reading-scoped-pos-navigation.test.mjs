@@ -74,14 +74,25 @@ test("reading tabs and deep POS links resolve exactly; unknown targets never sel
   assert.equal(readingPosTargets({ publicId: "empty", readingItems: [{ partOfSpeechCode: null }] }).length, 0);
 });
 
+test("entry-wide fragments keep the selected reading; clearing a fragment restores the default", async () => {
+  const { readingIdForVocabularyHash } = await loadNavigation();
+  const previous = readings[1].publicId;
+  assert.equal(readingIdForVocabularyHash(readings, "#characters", previous), previous);
+  assert.equal(readingIdForVocabularyHash(readings, "#pos-reading-ba-noun", previous), previous);
+  assert.equal(readingIdForVocabularyHash(readings, "#characters", "another-entry"), null);
+  assert.equal(readingIdForVocabularyHash(readings, "", previous), null);
+  assert.equal(readingIdForVocabularyHash(readings, "#reading-reading-ba", previous), readings[0].publicId);
+});
+
 test("Learner header, section navigation and sticky use active reading POS, not all-entry flattened POS", async () => {
-  const [view, sticky, css] = await Promise.all([
+  const [view, sticky, css, header] = await Promise.all([
     read(viewPath),
     read("app/knowledge/vocabulary/[publicId]/VocabularyStickyNav.tsx"),
     read(cssPath),
+    read("components/Header.tsx"),
   ]);
   assert.match(view, /const activePosTargets = activeReading\s*\? readingPosTargets\(activeReading\)/);
-  assert.match(view, /readingIdForVocabularyHash\(detail\.pronunciations, window\.location\.hash\)/);
+  assert.match(view, /readingIdForVocabularyHash\(detail\.pronunciations, hash, previous\)/);
   assert.match(view, /activePosTargets\.map\(\(target\) => \(/);
   assert.match(view, /hasReadingNavigation \? activePosTargets\.map\(\(target\) => target\.code\) : allPosCodes/);
   assert.match(view, /href=\{target\.href\}/);
@@ -89,5 +100,9 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(view, /data-current=\{activeReading\?\.publicId === pronunciation\.publicId/);
   assert.match(css, /\.hasMultipleReadings:has\(\.posSection:target\) \.readingSection:has\(\.posSection:target\)/);
   assert.match(css, /\.readingButton\[data-current="true"\]/);
+  assert.match(view, /data-reading-active=\{pronunciation\.publicId === activeReading\?\.publicId/);
+  assert.match(css, /\.readingSection\[data-reading-active="true"\]/);
   assert.match(sticky, /data-sticky-nav/);
+  assert.match(sticky, /<span>\{pronunciation\}<\/span>/);
+  assert.match(header, /router\.push\(\x60\$\{destination\}\$\{window\.location\.hash\}\x60, \{ scroll: false \}\)/);
 });

@@ -149,8 +149,9 @@ export default function VocabularyDetailView({
   useEffect(() => {
     if (!hasReadingNavigation) return;
     const syncReading = () => {
-      setActiveReadingId(
-        readingIdForVocabularyHash(detail.pronunciations, window.location.hash)
+      const hash = window.location.hash;
+      setActiveReadingId((previous) =>
+        readingIdForVocabularyHash(detail.pronunciations, hash, previous)
         ?? primaryPronunciation?.publicId
         ?? null,
       );
@@ -358,7 +359,8 @@ export default function VocabularyDetailView({
                     <section
                       key={pronunciation.publicId}
                       id={`reading-${pronunciation.publicId}`}
-                      className={`${styles.readingSection} ${pronunciation.publicId === primaryPronunciation?.publicId ? styles.defaultReading : ""}`}
+                      className={styles.readingSection}
+                      data-reading-active={pronunciation.publicId === activeReading?.publicId ? "true" : undefined}
                     >
                       {hasReadingNavigation ? (
                         <div className={styles.readingHeading}>
