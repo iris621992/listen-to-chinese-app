@@ -3,9 +3,9 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   KNOWLEDGE_LANGUAGE_PARAM,
+  VOCABULARY_LOCALE_CHANGE_EVENT,
   type KnowledgeLanguage,
 } from "@/lib/knowledgeLanguage";
-import { VOCABULARY_LOCALE_CHANGE_EVENT } from "@/lib/vocabularyReadingPosNavigation";
 import styles from "./VocabularyDetail.module.css";
 
 type Props = {

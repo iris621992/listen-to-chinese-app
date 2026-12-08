@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
-import { VOCABULARY_LOCALE_CHANGE_EVENT } from "@/lib/vocabularyReadingPosNavigation";
+import { VOCABULARY_LOCALE_CHANGE_EVENT, type KnowledgeLanguage } from "@/lib/knowledgeLanguage";
 import KnowledgeLanguageToggle from "./KnowledgeLanguageToggle";
 import styles from "./VocabularyDetail.module.css";
 

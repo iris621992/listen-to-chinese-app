@@ -41,3 +41,5 @@ export function resolveKnowledgeContentLocale(
     exactContentLocaleCode: null,
   };
 }
+
+export const VOCABULARY_LOCALE_CHANGE_EVENT = "vocabulary:locale-change";

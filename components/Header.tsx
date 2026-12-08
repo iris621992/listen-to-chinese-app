@@ -11,6 +11,7 @@ import {
 } from "@/lib/interfaceLocaleRegistry";
 import {
   KNOWLEDGE_LANGUAGE_PARAM,
+  VOCABULARY_LOCALE_CHANGE_EVENT,
   isKnowledgeLanguageValue,
 } from "@/lib/knowledgeLanguage";
 import {
@@ -18,7 +19,6 @@ import {
   PROFICIENCY_LEVEL_PARAM,
   PROFICIENCY_LEVEL_SYSTEM_PARAM,
 } from "@/lib/proficiencyContext";
-import { VOCABULARY_LOCALE_CHANGE_EVENT } from "@/lib/vocabularyReadingPosNavigation";
 import styles from "./Header.module.css";
 import { LearnerAuthLink } from "./LearnerAuthLink";
 
