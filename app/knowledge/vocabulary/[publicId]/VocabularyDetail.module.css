@@ -283,6 +283,15 @@
   display: block;
 }
 
+/* A POS deep link also selects the pronunciation that owns that POS.
+   Hidden sibling readings must never steal the active jump target. */
+.hasMultipleReadings:has(.posSection:target) .readingSection {
+  display: none;
+}
+.hasMultipleReadings:has(.posSection:target) .readingSection:has(.posSection:target) {
+  display: block;
+}
+
 .readingSection,
 .posSection {
   scroll-margin-top: 10.5rem;
@@ -1048,3 +1057,16 @@
 /* Readable expand and sticky controls. */
 .contentToggleButton { font-size: 16px; }
 .compactSticky .contentToggleButton { font-size: 15px; }
+
+/* Reading-scoped POS navigation: reuse current YunChinese colors and typography. */
+.page[data-demo-v837="true"] .readingButton[data-current="true"] {
+  border-color: #a7bba5;
+  background: #edf3ed;
+}
+.page[data-demo-v837="true"] .readingButton[data-current="true"] strong {
+  color: #244a3b;
+}
+.page[data-demo-v837="true"] .sectionNav {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
