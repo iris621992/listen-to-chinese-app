@@ -224,6 +224,9 @@ export default function VocabularyDetailView({
       <VocabularyStickyNav
         headword={detail.displayForm}
         pronunciation={activeReading?.pronunciation ?? null}
+        activeReadingHref={hasReadingNavigation && activeReading ? `#reading-${activeReading.publicId}` : null}
+        readingsLabel={labels.readings}
+        sectionsLabel={labels.sensesUsage}
         navItems={navItems}
         interfaceLocaleCode={interfaceLocaleCode}
         knowledgeLanguage={knowledgeLanguage}
@@ -253,8 +256,7 @@ export default function VocabularyDetailView({
                       : `${row.levelSystemCode} ${row.levelCode}`}
                   </span>
                 ))}
-                {(hasReadingNavigation ? activePosTargets.map((target) => target.code) : allPosCodes)
-                  .filter((code) => code !== "surname").map((code) => {
+                {!hasReadingNavigation && allPosCodes.filter((code) => code !== "surname").map((code) => {
                   const label = posLabel(code, interfaceLocaleCode);
                   return label ? (
                     <span key={code} className={styles.headerPosChip}>{label}</span>
@@ -281,7 +283,7 @@ export default function VocabularyDetailView({
               ) : null}
 
               {hasReadingNavigation ? (
-                <div className={styles.readingSelector} aria-label={labels.readings}>
+                <div className={styles.readingSelector} role="group" aria-label={labels.readings}>
                   {detail.pronunciations.map((pronunciation) => (
                     <a
                       key={pronunciation.publicId}
@@ -332,7 +334,10 @@ export default function VocabularyDetailView({
           ) : null}
 
           {(hasReadingNavigation || hasPosNavigation) ? (
-            <nav className={styles.sectionNav} aria-label={labels.sensesUsage}>
+            <nav className={styles.sectionNav} aria-label={hasReadingNavigation ? `${labels.sensesUsage} · ${activeReading?.pronunciation}` : labels.sensesUsage}>
+              {hasReadingNavigation && activeReading ? (
+                <bdi className={styles.sectionReading}>{activeReading.pronunciation}</bdi>
+              ) : null}
               {hasReadingNavigation
                 ? activePosTargets.map((target) => (
                     <a key={target.href} href={target.href}>
@@ -397,6 +402,11 @@ export default function VocabularyDetailView({
                             >
                               {learnerPosLabel ? (
                                 <div className={styles.posSectionHead}>
+                                  {hasReadingNavigation ? (
+                                    <span className={styles.posReading}>
+                                      {labels.pronunciation} <bdi>{pronunciation.pronunciation}</bdi>
+                                    </span>
+                                  ) : null}
                                   <h2
                                     id={`pos-label-${pronunciation.publicId}-${group.key}`}
                                     className={styles.posLabel}

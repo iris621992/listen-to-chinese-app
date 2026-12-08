@@ -14,6 +14,9 @@ type NavItem = {
 type Props = {
   headword: string;
   pronunciation: string | null;
+  activeReadingHref: string | null;
+  readingsLabel: string;
+  sectionsLabel: string;
   navItems: NavItem[];
   interfaceLocaleCode: string;
   knowledgeLanguage: KnowledgeLanguage;
@@ -79,6 +82,9 @@ function resolveEffectiveNavItems(navItems: NavItem[]) {
 export default function VocabularyStickyNav({
   headword,
   pronunciation,
+  activeReadingHref,
+  readingsLabel,
+  sectionsLabel,
   navItems,
   interfaceLocaleCode,
   knowledgeLanguage,
@@ -234,6 +240,28 @@ export default function VocabularyStickyNav({
     });
   }, [activeHref]);
 
+  const readingLinks = effectiveNavItems.filter((item) => item.href.startsWith("#reading-"));
+  const sectionLinks = effectiveNavItems.filter((item) => !item.href.startsWith("#reading-"));
+  const sectionNavLabel = activeReadingHref ? `${sectionsLabel} · ${pronunciation}` : sectionsLabel;
+
+  function renderLinks(items: NavItem[], kind: "reading" | "section", compact: boolean) {
+    const currentHref = kind === "reading" ? activeReadingHref : activeHref;
+    return items.map((item) => {
+      const current = item.href === currentHref;
+      return (
+        <a
+          key={item.href}
+          href={item.href}
+          className={compact && item.mobileOnly ? styles.mobileOnlyNavItem : undefined}
+          data-current={current ? "true" : undefined}
+          aria-current={current ? (kind === "reading" ? "true" : "location") : undefined}
+        >
+          {item.label}
+        </a>
+      );
+    });
+  }
+
   const compactStyle = geometry
     ? { left: geometry.left, top: geometry.top, width: geometry.width, right: "auto" as const }
     : undefined;
@@ -261,22 +289,14 @@ export default function VocabularyStickyNav({
               />
             </div>
           </div>
-          {effectiveNavItems.length > 0 ? (
-            <nav className={styles.compactNav} data-sticky-nav aria-label="Vocabulary sections">
-              {effectiveNavItems.map((item) => {
-                const current = item.href === activeHref;
-                return (
-                  <a
-                    key={`${item.href}-${item.label}`}
-                    href={item.href}
-                    className={item.mobileOnly ? styles.mobileOnlyNavItem : undefined}
-                    data-current={current ? "true" : undefined}
-                    aria-current={current ? "location" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
+          {readingLinks.length > 0 ? (
+            <nav className={`${styles.compactNav} ${styles.stickyReadings}`} aria-label={readingsLabel}>
+              {renderLinks(readingLinks, "reading", true)}
+            </nav>
+          ) : null}
+          {sectionLinks.length > 0 ? (
+            <nav className={styles.compactNav} data-sticky-nav aria-label={sectionNavLabel}>
+              {renderLinks(sectionLinks, "section", true)}
             </nav>
           ) : null}
         </div>
@@ -292,21 +312,14 @@ export default function VocabularyStickyNav({
           <strong>{headword}</strong>
           {pronunciation ? <span>{pronunciation}</span> : null}
         </div>
-        {effectiveNavItems.length > 0 ? (
-          <nav aria-label="Vocabulary sections">
-            {effectiveNavItems.map((item) => {
-              const current = item.href === activeHref;
-              return (
-                <a
-                  key={`${item.href}-${item.label}`}
-                  href={item.href}
-                  data-current={current ? "true" : undefined}
-                  aria-current={current ? "location" : undefined}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
+        {readingLinks.length > 0 ? (
+          <nav className={styles.stickyReadings} aria-label={readingsLabel}>
+            {renderLinks(readingLinks, "reading", false)}
+          </nav>
+        ) : null}
+        {sectionLinks.length > 0 ? (
+          <nav aria-label={sectionNavLabel}>
+            {renderLinks(sectionLinks, "section", false)}
           </nav>
         ) : null}
       </aside>

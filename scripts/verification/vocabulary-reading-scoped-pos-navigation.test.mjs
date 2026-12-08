@@ -95,7 +95,9 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(view, /const activePosTargets = activeReading\s*\? readingPosTargets\(activeReading\)/);
   assert.match(view, /readingIdForVocabularyHash\(detail\.pronunciations, hash, previous\)/);
   assert.match(view, /activePosTargets\.map\(\(target\) => \(/);
-  assert.match(view, /hasReadingNavigation \? activePosTargets\.map\(\(target\) => target\.code\) : allPosCodes/);
+  assert.match(view, /<bdi className=\{styles\.sectionReading\}>\{activeReading\.pronunciation\}<\/bdi>/);
+  assert.ok(view.indexOf("styles.readingSelector") < view.indexOf("<nav className={styles.sectionNav}"));
+  assert.match(view, /className=\{styles\.posReading\}[\s\S]*?<bdi>\{pronunciation\.pronunciation\}<\/bdi>/);
   assert.match(view, /href=\{target\.href\}/);
   assert.match(view, /pronunciation=\{activeReading\?\.pronunciation/);
   assert.match(view, /data-current=\{activeReading\?\.publicId === pronunciation\.publicId/);
@@ -105,6 +107,9 @@ test("Learner header, section navigation and sticky use active reading POS, not 
   assert.match(css, /\.readingSection\[data-reading-active="true"\]/);
   assert.match(css, /:global\(html\):has\(\.hasMultipleReadings\)\s*\{\s*scrollbar-gutter: stable/);
   assert.match(sticky, /data-sticky-nav/);
+  assert.match(sticky, /kind === "reading" \? activeReadingHref : activeHref/);
+  assert.ok(sticky.indexOf('renderLinks(readingLinks, "reading", true)') < sticky.indexOf('renderLinks(sectionLinks, "section", true)'));
+  assert.ok(sticky.indexOf('renderLinks(readingLinks, "reading", false)') < sticky.indexOf('renderLinks(sectionLinks, "section", false)'));
   assert.match(sticky, /href === hash[\s\S]*?top <= threshold \+ 16;[\s\S]*?top <= threshold \|\| nearSelectedPos/);
   assert.match(sticky, /<span>\{pronunciation\}<\/span>/);
   assert.match(header, /router\.push\(\x60\$\{destination\}\$\{window\.location\.hash\}\x60, \{ scroll: false \}\)/);

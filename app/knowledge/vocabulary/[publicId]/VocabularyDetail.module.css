@@ -1070,6 +1070,61 @@
   scrollbar-width: none;
 }
 
+.sectionReading {
+  flex: 0 0 auto;
+  color: #a25f3c;
+  font-weight: 700;
+}
+
+.posReading {
+  flex-basis: 100%;
+  color: #526956;
+  font-size: .875rem;
+}
+
+.posReading bdi {
+  color: #a25f3c;
+  font-weight: 700;
+}
+
+.stickyReadings {
+  border-bottom: 1px solid #ebe5da;
+}
+
+.compactNav.stickyReadings {
+  padding-block: 4px;
+}
+
+.stickyReadings a {
+  border-radius: 0.55rem;
+}
+
+.stickyReadings a[data-current="true"] {
+  background: #edf3ed;
+  color: #244a3b;
+}
+
+.compactNav.stickyReadings a[data-current="true"]::after {
+  content: none;
+}
+
+.page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
+  /* Leave room for the separate reading and POS rows in the compact bar. */
+  scroll-margin-top: 14.5rem;
+}
+
+@media (max-width: 899px) {
+  .page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
+    scroll-margin-top: 13.5rem;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+  .page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
 @media (max-width: 899px) {
   :global(html):has(.hasMultipleReadings) {
     scrollbar-gutter: stable;
