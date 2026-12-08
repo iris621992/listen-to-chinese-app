@@ -758,7 +758,8 @@ test("Vocabulary learner POS labels never expose raw surname code", async () => 
 
 test("Surname stays a category and navigation target but never appears as a POS header chip", async () => {
   const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
-  assert.match(view, /allPosCodes\.filter\(\(code\) => code !== "surname"\)\.map/);
+  assert.match(view, /\.filter\(\(code\) => code !== "surname"\)\.map\(\(code\) =>/);
+  assert.match(view, /hasReadingNavigation \? activePosTargets\.map\(\(target\) => target\.code\) : allPosCodes/);
   assert.match(view, /className=\{styles\.headerPosChip\}/);
   const posLabels = await read("lib/vocabularyPosLabels.ts");
   assert.match(posLabels, /surname:\s*\{ zh: "姓氏用法", vi: "Họ", en: "Surname"/);
