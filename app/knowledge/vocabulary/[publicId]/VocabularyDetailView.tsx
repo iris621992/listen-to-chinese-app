@@ -238,8 +238,8 @@ export default function VocabularyDetailView({
             <div className={styles.headwordWrap}>
               <div className={styles.identityRow}>
                 <h1 className={styles.headword}>{detail.displayForm}</h1>
-                {primaryPronunciation ? (
-                  <span className={styles.inlinePinyin}>{primaryPronunciation.pronunciation}</span>
+                {activeReading ? (
+                  <span className={styles.inlinePinyin}>{activeReading.pronunciation}</span>
                 ) : null}
                 {headerProficiency.map((row) => (
                   <span
