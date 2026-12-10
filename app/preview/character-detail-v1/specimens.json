@@ -1,0 +1,253 @@
+{
+  "DATA": {
+    "dong": {
+      "glyph": "懂",
+      "trad": null,
+      "readings": [
+        {
+          "pinyin": "dǒng",
+          "hanViet": "đổng",
+          "orientations": []
+        }
+      ],
+      "caption": "理解、明白；对某件事或某方面有所了解",
+      "formLabel": "Giản thể và phồn thể cùng một chữ",
+      "radical": "忄",
+      "radicalBase": "心",
+      "strokes": 15,
+      "structure": "Trái – phải",
+      "formula": "⿰忄董",
+      "strokeOrder": "442122312511211",
+      "contentStatus": "candidate",
+      "writingStages": [
+        {
+          "char": "忄",
+          "strokes": "3 nét"
+        },
+        {
+          "char": "艹",
+          "strokes": "3 nét"
+        },
+        {
+          "char": "重",
+          "strokes": "9 nét"
+        }
+      ],
+      "technicalAssets": "pending"
+    },
+    "qing": {
+      "glyph": "清",
+      "trad": null,
+      "formLabel": "Giản thể và phồn thể trùng nhau",
+      "readings": [
+        {
+          "pinyin": "qīng",
+          "hanViet": "thanh",
+          "orientations": [
+            {
+              "vi": "Chỉ chất lỏng hoặc khí trong/sạch, không lẫn tạp chất; đối lập với 浊.",
+              "zh": "表示液体或气体纯净，没有混杂的东西，与“浊”相对。"
+            },
+            {
+              "vi": "Chỉ sự thuần, không pha lẫn thứ khác.",
+              "zh": "表示单纯、不掺别的东西。"
+            },
+            {
+              "vi": "Chỉ rõ ràng, không lẫn lộn.",
+              "zh": "表示清楚、不乱。"
+            },
+            {
+              "vi": "Chỉ làm cho sạch hoặc tinh sạch.",
+              "zh": "表示使纯洁、使干净。"
+            },
+            {
+              "vi": "Chỉ kiểm tra, rà soát hoặc xử lý/dọn triệt để.",
+              "zh": "表示查验或彻底清理。"
+            },
+            {
+              "vi": "Chỉ liêm khiết, công chính.",
+              "zh": "表示廉洁、公正。"
+            },
+            {
+              "vi": "Chỉ yên tĩnh, thanh tĩnh.",
+              "zh": "表示寂静。"
+            },
+            {
+              "vi": "Dùng làm tên triều đại: nhà Thanh.",
+              "zh": "作为朝代名，指清朝。"
+            }
+          ]
+        }
+      ],
+      "radical": "氵",
+      "radicalBase": "水",
+      "strokes": 11,
+      "structure": "Trái – phải",
+      "formula": "⿰ 氵 + 青",
+      "structureDetail": {
+        "vi": "Cấu trúc trái–phải: 氵 + 青.",
+        "zh": "左右结构：氵 + 青"
+      },
+      "components": [
+        {
+          "glyph": "氵",
+          "name": "Gợi nghĩa",
+          "zhName": "表义支持",
+          "analysis": {
+            "vi": "Trong 清, 氵 gợi nghĩa theo một hướng rất cụ thể: nước → nước trở nên trong, trong suốt. Nguồn chữ học giải thích 清 là dáng nước sau khi đã trở nên trong và ghi rõ chữ này “theo 水”. Vì vậy, với người học, 氵 nên được dùng để neo ý “nước trong / trong suốt”, không phải để suy rằng mọi chữ có 水/氵 đều mang đúng nghĩa này.",
+            "zh": "氵在“清”中承担表义支持。这里的线索不是笼统的“有水部”，而是把字义锚定到“水变得清澈、透明”的方向。《说文解字》释“清”为“澄水之皃”，并明确说“从水”。因此，对学习者最有用的理解是：氵提示“水清澈、透明”这一核心语义起点；其他现代义项应由相应语义模块或 Vocabulary 解释，不能只凭氵自动推出。"
+          }
+        },
+        {
+          "glyph": "青",
+          "name": "Gợi âm",
+          "zhName": "示音支持",
+          "analysis": {
+            "vi": "Trong 清 qīng, 青 qīng là phần gợi âm. Nguồn chữ học ghi trực tiếp “从水，青声”, tức 青 đảm nhiệm manh mối về âm đọc trong chữ này. Với người học hiện đại, manh mối rất dễ thấy vì 青 và 清 đều đọc qīng. Điều đó không có nghĩa mọi chữ chứa 青 đều đọc qīng, và cũng không đủ để tự động tạo cả một 'họ chữ' chỉ dựa vào âm đọc hiện nay.",
+            "zh": "青在“清”中承担示音支持。《说文解字》明确记作“从水，青声”，所以右边的青在这里首先是读音线索，而不是用“青色”的意义来解释“清”。按当前已批准的现代读音材料，青 qīng 与清 qīng 的读音线索非常直接。但这一点只证明“青在清中示音”；不能据此断定所有含青的字都读 qīng，也不能只凭现代读音相近就建立整个青声系。"
+          }
+        }
+      ],
+      "strokeOrder": "44111212511",
+      "assetState": "pending",
+      "contentStatus": "fixture",
+      "technicalAssets": "pending",
+      "caption": null
+    },
+    "chang": {
+      "glyph": "长",
+      "trad": "長",
+      "formLabel": "Phồn thể dùng để nhận biết",
+      "readings": [
+        {
+          "pinyin": "cháng",
+          "hanViet": "trường",
+          "orientations": [
+            {
+              "vi": "Chỉ khoảng cách không gian dài hoặc thời gian kéo dài, thường đối lập với 短.",
+              "zh": "表示空间距离大或时间持续久，常与“短”相对。"
+            },
+            {
+              "vi": "Chỉ khoảng cách giữa hai điểm hoặc độ dài của một vật.",
+              "zh": "表示两点之间的距离或某物的长度。"
+            },
+            {
+              "vi": "Chỉ sở trường, ưu điểm hoặc thế mạnh.",
+              "zh": "表示长处、优点或专长。"
+            },
+            {
+              "vi": "Chỉ việc giỏi hoặc có sở trường làm một việc.",
+              "zh": "表示擅长做某事。"
+            }
+          ]
+        },
+        {
+          "pinyin": "zhǎng",
+          "hanViet": "trưởng",
+          "orientations": [
+            {
+              "vi": "Chỉ lớn tuổi hơn hoặc có vai vế cao hơn.",
+              "zh": "表示年纪较大或辈分较高。"
+            },
+            {
+              "vi": "Chỉ đứng đầu theo tuổi hoặc thứ bậc trong gia đình/thế hệ.",
+              "zh": "表示按年龄或辈分排行最大。"
+            },
+            {
+              "vi": "Chỉ người lãnh đạo hoặc người phụ trách.",
+              "zh": "表示领导者或负责人。"
+            },
+            {
+              "vi": "Chỉ mọc ra, sinh ra hoặc xuất hiện.",
+              "zh": "表示生出、长出。"
+            },
+            {
+              "vi": "Chỉ sinh trưởng hoặc phát triển.",
+              "zh": "表示生长、发育。"
+            },
+            {
+              "vi": "Chỉ tăng lên hoặc nhiều lên, thường dùng với sự vật/khái niệm trừu tượng.",
+              "zh": "表示增加、增多，多用于抽象事物。"
+            }
+          ]
+        }
+      ],
+      "radical": null,
+      "radicalBase": null,
+      "strokes": 4,
+      "structure": "Độc thể",
+      "formula": "长",
+      "structureDetail": {
+        "vi": "“长” là chữ độc thể, được cấu thành trực tiếp từ các nét và không tiếp tục phân tách thành các bộ phận cấu tạo bên trong.",
+        "zh": "“长”是独体字，由笔画直接构成，不再拆分为内部部件。"
+      },
+      "components": null,
+      "strokeOrder": "3154",
+      "assetState": "pending",
+      "contentStatus": "fixture",
+      "technicalAssets": "pending",
+      "caption": null
+    },
+    "ma": {
+      "glyph": "妈",
+      "trad": "媽",
+      "formLabel": "Phồn thể dùng để nhận biết",
+      "readings": [
+        {
+          "pinyin": "mā",
+          "hanViet": null,
+          "orientations": [
+            {
+              "vi": "Chủ yếu dùng để gọi hoặc chỉ mẹ, thường gặp trong 妈妈.",
+              "zh": "用于称呼母亲，常见于“妈妈”等称呼。"
+            },
+            {
+              "vi": "Cũng có thể dùng trong cách gọi một số phụ nữ thuộc thế hệ của mẹ hoặc phụ nữ lớn tuổi.",
+              "zh": "也可用于称呼与母亲同辈的女性长辈或年长妇女。"
+            }
+          ]
+        }
+      ],
+      "radical": "女",
+      "radicalBase": "女",
+      "strokes": 6,
+      "structure": "Trái – phải",
+      "formula": "⿰ 女 + 马",
+      "structureDetail": {
+        "vi": "Cấu trúc trái–phải: 女 ở bên trái, 马 ở bên phải.",
+        "zh": "左右结构：左边是女，右边是马。"
+      },
+      "components": [
+        {
+          "glyph": "女",
+          "name": null,
+          "zhName": null,
+          "analysis": null
+        },
+        {
+          "glyph": "马",
+          "name": null,
+          "zhName": null,
+          "analysis": null
+        }
+      ],
+      "strokeOrder": "531551",
+      "assetState": "pending",
+      "contentStatus": "fixture",
+      "technicalAssets": "pending",
+      "caption": null
+    }
+  },
+  "DONG": {
+    "sections": {
+      "一": "<p>把“懂”看成一个整体时，最先应看清左右两部分：<strong>忄｜董</strong>。</p>\n<ul>\n<li><strong>左边忄</strong>：笔画较少，写得比较窄。</li>\n<li><strong>右边董</strong>：笔画较多，占据右侧主要空间。它本身也是一个独立汉字。</li>\n<li><strong>再往右部里面看</strong>：董的上方可以看见 <strong>艹</strong>，下方是 <strong>重</strong>。学习写字时，可以借这两个较小的区域检查形状。</li>\n</ul>\n<p>这里有两种不同的观察，不要混为一谈。</p>\n<p><strong>“⿰忄董”说的是字形结构。</strong> 它回答“这个字在纸面上怎样组合”。</p>\n<p><strong>“忄和董在造字中起什么作用”说的是构字功能。</strong> 它回答“这些部分为什么会出现在这个字里”。仅凭看见某个部件，并不能自动判断它在造字时一定表义或表音。</p>\n",
+      "二": "<h3>1. 忄：给出与理解活动有关的意义线索</h3>\n<p>“忄”是“心”出现在字左边时常见的写法，名称叫<strong>竖心旁</strong>。“心”除了指身体器官，在汉字构形中也可以与感受、思想、认识等活动发生联系。</p>\n<p>在<strong>“懂”这个字里</strong>，文献把左部分析为“从心”。它提示的不是某种物体的形状，而是<strong>人的心理和认知活动</strong>：听到说明、看到内容以后，能否领会其中的意思。</p>\n<p>这样认识“忄”，对记住“懂”的意义方向有帮助。不过，它只提供一个方向，并不能单独告诉你“懂”的完整含义，更不能代替对整个字的认识。</p>\n<p>还要区分两个概念：<strong>“心部”是字典的归部信息；“忄在懂中表义”是对这个具体字的构形分析。</strong> 二者在这里有关联，但“属于某部”本身并不等于“已经证明部件的构字功能”。</p>\n<h3>2. 董：给出可以实际使用的读音线索</h3>\n<p>右边的<strong>董</strong>读 <strong>dǒng</strong>，整个<strong>懂</strong>也读 <strong>dǒng</strong>。这两个字在现代普通话中的声母、韵母和声调都相同。</p>\n<p><strong>董 dǒng → 懂 dǒng</strong></p>\n<p>《汉字源流大典》和《漢語多功能字庫》都把“董”分析为“懂”的<strong>声旁</strong>。所以，当你已经认识“董”时，便可以借它记住“懂”的读音。这不是根据两字今天恰好同音随意猜出来的，而是有构形资料支持的分析。</p>\n<p>但是，<strong>这一结论只针对“董”在“懂”里的作用</strong>。它不能证明所有含“董”的字都读 dǒng，也不能凭相同部件就把若干汉字认作一个经过证实的声符家族。</p>\n<h3>3. 艹和重：帮助看清董，不要自行拼出“懂”的字源</h3>\n<p>继续观察右边的“董”，上部是<strong>艹</strong>，常叫<strong>草字头</strong>；下部是<strong>重</strong>。</p>\n<p>对学习者来说，区分“艹”和“重”很有价值：它能帮助你看清右边的轮廓、记住哪些笔画属于哪个区域，也能在写完后检查是否漏写或变形。</p>\n<p>但在解释<strong>“懂”</strong>的构字时，直接有证据支持的是<strong>从心、董声</strong>。不能把“艹”的“草”义与“重”的“重量”义相加，编成“草很重，所以懂了”之类的字源故事。</p>\n<p><strong>这一节最重要的区别是：</strong></p>\n<ul>\n<li><strong>字形结构</strong>：看见什么、怎样排列。</li>\n<li><strong>部件功能</strong>：某个部件在这个字中提供什么意义或读音线索。</li>\n<li><strong>字源解释</strong>：这些功能和联系是否有文献依据。</li>\n</ul>\n<p>把这三层分清，才是真正学会分析汉字，而不只是拆字。</p>\n",
+      "三": "<p>“懂”和“憧”都带<strong>忄</strong>，右边也都笔画较密。只看整个字的模糊轮廓，很容易漏掉关键区别。</p>\n<table>\n<thead>\n<tr>\n  <th>看哪里</th>\n  <th><strong>懂</strong></th>\n  <th><strong>憧</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td>左部</td>\n  <td>忄</td>\n  <td>忄</td>\n</tr>\n<tr>\n  <td>右部整体</td>\n  <td><strong>董</strong></td>\n  <td><strong>童</strong></td>\n</tr>\n<tr>\n  <td>右部上方</td>\n  <td><strong>艹</strong></td>\n  <td><strong>立</strong></td>\n</tr>\n<tr>\n  <td>右部下方</td>\n  <td><strong>重</strong></td>\n  <td><strong>里</strong></td>\n</tr>\n<tr>\n  <td>普通话读音</td>\n  <td><strong>dǒng</strong></td>\n  <td><strong>chōng</strong></td>\n</tr>\n</tbody>\n</table>\n<p><strong>最快的辨认办法：先看右上方，是“艹”还是“立”？</strong> 如果还不能确定，再看右下方是“重”还是“里”。因为左边同是“忄”，所以仅看左部并不能分辨这两个字。</p>\n<p>“董”与“懂”的区别更直接：<strong>董没有左边的忄，懂有。</strong> 它们虽然都读 dǒng，却不是同一个汉字，也不能因为读音相同就把意义混在一起。</p>\n<p><strong>试着检查：</strong></p>\n<p>看到“憧”时，指出它右边的哪个部分让你知道它不是“懂”；看到“董”时，再指出“懂”比它多了哪一部分。</p>\n<p>认识形近字，关键不是记住“它们很像”，而是找到<strong>一眼可以核对的具体位置</strong>。</p>\n",
+      "四": "<p>按中国大陆通行写法，“懂”共<strong>15画</strong>。练习时可以分成<strong>忄（3画）→ 艹（3画）→ 重（9画）</strong>三个观察阶段。这样分组是为了认形和练写，不是把这三个区域都当作“懂”的独立表义部件。</p>\n<h3>第一阶段：写左边的忄（第1—3画）</h3>\n<p><strong>点 → 点 → 竖</strong></p>\n<p>先写两个点，再写竖。写完检查：左部整体要紧凑，不要向右伸展过宽，为右边的“董”留下位置。</p>\n<h3>第二阶段：写董上面的艹（第4—6画）</h3>\n<p><strong>横 → 竖 → 竖</strong></p>\n<p>注意这里的“艹”在大陆通行写法中占<strong>3画</strong>。写完时要能清楚看见草字头的轮廓，不能写得像“立”。</p>\n<h3>第三阶段：写董下面的重（第7—15画）</h3>\n<p><strong>撇 → 横 → 竖 → 横折 → 横 → 横 → 竖 → 横 → 横</strong></p>\n<p>“重”的笔画比较密集。写时注意中部的纵向笔画与横画之间的位置关系，写完要能辨清各道横画，而不是让它们挤成一团。</p>\n<h3>十五画完整顺序</h3>\n<table>\n<thead>\n<tr>\n  <th>部位</th>\n  <th>笔序</th>\n  <th>每一笔的名称</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td><strong>忄</strong></td>\n  <td>1—3</td>\n  <td>1 点 · 2 点 · 3 竖</td>\n</tr>\n<tr>\n  <td><strong>艹</strong></td>\n  <td>4—6</td>\n  <td>4 横 · 5 竖 · 6 竖</td>\n</tr>\n<tr>\n  <td><strong>重</strong></td>\n  <td>7—15</td>\n  <td>7 撇 · 8 横 · 9 竖 · 10 横折 · 11 横 · 12 横 · 13 竖 · 14 横 · 15 横</td>\n</tr>\n</tbody>\n</table>\n<p><strong>笔顺编号：442122312511211</strong></p>\n<p>第一次学习这些笔画名称时，可以对照下面的基本形状：</p>\n<ul>\n<li><strong>点（丶）</strong>：短小的点画。</li>\n<li><strong>横（一）</strong>：向横向展开的一笔。</li>\n<li><strong>竖（丨）</strong>：向纵向延伸的一笔。</li>\n<li><strong>撇（丿）</strong>：通常向左下方展开的一笔。</li>\n<li><strong>横折</strong>：先横行、再转折，<strong>整体算一画</strong>，不是两画。</li>\n</ul>\n<h3>写完“懂”，重点检查三个地方</h3>\n<p><strong>① 左窄右宽：</strong> 忄不要挤占右边的空间；右部“董”的笔画多，需要安排得舒展而清楚。</p>\n<p><strong>② 右上方写成艹：</strong> 看清“董”的上部，不要误写成“童”上面的“立”。这个检查也能帮助你分辨“懂”和“憧”。</p>\n<p><strong>③ 右下方写清重：</strong> “重”的横画较多，要注意间距和纵向笔画的位置，避免把右部写成模糊的一团。</p>\n<p>写字不只是把十五画数对。<strong>每写完一部分，都回头确认它在整字中的位置和形状</strong>；写得清楚，也有助于下次认得更快。</p>\n",
+      "五": "<h3>1. “后起字”不是“有一幅明确的甲骨文字形”</h3>\n<p>《汉字源流大典》把“懂”称为<strong>后起字</strong>。这一说法提醒我们：不能把今天的字形直接想象成远古图画，也不能仅凭“忄＋董”的现代分解，就画出一条从甲骨文到楷书的演变过程。</p>\n<p>目前用于本字条的可靠材料，不足以展示一条经过核实的“懂”的甲骨文、金文字形演变链。因此，认识这个字时应先掌握证据明确的构形分析，而不是记住一幅未经核实的古文字图。</p>\n<h3>2. “形声”与“形声兼会意”有什么区别？</h3>\n<p>关于“懂”，比较直接的构形分析是：<strong>从心，董声</strong>。</p>\n<ul>\n<li><strong>“心／忄”</strong>与这个字所表达的心理、认识活动有关。</li>\n<li><strong>“董”</strong>是声旁，为整字提供读音线索。</li>\n</ul>\n<p>《汉字源流大典》又提出一种进一步的说明，称“懂”为<strong>形声兼会意字</strong>。该书把“董”与“督察”的意义相联系，进而解释为<strong>经过细察而明白</strong>。</p>\n<p>这种解释的价值在于：它尝试说明除了声旁作用以外，字形中是否还可能包含意义联系。但这是<strong>该书提出的具体分析</strong>，不能把它直接改写成所有资料都一致认定的唯一字源，也不能认为今天每说一次“懂”，都必须含有“仔细观察”的动作。</p>\n<h3>3. 从“明白”到“通晓”</h3>\n<p>《汉字源流大典》把<strong>“了解、明白”</strong>列为“懂”的本义，并列出<strong>“通晓”</strong>这一引申方向。</p>\n<p>对识字来说，可以把这理解为一个连贯的认识线索：从<strong>领会某个意思</strong>，延伸到<strong>对某件事、某方面有较充分的了解</strong>。这说明了字的意义方向怎样相互联系；至于某个词语在句中到底表示什么，仍要结合整个词语来学。</p>\n<h3>4. 简繁同形，不等于古今只有一种写法</h3>\n<p>今天常见的简体字和繁体字都写成<strong>懂</strong>。不过，历史字书中还记录过异体写法，例如 <strong>𢤦</strong>。这种罕见字形可作为查阅资料时的参考，日常认读与书写应先掌握通行字形“懂”。</p>\n",
+      "六": "<p>认识“懂”以后，可以沿三条有理由的路线继续探索：</p>\n<table>\n<thead>\n<tr>\n  <th>学习方向</th>\n  <th>可以关注的字或部件</th>\n  <th>为什么值得看</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td><strong>读音线索</strong></td>\n  <td><strong>董</strong></td>\n  <td>它在“懂”里是有文献依据的声旁；认识“董”能帮助记住“懂”的读音</td>\n</tr>\n<tr>\n  <td><strong>字形辨别</strong></td>\n  <td><strong>憧</strong></td>\n  <td>练习一眼找到“艹／立”“重／里”的区别</td>\n</tr>\n<tr>\n  <td><strong>部首识别</strong></td>\n  <td><strong>心、忄</strong>；以及<strong>情、怕、慢</strong>等字</td>\n  <td>练习辨认竖心旁；但不能仅凭同部首就推定读音或完整意义</td>\n</tr>\n</tbody>\n</table>\n<p>如果想继续从<strong>认字</strong>走向<strong>认词</strong>，可以留意<strong>懂得、懂事、懵懂</strong>等词语，练习从不同字形组合中认出“懂”。这些词的完整意义、搭配和用法，应放在各自的词语学习内容中了解。</p>\n"
+    },
+    "recap": "<h2>记住这四件事</h2>\n<ol>\n<li><strong>看得出：</strong> 懂是<strong>忄＋董</strong>；董的上部是艹，下部是重。</li>\n<li><strong>说得清：</strong> 在“懂”里，<strong>忄提示与理解有关的意义方向，董提示读音</strong>。</li>\n<li><strong>写得对：</strong> 按<strong>3＋3＋9</strong>分组练习十五画，注意左窄右宽以及“重”的笔画间距。</li>\n<li><strong>分得开：</strong> 懂与憧的右部不同；有共同部件，不代表同音、同义，也不代表已经证实属于同一个声符家族。</li>\n</ol>\n<hr />\n",
+    "refs": "<h3>延伸查阅</h3>\n<p>关于“从心，董声”及字义，可以参阅钱中立主编《汉字源流大典》“懂”条，以及<a href=\"https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%87%82\">香港中文大学《漢語多功能字庫》“懂”条</a>。关于历史异体，可参阅<a href=\"https://dict.variants.moe.edu.tw/dictView.jsp?educode=A01449\">教育部《異體字字典》“懂”条</a>。</p>\n"
+  }
+}
