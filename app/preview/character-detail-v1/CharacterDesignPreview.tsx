@@ -59,6 +59,8 @@ export default function CharacterDesignPreview() {
   const [isTraditional, setTraditional] = useState(false);
   const [language, setLanguage] = useState<"vi" | "zh">("vi");
   const [activeSection, setActiveSection] = useState("recognition");
+  const [compactActive, setCompactActive] = useState(false);
+  const [compactGeometry, setCompactGeometry] = useState<{left:number; top:number; width:number} | null>(null);
   const data = cases[selected];
   const activeReading = data.readings[readingIndex] ?? data.readings[0];
   const hasDistinctTraditional = Boolean(data.trad && data.trad !== data.glyph);
@@ -83,11 +85,38 @@ export default function CharacterDesignPreview() {
     let frame: number | null = null;
     const refreshCurrent = () => {
       frame = null;
-      const topThreshold = window.innerWidth <= 620 ? 153 : window.innerWidth <= 899 ? 166 : 177;
+      // Match the live Learner Header geometry, including tablet/mobile layouts.
+      const offset = window.innerWidth <= 899
+        ? (window.innerHeight <= 520 ? 60 : window.innerWidth <= 620 ? 70 : 78)
+        : 96;
+      const header = document.getElementById("character-entry-header");
+      const column = document.getElementById("character-main-column");
+      if (!header || !column) return;
+      const headerRect = header.getBoundingClientRect();
+      const columnRect = column.getBoundingClientRect();
+      const shown = headerRect.bottom <= offset + 4 && columnRect.bottom > offset + 96;
+      setCompactActive(previous => previous === shown ? previous : shown);
+      const nextGeometry = {
+        left: Math.max(0, columnRect.left),
+        top: offset,
+        width: Math.max(0, columnRect.width),
+      };
+      setCompactGeometry(previous => previous
+        && Math.abs(previous.left - nextGeometry.left) < 0.5
+        && Math.abs(previous.top - nextGeometry.top) < 0.5
+        && Math.abs(previous.width - nextGeometry.width) < 0.5
+        ? previous : nextGeometry);
+      const compact = document.querySelector<HTMLElement>("[data-character-sticky='true']");
+      const topThreshold = shown
+        ? Math.max(offset + 116, (compact?.getBoundingClientRect().bottom ?? offset + 94) + 16)
+        : offset + 100;
       let current = ids[0];
       for (const id of ids) {
         const element = document.getElementById(id);
         if (element && element.getBoundingClientRect().top <= topThreshold) current = id;
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        current = ids.at(-1) ?? current;
       }
       setActiveSection(previous => previous === current ? previous : current);
     };
@@ -96,10 +125,12 @@ export default function CharacterDesignPreview() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("hashchange", onScroll);
     onScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onScroll);
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, [selected]);
@@ -135,8 +166,31 @@ export default function CharacterDesignPreview() {
       <Link href="/knowledge">Kiến thức</Link><span>/</span><span>Hán tự</span><span>/</span><strong>{activeGlyph}</strong>
     </nav>
     <div className={styles.workspace}>
-      <div className={styles.primary}>
-        <header className={styles.entryHeader}>
+      <div className={styles.primary} id="character-main-column">
+        <div
+          className={styles.compactSticky}
+          data-character-sticky="true"
+          data-active={compactActive ? "true" : "false"}
+          data-testid="character-compact-sticky"
+          aria-hidden={!compactActive}
+          style={compactGeometry
+            ? {left:compactGeometry.left,top:compactGeometry.top,width:compactGeometry.width}
+            : undefined}
+        >
+          <div className={styles.compactTopRow}>
+            <span className={styles.compactIdentity}><strong>{activeGlyph}</strong><span>{activeReading.pinyin}</span></span>
+          </div>
+          <nav className={styles.compactNav} aria-label="Điều hướng cố định các phần Hán tự">
+            {menu.map(({id,title}) => <a
+              key={id}
+              href={`#${id}`}
+              tabIndex={compactActive ? 0 : -1}
+              aria-current={activeSection === id ? "location" : undefined}
+              onClick={event => selectSection(event, id)}
+            >{title}</a>)}
+          </nav>
+        </div>
+        <header className={styles.entryHeader} id="character-entry-header">
           <div className={styles.headerTop}><span className={styles.eyebrow}>THƯ VIỆN HÁN TỰ</span><span className={styles.reviewState}>{selected === "dong" ? "Ứng viên nội dung ZH · chưa duyệt" : "Golden Fixture / Pilot"}</span></div>
           <div className={styles.identity}>
             <h1 data-testid="character-glyph" className={styles.glyph}>{activeGlyph}</h1>
