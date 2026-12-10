@@ -1,5 +1,7 @@
 "use client";
 import {useState} from "react";
+import Link from "next/link";
+import railStyles from "../../knowledge/vocabulary/[publicId]/VocabularyCharacterRail.module.css";
 import {characterFixtures,type Locale,type State} from "./fixtures";
 import styles from "./CharacterPreview.module.css";
 
@@ -21,6 +23,7 @@ export default function CharacterPreview({locale}:{locale:Locale}){
  return <main className={styles.page} lang={locale}>
   <div className={styles.shell}>
    <div className={styles.preview}><strong>{c.preview}</strong><span>{c.notice}</span></div>
+   <nav className={styles.breadcrumb} aria-label="Đường dẫn"><Link href="/knowledge">Kiến thức</Link><span>/</span><span>{locale==="vi"?"Hán tự":"Characters"}</span><span>/</span><strong>{f.glyph}</strong></nav>
    <div className={styles.toolbar}><div><span>{c.fixture}</span><div className={styles.switcher}><button onClick={()=>selectFixture("chang")} aria-pressed={fixture==="chang"}>长 / 長</button><button onClick={()=>selectFixture("qing")} aria-pressed={fixture==="qing"}>清</button></div></div><div className={styles.locale}><a href="?uiLang=vi">VI</a><a href="?uiLang=en">EN</a></div></div>
    <nav className={styles.sticky} aria-label="Character sections">{[["recognize",c.recognize],["understand",c.understand],["connect",c.connect],["write",c.write]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
    <section id="recognize" className={styles.hero}>
@@ -39,7 +42,7 @@ export default function CharacterPreview({locale}:{locale:Locale}){
      </section>
 
     </div>
-    <aside id="write" className={styles.side}><section className={styles.card}><p className={styles.eyebrow}>{c.write}</p><h2>{c.writing}</h2>{p.writing.state==="present"?<><div className={styles.practice}>{f.glyph}</div><dl><div><dt>{c.strokeOrder}</dt><dd>{p.writing.strokeOrder}</dd></div><div><dt>{c.standard}</dt><dd><StateValue state={p.writing.standard!} locale={locale}/></dd></div><div><dt>{c.guidance}</dt><dd><StateValue state={p.writing.guidance!} locale={locale}/></dd></div><div><dt>{c.technical}</dt><dd><StateValue state={p.writing.assets!} locale={locale}/></dd></div></dl></>:<StateValue state={p.writing.state} locale={locale}/>}</section></aside>
+    <aside id="write" className={styles.side}><section className={`${styles.card} ${railStyles.characterRailInner}`}><p className={styles.eyebrow}>{c.write}</p><h2>{locale==="vi"?"Hán tự và cách viết":"Character & writing"}</h2><p className={railStyles.railSubtitle}>{locale==="vi"?"Xem hình chữ và cách viết của đúng dạng chữ đang chọn.":"The selected exact form and its writing information."}</p><div className={styles.railLabel}>{c.writing}</div>{p.writing.state==="present"?<><div className={styles.practice}>{f.glyph}</div><dl><div><dt>{c.strokeOrder}</dt><dd>{p.writing.strokeOrder}</dd></div><div><dt>{c.standard}</dt><dd><StateValue state={p.writing.standard!} locale={locale}/></dd></div><div><dt>{c.guidance}</dt><dd><StateValue state={p.writing.guidance!} locale={locale}/></dd></div><div><dt>{c.technical}</dt><dd><StateValue state={p.writing.assets!} locale={locale}/></dd></div></dl></>:<StateValue state={p.writing.state} locale={locale}/>}</section></aside>
    </div>
   </div>
  </main>

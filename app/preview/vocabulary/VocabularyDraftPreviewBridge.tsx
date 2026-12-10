@@ -8,7 +8,9 @@ import {
   type KnowledgeLanguage,
 } from "@/lib/knowledgeLanguage";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
+import { validatedAdminPreviewOrigin } from "@/lib/vocabularyAdminPreviewOrigin";
 import VocabularyDetailView from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailView";
+import { withVocabularyCharacterDisplayFallback } from "@/lib/vocabularyCharacterDelivery";
 import {
   parseVocabularyDraftPreviewCharacters,
   parseVocabularyDraftPreviewPayload,
@@ -37,6 +39,7 @@ type PreviewEnvelope = {
 type PreviewReadyMessage = {
   type: "YUNCHINESE_VOCABULARY_DRAFT_PREVIEW_READY";
   handoff: string;
+  renderingContract: "YUNCHINESE_VOCABULARY_V5_RICH_RENDERING_V1";
 };
 
 type BridgeState =
@@ -47,30 +50,6 @@ type BridgeState =
 const isObject = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-function isAllowedAdminStagingOrigin(origin: string) {
-  try {
-    const url = new URL(origin);
-    if (url.protocol !== "https:") return false;
-    return (
-      url.hostname === "listen-to-chinese-staging.vercel.app"
-      || (
-        url.hostname.startsWith("listen-to-chinese-staging-")
-        && url.hostname.endsWith(".vercel.app")
-      )
-    );
-  } catch {
-    return false;
-  }
-}
-
-function validatedAdminStagingOrigin(value: string | null): string | null {
-  if (!value || !isAllowedAdminStagingOrigin(value)) return null;
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
-}
 
 function parseEnvelope(
   value: unknown,
@@ -163,7 +142,7 @@ export default function VocabularyDraftPreviewBridge() {
         waitingTitle: "Đang nhận bản nháp từ Admin…",
         waitingBody: "Bản xem trước chỉ hoạt động khi được mở trực tiếp từ phiên quản trị hợp lệ.",
         invalidTitle: "Không thể mở bản xem trước.",
-        invalidBody: "Phiên review không hợp lệ, đã hết hạn hoặc không được mở từ Admin Staging.",
+        invalidBody: "Phiên review không hợp lệ, đã hết hạn hoặc không được mở từ YunChinese Admin.",
         payloadTitle: "Không thể dựng bản xem trước.",
         payloadBody: "Dữ liệu xem trước không hợp lệ hoặc phiên review đã hết hạn.",
         banner: isPublishedPreview
@@ -174,7 +153,7 @@ export default function VocabularyDraftPreviewBridge() {
         waitingTitle: "Receiving the draft from Admin…",
         waitingBody: "Draft Preview works only when opened directly from a valid Owner session.",
         invalidTitle: "Draft Preview cannot be opened.",
-        invalidBody: "The review handoff is invalid, expired, or was not opened from Admin Staging.",
+        invalidBody: "The review handoff is invalid, expired, or was not opened from YunChinese Admin.",
         payloadTitle: "Draft Preview cannot be rendered.",
         payloadBody: "The Preview payload is invalid or the handoff has expired.",
         banner: isPublishedPreview
@@ -201,7 +180,7 @@ export default function VocabularyDraftPreviewBridge() {
     }
 
     const opener = window.opener;
-    const openerOrigin = validatedAdminStagingOrigin(
+    const openerOrigin = validatedAdminPreviewOrigin(
       searchParams.get("sourceOrigin"),
     );
     if (!opener || !openerOrigin) {
@@ -237,6 +216,7 @@ export default function VocabularyDraftPreviewBridge() {
     const ready: PreviewReadyMessage = {
       type: "YUNCHINESE_VOCABULARY_DRAFT_PREVIEW_READY",
       handoff,
+      renderingContract: "YUNCHINESE_VOCABULARY_V5_RICH_RENDERING_V1",
     };
     opener.postMessage(ready, openerOrigin);
 
@@ -277,10 +257,12 @@ export default function VocabularyDraftPreviewBridge() {
       interfaceLocale.code,
       knowledgeLanguage,
     );
-    return parseVocabularyDraftPreviewCharacters(
+    const projected = parseVocabularyDraftPreviewCharacters(
       state.envelope.payloads[locale],
     );
-  }, [state, interfaceLocale.code, knowledgeLanguage]);
+    // Reuse the public Learner's canonical-first, missing-glyph-only fallback.
+    return detail ? withVocabularyCharacterDisplayFallback(detail, projected) : projected;
+  }, [state, interfaceLocale.code, knowledgeLanguage, detail]);
 
   const learnerContextQuery = preservedLearnerContextQuery({
     uiLang: searchParams.get("uiLang") ?? undefined,

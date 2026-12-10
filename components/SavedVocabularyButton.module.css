@@ -1,0 +1,67 @@
+.wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.saveButton {
+  display: inline-flex; align-items: center; gap: 7px; justify-content: center;
+  min-height: 42px; padding: 8px 13px; border: 1px solid #b7c8b5; border-radius: 10px;
+  background: #f5f8f2; color: #355a40; font-size: .85rem; font-weight: 750; cursor: pointer;
+}
+.saveButton:hover { border-color: #6a8f70; background: #edf4e9; }
+.saveButton[data-saved="true"] { color: #8b493e; background: #fff2ec; border-color: #e4b5a6; }
+.saveButton:disabled { cursor: progress; opacity: .65; }
+.saveButton:focus-visible, .libraryLink:focus-visible { outline: 3px solid #9dbd91; outline-offset: 3px; }
+.libraryLink { color: #926447; font-size: .79rem; text-underline-offset: 3px; }
+.error { color: #9c3737; font-size: .82rem; width: 100%; }
+.backdrop {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(23, 30, 25, .54);
+}
+.dialog {
+  width: min(100%, 610px); max-height: min(88vh, 750px); overflow-y: auto;
+  border-radius: 17px; padding: 23px; background: #fffdf8; color: #2c3b2e;
+  box-shadow: 0 24px 66px rgba(12, 25, 16, .25);
+}
+.dialogHeader { display: flex; align-items: start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.dialogHeader h2 { font-size: 1.2rem; font-weight: 760; margin: 0; color: #294c34; }
+.headword { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 1.15rem; margin: 8px 0 0; color: #657063; }
+.closeButton {
+  flex: 0 0 36px; width: 36px; height: 36px; border: 0; border-radius: 9px;
+  background: transparent; font-size: 27px; line-height: 1; color: #657064; cursor: pointer;
+}
+.closeButton:hover { background: #f0eee6; }
+.searchLabel { display: block; margin-bottom: 7px; font-size: .84rem; font-weight: 690; }
+.searchInput {
+  width: 100%; min-height: 44px; border: 1px solid #d7ddd3; border-radius: 11px;
+  background: white; padding: 9px 12px; font: inherit; color: #293e30;
+}
+.folderList {
+  display: grid; align-content: start; gap: 6px; max-height: min(35vh, 270px);
+  min-height: 60px; margin-top: 13px; padding: 3px 1px; overflow-y: auto;
+}
+.folderOption {
+  display: flex; align-items: center; gap: 12px; min-height: 46px; border: 1px solid #e9e8df;
+  border-radius: 10px; background: #f9faf6; padding: 10px 13px;
+  color: #3d493f; font-size: .93rem; cursor: pointer;
+}
+.folderOption:hover { border-color: #acc7ad; background: #f2f7ee; }
+.folderOption:has(input:checked) { background: #eaf4e9; border-color: #9ec7a3; }
+.folderOption input { width: 18px; height: 18px; accent-color: #457452; }
+.empty { margin: 0; padding: 16px 10px; color: #797c74; font-size: .9rem; }
+.hint { margin: 8px 0 15px; color: #6e766b; font-size: .8rem; line-height: 1.55; }
+.addFolder { border: 0; background: transparent; padding: 9px 0; color: #35644c; font-weight: 750; font-size: .91rem; cursor: pointer; }
+.createForm { display: grid; gap: 8px; padding: 14px; background: #f5f7f2; border-radius: 11px; }
+.createForm label { font-weight: 690; font-size: .84rem; }
+.createRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.createRow input { min-width: 0; flex: 1 1 175px; min-height: 40px; border: 1px solid #cbd7ca; border-radius: 8px; padding: 8px; font: inherit; }
+.createRow button, .confirmButton { border: 0; border-radius: 9px; background: #3f694b; color: white; padding: 9px 14px; font-weight: 730; cursor: pointer; }
+.createRow .cancelCreate { background: #e8ebe3; color: #4c594e; }
+.dialogFooter { margin-top: 18px; padding-top: 15px; border-top: 1px solid #e9e7df; display: flex; justify-content: flex-end; align-items: center; gap: 9px; }
+.cancelButton { border: 1px solid #d6ded4; border-radius: 9px; background: #fff; padding: 9px 14px; color: #455646; font-weight: 690; cursor: pointer; }
+.dialogFooter .unsave { border: 0; margin-right: auto; background: transparent; color: #a14e44; font-size: .85rem; font-weight: 670; cursor: pointer; }
+.dialogFooter button:disabled, .createRow button:disabled, .addFolder:disabled { opacity: .56; cursor: wait; }
+.dialog button:focus-visible, .dialog input:focus-visible { outline: 3px solid #a9cda8; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .backdrop { align-items: flex-end; padding: 0; }
+  .dialog { width: 100%; max-height: 92vh; border-radius: 17px 17px 0 0; padding: 19px 16px 24px; }
+  .dialogHeader h2 { font-size: 1.06rem; }
+  .dialogFooter { flex-wrap: wrap; }
+  .dialogFooter .unsave { flex: 1 1 100%; text-align: left; }
+}

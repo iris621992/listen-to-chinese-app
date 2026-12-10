@@ -6,7 +6,7 @@ import {
   resolveKnowledgeLanguage,
 } from "@/lib/knowledgeLanguage";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
-import { loadVocabularyCharacterDelivery } from "@/lib/vocabularyCharacterDelivery";
+import { withVocabularyCharacterDisplayFallback, loadVocabularyCharacterDelivery } from "@/lib/vocabularyCharacterDelivery";
 import { loadVocabularyDetail } from "@/lib/vocabularyDetail";
 import VocabularyDetailView from "./VocabularyDetailView";
 import { vocabularyDetailLabelsFor } from "./VocabularyDetailLabels";
@@ -59,10 +59,15 @@ export default async function VocabularyDetailPage({ params, searchParams }: Pro
     );
   }
 
+  const projectedCharacters = withVocabularyCharacterDisplayFallback(
+    result.detail,
+    characterResult.status === "FOUND" ? characterResult.characters : [],
+  );
+
   return (
     <VocabularyDetailView
       detail={result.detail}
-      characters={characterResult.status === "FOUND" ? characterResult.characters : []}
+      characters={projectedCharacters}
       interfaceLocaleCode={interfaceLocale.code}
       interfaceDirection={interfaceLocale.direction}
       knowledgeLanguage={knowledgeLanguage}

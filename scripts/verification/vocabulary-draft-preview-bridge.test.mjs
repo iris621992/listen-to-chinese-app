@@ -11,13 +11,9 @@ test("Vocabulary Draft Preview uses the exact shared learner renderer", async ()
     read("app/preview/vocabulary/VocabularyDraftPreviewBridge.tsx"),
     read("app/preview/vocabulary/layout.tsx"),
   ]);
-
-  assert.match(publicPage, /VocabularyDetailView/);
   assert.match(publicPage, /<VocabularyDetailView/);
-  assert.match(previewBridge, /VocabularyDetailView/);
   assert.match(previewBridge, /<VocabularyDetailView/);
   assert.match(previewLayout, /VocabularyDetailSearch/);
-
   assert.match(view, /VocabularyStickyNav/);
   assert.match(view, /VocabularyRichSupport/);
   assert.match(view, /VocabularyCharacterRail/);
@@ -30,9 +26,33 @@ test("Vocabulary Draft Preview uses the exact shared learner renderer", async ()
   assert.match(view, /constructions: labels\.constructions/);
   assert.match(view, /commonMistakes: labels\.commonMistakes/);
   assert.match(previewBridge, /parseVocabularyDraftPreviewCharacters/);
+  assert.match(previewBridge, /withVocabularyCharacterDisplayFallback\(detail, projected\)/);
   assert.match(previewBridge, /characters=\{characters\}/);
-
   assert.doesNotMatch(previewBridge, /styles\.entryCard|styles\.senseStack|styles\.readingFlow/);
+});
+
+test("Draft, published Preview and public Learner share canonical-first multi-glyph fallback", async () => {
+  const [previewBridge, publicPage, delivery] = await Promise.all([
+    read("app/preview/vocabulary/VocabularyDraftPreviewBridge.tsx"),
+    read("app/knowledge/vocabulary/[publicId]/page.tsx"),
+    read("lib/vocabularyCharacterDelivery.ts"),
+  ]);
+  assert.match(previewBridge, /const projected = parseVocabularyDraftPreviewCharacters/);
+  assert.match(previewBridge, /withVocabularyCharacterDisplayFallback\(detail, projected\)/);
+  assert.match(previewBridge, /\[state, interfaceLocale\.code, knowledgeLanguage, detail\]/);
+  assert.match(publicPage, /withVocabularyCharacterDisplayFallback\(/);
+  assert.match(delivery, /export function buildVocabularyCharacterFallback/);
+  assert.match(delivery, /export function withVocabularyCharacterDisplayFallback/);
+  assert.match(delivery, /const HAN_CHARACTER_PATTERN/);
+  assert.match(delivery, /radical: null/);
+  assert.match(delivery, /strokeCount: null/);
+});
+
+test("Vocabulary v5 preview advertises the exact rendering compatibility gate", async () => {
+  const previewBridge = await read("app/preview/vocabulary/VocabularyDraftPreviewBridge.tsx");
+  assert.match(previewBridge, /YUNCHINESE_VOCABULARY_V5_RICH_RENDERING_V1/);
+  assert.match(previewBridge, /renderingContract:/);
+  assert.match(previewBridge, /opener\.postMessage\(ready, openerOrigin\)/);
 });
 
 test("Vocabulary Draft Preview handoff is short-lived, opener-bound, and fail closed", async () => {
@@ -45,7 +65,8 @@ test("Vocabulary Draft Preview handoff is short-lived, opener-bound, and fail cl
   assert.match(previewBridge, /HANDOFF_TTL_MS = 10 \* 60 \* 1000/);
   assert.match(previewBridge, /window\.opener/);
   assert.match(previewBridge, /event\.source !== opener/);
-  assert.match(previewBridge, /validatedAdminStagingOrigin/);
+  assert.match(previewBridge, /validatedAdminPreviewOrigin/);
+  assert.match(previewBridge, /@\/lib\/vocabularyAdminPreviewOrigin/);
   assert.match(previewBridge, /searchParams\.get\("sourceOrigin"\)/);
   assert.match(previewBridge, /event\.origin !== openerOrigin/);
   assert.match(previewBridge, /opener\.postMessage\(ready, openerOrigin\)/);
@@ -88,6 +109,10 @@ test("Vocabulary Draft Preview parser accepts Draft identity without weakening p
   assert.match(draftParser, /knowledge_links/);
   assert.match(draftParser, /practice_links/);
   assert.match(draftParser, /usage_context/);
+  assert.match(draftParser, /lexical_relations/);
+  assert.match(draftParser, /related_words/);
+  assert.match(draftParser, /proficiency/);
+  assert.match(draftParser, /learner_explanation/);
   assert.match(draftParser, /admin_review_extensions/);
   assert.match(draftParser, /parseVocabularyDraftPreviewCharacters/);
   assert.match(draftParser, /parentPublicId/);
@@ -103,15 +128,20 @@ test("Vocabulary final approved learner modules stay on the shared renderer", as
     read("lib/vocabularyDetail.ts"),
   ]);
 
-  assert.match(rich, /data-vocabulary-module="constructions"/);
+  assert.match(rich, /data-vocabulary-module="usage-patterns"/);
   assert.match(rich, /data-vocabulary-module="common-mistakes"/);
-  assert.match(rich, /data-vocabulary-module="quick-distinction"/);
-  assert.match(rich, /data-vocabulary-module="relations"/);
+  assert.match(rich, /data-vocabulary-module="word-comparison"/);
+  assert.match(rich, /data-vocabulary-module="related-words"/);
+  assert.match(rich, /relationType="synonym"/);
+  assert.match(rich, /relationType="near_synonym"/);
+  assert.match(rich, /relationType="antonym"/);
   assert.match(rich, /item\.examples\.length/);
   assert.match(rich, /item\.collocations\.length/);
   assert.match(rich, /item\.classifiers\.length/);
 
+  assert.match(loader, /get_public_vocabulary_entry_v10/);
   assert.match(loader, /get_public_vocabulary_entry_v9/);
+  assert.match(loader, /K1J_VOCABULARY_CURRENT_V5_LEARNER_PARITY_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /get_public_vocabulary_entry_v8/);
   assert.match(loader, /get_public_vocabulary_entry_v7/);
   assert.match(loader, /get_public_vocabulary_entry_v6/);
@@ -173,4 +203,48 @@ test("Vocabulary Preview banner distinguishes published public projection from d
 
   assert.doesNotMatch(previewBridge, /previewSource/);
   assert.doesNotMatch(previewBridge, /searchParams\.get\("previewSource"\)/);
+});
+
+test("Vocabulary Preview accepts only canonical Production Admin and existing Staging origins", async () => {
+  const { validatedAdminPreviewOrigin } = await import("../../lib/vocabularyAdminPreviewOrigin.ts");
+
+  for (const allowed of [
+    "https://admin.yunchinese.com",
+    "https://listen-to-chinese-staging.vercel.app",
+    "https://listen-to-chinese-staging-branch-example.vercel.app",
+  ]) {
+    assert.equal(validatedAdminPreviewOrigin(allowed), allowed, allowed);
+  }
+
+  for (const rejected of [
+    null,
+    "",
+    "http://admin.yunchinese.com",
+    "https://admin.yunchinese.com.evil.invalid",
+    "https://fake-admin.yunchinese.com",
+    "https://www.admin.yunchinese.com",
+    "https://admin.yunchinese.com:8443",
+    "https://user@admin.yunchinese.com",
+    "https://admin.yunchinese.com/path",
+    "https://admin.yunchinese.com/?handoff=abc",
+    "https://listen-to-chinese.vercel.app",
+    "https://yunchinese.com",
+    "https://listen-to-chinese-staging-attacker.vercel.app.evil.invalid",
+    "javascript:alert(1)",
+  ]) {
+    assert.equal(validatedAdminPreviewOrigin(rejected), null, String(rejected));
+  }
+});
+
+test("Production Admin preview retains exact opener and origin checks, TTL, and private payload boundary", async () => {
+  const bridge = await read("app/preview/vocabulary/VocabularyDraftPreviewBridge.tsx");
+  const originGuard = await read("lib/vocabularyAdminPreviewOrigin.ts");
+  assert.match(bridge, /event\.source !== opener/);
+  assert.match(bridge, /event\.origin !== openerOrigin/);
+  assert.match(bridge, /opener\.postMessage\(ready, openerOrigin\)/);
+  assert.match(bridge, /HANDOFF_TTL_MS = 10 \* 60 \* 1000/);
+  assert.match(bridge, /parseEnvelope\(event\.data, handoff, Date\.now\(\)\)/);
+  assert.doesNotMatch(bridge, /postMessage\([^\n]+, "\*"/);
+  assert.match(originGuard, /PRODUCTION_ADMIN_ORIGIN = "https:\/\/admin\.yunchinese\.com"/);
+  assert.doesNotMatch(originGuard, /\.includes\(value\)|\.endsWith\("yunchinese\.com"\)/);
 });

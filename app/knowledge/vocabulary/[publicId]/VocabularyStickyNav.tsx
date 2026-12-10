@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { VOCABULARY_LOCALE_CHANGE_EVENT, type KnowledgeLanguage } from "@/lib/knowledgeLanguage";
 import KnowledgeLanguageToggle from "./KnowledgeLanguageToggle";
 import styles from "./VocabularyDetail.module.css";
 
@@ -14,7 +14,11 @@ type NavItem = {
 type Props = {
   headword: string;
   pronunciation: string | null;
+  activeReadingHref: string | null;
+  readingsLabel: string;
+  sectionsLabel: string;
   navItems: NavItem[];
+  interfaceLocaleCode: string;
   knowledgeLanguage: KnowledgeLanguage;
   userLanguageLabel: string;
 };
@@ -78,28 +82,72 @@ function resolveEffectiveNavItems(navItems: NavItem[]) {
 export default function VocabularyStickyNav({
   headword,
   pronunciation,
+  activeReadingHref,
+  readingsLabel,
+  sectionsLabel,
   navItems,
+  interfaceLocaleCode,
   knowledgeLanguage,
   userLanguageLabel,
 }: Props) {
   const [active, setActive] = useState(false);
-  const [activePronunciation, setActivePronunciation] = useState(pronunciation);
   const [effectiveNavItems, setEffectiveNavItems] = useState(navItems);
   const [activeHref, setActiveHref] = useState<string | null>(navItems[0]?.href ?? null);
   const [geometry, setGeometry] = useState<StickyGeometry | null>(null);
+  const positionBeforeLocaleChange = useRef<{ id: string; top: number } | null>(null);
+  const hasReadingNavigation = navItems.some((item) => item.href.startsWith("#reading-"));
 
   useEffect(() => {
-    const syncPronunciation = () => {
-      const selected = navItems.find(
-        (item) => item.href.startsWith("#reading-") && item.href === window.location.hash,
-      );
-      setActivePronunciation(selected?.label ?? pronunciation);
-    };
+    if (!hasReadingNavigation) return;
 
-    syncPronunciation();
-    window.addEventListener("hashchange", syncPronunciation);
-    return () => window.removeEventListener("hashchange", syncPronunciation);
-  }, [navItems, pronunciation]);
+    function rememberPosition() {
+      positionBeforeLocaleChange.current = null;
+      const href = activeHref?.startsWith("#pos-") ? activeHref : window.location.hash;
+      if (!href.startsWith("#pos-")) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target || target.offsetParent === null) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.top >= window.innerHeight || rect.bottom <= learnerHeaderOffset()) return;
+      positionBeforeLocaleChange.current = { id: target.id, top: rect.top };
+    }
+
+    window.addEventListener(VOCABULARY_LOCALE_CHANGE_EVENT, rememberPosition);
+    return () => window.removeEventListener(VOCABULARY_LOCALE_CHANGE_EVENT, rememberPosition);
+  }, [activeHref, hasReadingNavigation]);
+
+  useLayoutEffect(() => {
+    const savedPosition = positionBeforeLocaleChange.current;
+    if (!savedPosition) return;
+    const position = savedPosition;
+    positionBeforeLocaleChange.current = null;
+
+    // Translated content can change the order and height of the POS groups.
+    function restorePosition() {
+      const target = document.getElementById(position.id);
+      if (!target || target.offsetParent === null) return;
+      const rect = target.getBoundingClientRect();
+      const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
+      const headerBottom = compact?.getBoundingClientRect().bottom ?? learnerHeaderOffset();
+      const landingTop = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+      const top = position.top >= 0
+        ? Math.max(position.top, landingTop)
+        : Math.max(position.top, headerBottom + 16 - rect.height);
+      if (Math.abs(rect.top - top) >= 1) {
+        window.scrollBy({ top: rect.top - top, behavior: "instant" });
+      }
+    }
+
+    let followUpFrame = 0;
+    const frame = window.requestAnimationFrame(() => {
+      restorePosition();
+      // Scroll anchoring may still adjust the viewport after translated content lays out.
+      followUpFrame = window.requestAnimationFrame(restorePosition);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(followUpFrame);
+    };
+  }, [interfaceLocaleCode, knowledgeLanguage]);
 
   useEffect(() => {
     let frame = 0;
@@ -134,10 +182,20 @@ export default function VocabularyStickyNav({
       });
 
       if (visibleItems.length > 0) {
-        const threshold = offset + 116;
+        // Account for the actual compact navigation height when selecting the active POS.
+        const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
+        const threshold = Math.max(offset + 116, (compact?.getBoundingClientRect().bottom ?? 0) + 16);
         let current = visibleItems[0].item.href;
+        const hash = window.location.hash;
         for (const entry of visibleItems) {
-          if (entry.target.getBoundingClientRect().top <= threshold) current = entry.item.href;
+          const href = entry.item.href;
+          const top = entry.target.getBoundingClientRect().top;
+          // A selected anchor can settle just below the scroll-spy line when the drawer closes.
+          const nearSelectedPos = hasReadingNavigation
+            && href === hash
+            && href.startsWith("#pos-")
+            && top <= threshold + 16;
+          if (top <= threshold || nearSelectedPos) current = href;
         }
 
         const reachedDocumentEnd =
@@ -166,7 +224,7 @@ export default function VocabularyStickyNav({
       window.removeEventListener("hashchange", schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [navItems]);
+  }, [hasReadingNavigation, navItems]);
 
   useEffect(() => {
     const links = document.querySelectorAll<HTMLAnchorElement>("#vocabulary-entry-card > nav a[href^='#']");
@@ -181,6 +239,28 @@ export default function VocabularyStickyNav({
       }
     });
   }, [activeHref]);
+
+  const readingLinks = effectiveNavItems.filter((item) => item.href.startsWith("#reading-"));
+  const sectionLinks = effectiveNavItems.filter((item) => !item.href.startsWith("#reading-"));
+  const sectionNavLabel = activeReadingHref ? `${sectionsLabel} · ${pronunciation}` : sectionsLabel;
+
+  function renderLinks(items: NavItem[], kind: "reading" | "section", compact: boolean) {
+    const currentHref = kind === "reading" ? activeReadingHref : activeHref;
+    return items.map((item) => {
+      const current = item.href === currentHref;
+      return (
+        <a
+          key={item.href}
+          href={item.href}
+          className={compact && item.mobileOnly ? styles.mobileOnlyNavItem : undefined}
+          data-current={current ? "true" : undefined}
+          aria-current={current ? (kind === "reading" ? "true" : "location") : undefined}
+        >
+          {item.label}
+        </a>
+      );
+    });
+  }
 
   const compactStyle = geometry
     ? { left: geometry.left, top: geometry.top, width: geometry.width, right: "auto" as const }
@@ -199,7 +279,7 @@ export default function VocabularyStickyNav({
           <div data-sticky-top-row>
             <div className={styles.compactIdentity}>
               <strong>{headword}</strong>
-              {activePronunciation ? <span>{activePronunciation}</span> : null}
+              {pronunciation ? <span>{pronunciation}</span> : null}
             </div>
             <div data-sticky-action-slot>
               <KnowledgeLanguageToggle
@@ -209,22 +289,14 @@ export default function VocabularyStickyNav({
               />
             </div>
           </div>
-          {effectiveNavItems.length > 0 ? (
-            <nav className={styles.compactNav} data-sticky-nav aria-label="Vocabulary sections">
-              {effectiveNavItems.map((item) => {
-                const current = item.href === activeHref;
-                return (
-                  <a
-                    key={`${item.href}-${item.label}`}
-                    href={item.href}
-                    className={item.mobileOnly ? styles.mobileOnlyNavItem : undefined}
-                    data-current={current ? "true" : undefined}
-                    aria-current={current ? "location" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
+          {readingLinks.length > 0 ? (
+            <nav className={`${styles.compactNav} ${styles.stickyReadings}`} aria-label={readingsLabel}>
+              {renderLinks(readingLinks, "reading", true)}
+            </nav>
+          ) : null}
+          {sectionLinks.length > 0 ? (
+            <nav className={styles.compactNav} data-sticky-nav aria-label={sectionNavLabel}>
+              {renderLinks(sectionLinks, "section", true)}
             </nav>
           ) : null}
         </div>
@@ -238,23 +310,16 @@ export default function VocabularyStickyNav({
       >
         <div className={styles.landscapeIdentity}>
           <strong>{headword}</strong>
-          {activePronunciation ? <span>{activePronunciation}</span> : null}
+          {pronunciation ? <span>{pronunciation}</span> : null}
         </div>
-        {effectiveNavItems.length > 0 ? (
-          <nav aria-label="Vocabulary sections">
-            {effectiveNavItems.map((item) => {
-              const current = item.href === activeHref;
-              return (
-                <a
-                  key={`${item.href}-${item.label}`}
-                  href={item.href}
-                  data-current={current ? "true" : undefined}
-                  aria-current={current ? "location" : undefined}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
+        {readingLinks.length > 0 ? (
+          <nav className={styles.stickyReadings} aria-label={readingsLabel}>
+            {renderLinks(readingLinks, "reading", false)}
+          </nav>
+        ) : null}
+        {sectionLinks.length > 0 ? (
+          <nav aria-label={sectionNavLabel}>
+            {renderLinks(sectionLinks, "section", false)}
           </nav>
         ) : null}
       </aside>

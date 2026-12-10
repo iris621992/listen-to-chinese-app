@@ -321,6 +321,15 @@ test("Vocabulary detail keeps the server/client label boundary runtime-safe", as
   assert.match(labels, /export const knowledgeLanguageUserLabel/);
   assert.match(labels, /translationEquivalent: "Translations"/u);
   assert.match(labels, /translationEquivalent: "Cách dịch"/u);
+  assert.match(labels, /usageNote: "Usage"/u);
+  assert.match(labels, /usageNote: "Cách dùng"/u);
+  assert.match(labels, /constructions: "Usage patterns"/u);
+  assert.match(labels, /quickDistinction: "Word comparison"/u);
+  assert.match(labels, /collocations: "Kết hợp từ"/u);
+  assert.match(labels, /quickDistinction: "Phân biệt từ"/u);
+  assert.match(labels, /commonMistakes: "Lỗi thường gặp"/u);
+  assert.match(labels, /nearSynonyms: "Từ gần nghĩa"/u);
+  assert.match(labels, /relatedWords: "Từ liên quan"/u);
   assert.match(pageRoute, /import VocabularyDetailView from "\.\/VocabularyDetailView";/);
   assert.match(pageRoute, /import \{ vocabularyDetailLabelsFor \} from "\.\/VocabularyDetailLabels";/);
   assert.doesNotMatch(pageRoute, /VocabularyDetailView,\s*\{\s*vocabularyDetailLabelsFor\s*\}/);
@@ -351,6 +360,7 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   ]);
   const page = `${pageRoute}\n${view}\n${labels}`;
 
+  assert.match(loader, /get_public_vocabulary_entry_v10/);
   assert.match(loader, /get_public_vocabulary_entry_v9/);
   assert.match(loader, /get_public_vocabulary_entry_v8/);
   assert.match(loader, /get_public_vocabulary_entry_v7/);
@@ -360,14 +370,16 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(loader, /get_public_vocabulary_entry_v3/);
   assert.match(loader, /get_public_vocabulary_entry_v2/);
   assert.match(loader, /isMissingRpc/);
+  assert.match(loader, /K1J_VOCABULARY_CURRENT_V5_LEARNER_PARITY_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /K1I_VOCABULARY_LOCALIZED_LEARNER_EXAMPLES_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /K1H_VOCABULARY_CONSTRUCTION_SCOPED_EXAMPLES_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /K1F_VOCABULARY_LOCALIZED_DETAIL_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /K1E_VOCABULARY_CHARACTER_AUDIO_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /K1D_VOCABULARY_RICH_SUPPORT_PUBLIC_PROJECTION_V1/);
   assert.match(loader, /K1C_VOCABULARY_TE_PUBLIC_PROJECTION_V1/);
-  assert.match(loader, /hanViet:\s*contract === K1I_PROJECTION_CONTRACT[\s\S]*K1H_PROJECTION_CONTRACT[\s\S]*K1G_PROJECTION_CONTRACT[\s\S]*K1F_PROJECTION_CONTRACT/);
-  assert.match(loader, /\? parseHanViet\(entry\.han_viet\)/);
+  assert.match(loader, /hanViet:\s*contract === K1J_PROJECTION_CONTRACT/);
+  assert.match(loader, /forms\.find\(\(form\) => form\.isPrimary\)\?\.hanViet/);
+  assert.match(loader, /parseHanViet\(entry\.han_viet\)/);
   assert.match(loader, /learnerMeaning:\s*stringValue\(row\.learner_meaning\)/);
   assert.match(loader, /translation_equivalents/);
   assert.match(loader, /collocations/);
@@ -385,6 +397,12 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(loader, /applicable_form_public_ids/);
   assert.match(loader, /context_restriction/);
   assert.match(loader, /preference_status/);
+  assert.match(loader, /lexical_relations/);
+  assert.match(loader, /related_words/);
+  assert.match(loader, /parseProficiency/);
+  assert.match(loader, /parseScopedUsage/);
+  assert.match(loader, /learner_explanation/);
+  assert.doesNotMatch(loader, /entryKey:|readingItemKey:|confidence:|evidence:|readiness:|targetState:/);
   assert.doesNotMatch(loader, /Ỷ TỬ|搬椅子|一把椅子/);
 
   assert.match(characterLoader, /get_public_vocabulary_entry_v4/);
@@ -419,7 +437,9 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.doesNotMatch(page, /form\.text !== primaryForm\.text/);
   assert.match(page, /VocabularyPronunciationMeta/);
   assert.match(page, /hanViet=\{showHanViet \? detail\.hanViet\?\.text \?\? null : null\}/);
-  assert.match(page, /traditionalForms=\{secondaryForms\.map/);
+  assert.match(page, /secondaryForms=\{secondaryForms\}/);
+  assert.match(page, /headerProficiency\.map\(\(row\) =>/);
+  assert.match(page, /row\.levelSystemCode === "gf0025_2021"/);
   assert.match(page, /translationEquivalent:\s*labels\.translationEquivalent/);
   assert.doesNotMatch(page, /extractHanCharacters/);
   assert.doesNotMatch(page, /Script=Han/);
@@ -427,8 +447,7 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(page, /VocabularyRichSupport/);
   assert.match(page, /VocabularyCharacterRail/);
   assert.match(page, /classifiers:\s*labels\.classifiers/);
-  assert.match(page, /item\.usageNote/);
-  assert.match(page, /item\.memoryTip/);
+  assert.match(page, /item\.proficiency\.map/);
   assert.match(page, /item\.itemType === "usage"/);
   assert.match(page, /styles\.subsense/);
   assert.match(page, /classifiers:\s*"Lượng từ"/);
@@ -439,10 +458,12 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.doesNotMatch(page, /Ỷ TỬ|搬椅子|一把椅子/);
 
   assert.match(pronunciationMeta, /hanViet:\s*string \| null/);
-  assert.match(pronunciationMeta, /traditionalForms:\s*string\[\]/);
+  assert.match(pronunciationMeta, /secondaryForms:\s*VocabularyForm\[\]/);
+  assert.match(pronunciationMeta, /proficiency:\s*VocabularyProficiency\[\]/);
   assert.match(pronunciationMeta, /labels:\s*\{/);
   assert.match(pronunciationMeta, /styles\.secondaryLine/);
-  assert.match(pronunciationMeta, /styles\.dot/);
+  assert.match(pronunciationMeta, /form\.scriptVariantCode === "traditional"/);
+  assert.match(pronunciationMeta, /form\.scriptVariantCode === "simplified"/);
   assert.match(pronunciationMeta, /styles\.hanViet/);
   assert.match(pronunciationMeta, /styles\.traditional/);
   assert.doesNotMatch(pronunciationMeta, /Ỷ TỬ|活动|椅子/);
@@ -450,8 +471,14 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(pronunciationMetaStyles, /font-size:\s*24px/);
   assert.match(pronunciationMetaStyles, /\.secondaryLine/);
   assert.match(pronunciationMetaStyles, /\.hanViet/);
-  assert.match(pronunciationMetaStyles, /font-size:\s*14\.5px/);
+  assert.match(pronunciationMetaStyles, /\.hanViet,\s*\n\.traditional\s*\{[^}]*font-size:\s*16px/s);
   assert.match(pronunciationMetaStyles, /\.traditional/);
+  // The alternate Traditional glyph stays larger than Hán Việt and labels,
+  // while small-screen typography remains legible.
+  assert.match(pronunciationMeta, /data-script-variant=\{form\.scriptVariantCode \?\? undefined\}/);
+  assert.ok(pronunciationMetaStyles.includes('.secondaryItem[data-script-variant="traditional"] .traditional'));
+  assert.match(pronunciationMetaStyles, /\.secondaryItem\[data-script-variant="traditional"\] \.traditional\s*\{\s*font-size:\s*24px/);
+  assert.match(pronunciationMetaStyles, /\.secondaryItem\[data-script-variant="traditional"\] \.traditional\s*\{\s*font-size:\s*22px/);
 
   assert.match(characterRail, /^"use client";/);
   assert.match(characterRail, /useState/);
@@ -465,6 +492,9 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(characterRail, /character\.strokeCount/);
   assert.match(characterRail, /CharacterWritingPreview/);
   assert.match(characterRail, /selectedOccurrenceKey/);
+  assert.match(characterRail, /<strong>\{selectedOccurrence\.lexicalContextPronunciation\}<\/strong>/);
+  assert.doesNotMatch(characterRailStyles, /\.characterFactLine \.characterPinyin/);
+  assert.match(characterRailStyles, /\.characterFactLine:first-child \.bigChinese\s*\{[^}]*font-size:\s*21px/s);
   assert.match(characterRail, /return occurrence\.character\.structureFormula/);
   assert.doesNotMatch(characterRail, /structureCode\s*===\s*["']single["']/);
   assert.doesNotMatch(characterRail, /structureSingle|Single-component|Độc thể/);
@@ -510,13 +540,21 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(rich, /classifier\.learnerNote/);
   assert.match(rich, /collocation\.learnerMeaning/);
   assert.match(rich, /styles\.collocationMeaning/);
-  assert.ok(rich.indexOf("item.examples.length > 0") < rich.indexOf("item.constructions.length > 0"));
-  assert.ok(rich.indexOf("item.constructions.length > 0") < rich.indexOf("item.collocations.length > 0"));
+  assert.ok(rich.indexOf("item.translationEquivalents.length > 0") < rich.indexOf("nuanceRows.length > 0"));
+  assert.ok(rich.indexOf("nuanceRows.length > 0") < rich.indexOf("item.collocations.length > 0"));
   assert.ok(rich.indexOf("item.collocations.length > 0") < rich.indexOf("item.classifiers.length > 0"));
+  assert.ok(rich.indexOf("item.classifiers.length > 0") < rich.indexOf("item.constructions.length > 0"));
+  assert.ok(rich.indexOf("item.constructions.length > 0") < rich.indexOf("item.examples.length > 0"));
+  assert.ok(rich.indexOf('relationType="synonym"') < rich.indexOf('relationType="near_synonym"'));
+  assert.ok(rich.indexOf('relationType="near_synonym"') < rich.indexOf('relationType="antonym"'));
+  assert.ok(rich.indexOf('data-vocabulary-module="related-words"') < rich.indexOf('data-vocabulary-module="word-comparison"'));
+  assert.ok(rich.indexOf('data-vocabulary-module="common-mistakes"') < rich.indexOf('data-vocabulary-module="memory-tip"'));
+  assert.ok(rich.indexOf('data-vocabulary-module="memory-tip"') < rich.indexOf('data-vocabulary-module="related-knowledge"'));
+  assert.ok(rich.indexOf('data-vocabulary-module="related-knowledge"') < rich.indexOf('data-vocabulary-module="practice"'));
   assert.match(rich, /item\.examples\.length > 0/);
   assert.match(rich, /useState/);
-  assert.match(rich, /item\.examples\.slice\(0, 2\)/);
-  assert.match(rich, /item\.collocations\.slice\(0, 4\)/);
+  assert.match(rich, /item\.examples\.slice\(0, 3\)/);
+  assert.match(rich, /item\.collocations\.slice\(0, 6\)/);
   assert.match(rich, /construction\.examples\.length > 0/);
   assert.match(rich, /construction\.examples\.map/);
   assert.match(rich, /aria-expanded=\{examplesExpanded\}/);
@@ -524,7 +562,18 @@ test("Vocabulary detail preserves K1B-K1F depth and authoritative Character deli
   assert.match(rich, /labels\.showMore/);
   assert.match(rich, /labels\.collapse/);
   assert.match(rich, /item\.translationEquivalents\.length > 0/);
-  assert.match(rich, /data-vocabulary-module="translation-equivalents"/);
+  assert.match(rich, /data-vocabulary-module="translations"/);
+  assert.match(rich, /data-vocabulary-module="usage"/);
+  assert.match(rich, /data-vocabulary-module="nuance-context"/);
+  assert.match(rich, /data-vocabulary-module="common-combinations"/);
+  assert.match(rich, /data-vocabulary-module="measure-words"/);
+  assert.match(rich, /data-vocabulary-module="usage-patterns"/);
+  assert.match(rich, /data-vocabulary-module="examples"/);
+  assert.match(rich, /data-vocabulary-module="related-words"/);
+  assert.match(rich, /data-vocabulary-module="word-comparison"/);
+  assert.match(rich, /data-vocabulary-module="memory-tip"/);
+  assert.match(rich, /data-vocabulary-module="related-knowledge"/);
+  assert.match(rich, /data-vocabulary-module="practice"/);
   assert.match(rich, /item\.quickDistinctions\.length > 0/);
   assert.match(rich, /distinction\.learnerExplanation/);
   assert.match(rich, /return null/);
@@ -609,6 +658,7 @@ test("Quick Distinction contrast examples preserve optional learner translations
   assert.match(loader, /correct_translation/);
   assert.match(loader, /source_translation/);
   assert.match(loader, /target_translation/);
+  assert.match(loader, /get_public_vocabulary_entry_v10/);
   assert.match(loader, /get_public_vocabulary_entry_v9/);
   assert.match(rich, /example\.sourcePinyin/);
   assert.match(rich, /example\.targetPinyin/);
@@ -658,4 +708,148 @@ test("Vocabulary sense headings use shortLabel as the sole learner display autho
     ],
   };
   assert.equal(vocabularySenseHeading(nounRi), "sự hiểu biết; nhận thức");
+});
+
+
+test("GF0025 proficiency renders compact HSK label without a space", async () => {
+  const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
+  assert.match(view, /systemCode === "gf0025_2021"[\s\S]*\? `\$\{fallbackLabel\}\$\{levelCode\}`/u);
+  assert.doesNotMatch(view, /\? `\$\{fallbackLabel\} \$\{levelCode\}`/u);
+});
+
+
+test("Translation Equivalent preserves learner context and mismatch notes", async () => {
+  const rich = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
+  assert.ok(rich.includes("translation.contextRestriction"));
+  assert.ok(rich.includes("translation.mismatchNote"));
+  assert.ok(rich.includes("<LearnerInline text={translation.contextRestriction} />"));
+  assert.ok(rich.includes("<LearnerInline text={translation.mismatchNote} />"));
+  assert.doesNotMatch(rich, /translation\.equivalenceProfile|translation\.preferenceStatus/u);
+});
+
+test("Vocabulary learner uses the shared canonical-first, multi-glyph Character fallback", async () => {
+  const [characterLoader, page] = await Promise.all([
+    read("lib/vocabularyCharacterDelivery.ts"),
+    read("app/knowledge/vocabulary/[publicId]/page.tsx"),
+  ]);
+  assert.match(characterLoader, /export function buildVocabularyCharacterFallback/);
+  assert.match(characterLoader, /export function withVocabularyCharacterDisplayFallback/);
+  assert.match(characterLoader, /const HAN_CHARACTER_PATTERN/);
+  assert.match(characterLoader, /Array\.from\(primaryForm\.text\)/);
+  assert.match(characterLoader, /singleCharacter \? pronunciation\?\.pronunciation \?\? null : null/);
+  assert.match(characterLoader, /singleCharacter \? detail\.hanViet\?\.text \?\? null : null/);
+  assert.match(characterLoader, /radical: null/);
+  assert.match(characterLoader, /strokeCount: null/);
+  assert.match(characterLoader, /structureFormula: null/);
+  assert.match(characterLoader, /chanind\/hanzi-writer-data/);
+  assert.match(page, /withVocabularyCharacterDisplayFallback\(/);
+  assert.match(page, /characterResult\.status === "FOUND" \? characterResult\.characters : \[\]/);
+});
+
+test("Vocabulary learner POS labels never expose raw surname code", async () => {
+  const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
+  const posLabels = await read("lib/vocabularyPosLabels.ts");
+  assert.match(posLabels, /surname:\s*\{ zh: "姓氏用法", vi: "Họ", en: "Surname"/);
+  assert.match(view, /import \{ posLabel \} from "@\/lib\/vocabularyPosLabels"/u);
+  assert.match(view, /const learnerPosLabel = posLabel\(/);
+  assert.match(view, /<h2[\s\S]*?className=\{styles\.posLabel\}[\s\S]*?\{learnerPosLabel\}[\s\S]*?<\/h2>/);
+  assert.doesNotMatch(view, /<span[^>]*>\{group\.posCode\}<\/span>/);
+});
+
+test("Surname stays a category and navigation target but never appears as a POS header chip", async () => {
+  const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
+  assert.match(view, /\.filter\(\(code\) => code !== "surname"\)\.map\(\(code\) =>/);
+  assert.match(view, /!hasReadingNavigation && allPosCodes\.filter/);
+  assert.match(view, /hasReadingNavigation\s*\? activePosTargets\.map\(\(target\) => \(/);
+  assert.match(view, /className=\{styles\.headerPosChip\}/);
+  const posLabels = await read("lib/vocabularyPosLabels.ts");
+  assert.match(posLabels, /surname:\s*\{ zh: "姓氏用法", vi: "Họ", en: "Surname"/);
+  assert.match(view, /import \{ posLabel \} from "@\/lib\/vocabularyPosLabels"/u);
+  assert.match(view, /allPosCodes\.map\(\(code\) => \(/);
+  assert.match(view, /const learnerPosLabel = posLabel\(/);
+});
+
+test("Translation Equivalent guidance stays aligned with its expression", async () => {
+  const rich = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
+  const css = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.module.css");
+  const detail = await read("lib/vocabularyDetail.ts");
+  assert.ok(rich.includes("item.translationEquivalents.map"));
+  assert.ok(css.includes(".translationContext"));
+  assert.ok(css.includes(".translationMismatch"));
+  assert.ok(detail.includes("translation.localeCode === exactContentLocaleCode"));
+});
+
+test("Vocabulary prose only splits where the author placed a blank line", async () => {
+  const rich = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
+  const parser = await read("lib/vocabularyRichTextBlocks.ts");
+  assert.ok(parser.includes("function parseVocabularyRichTextBlocks(source: string)"));
+  assert.ok(parser.includes("source.replace(/\\r\\n?/gu, \"\\n\").split(\"\\n\")"));
+  assert.ok(parser.includes("!line.trim()"));
+  assert.doesNotMatch(parser, /const closesIdea|character === "；"|character === "。"/);
+  assert.ok(rich.includes("function LearnerProse("));
+  assert.doesNotMatch(rich, /const closesIdea/);
+  assert.doesNotMatch(rich, /character === "；"|character === "。"/);
+});
+
+test("Vocabulary header shows authored proficiency tags without inventing levels", async () => {
+  const view = await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
+  assert.ok(view.includes("const allProficiency = distinctProficiency(["));
+  assert.ok(view.includes("allReadingItems.flatMap((item) => item.proficiency)"));
+  assert.ok(view.includes("const headerProficiency = allProficiency;"));
+  assert.ok(view.includes("headerProficiency.map((row) =>"));
+  assert.ok(view.includes("row.levelSystemCode === \"gf0025_2021\""));
+  assert.ok(view.includes("item.proficiency.map"));
+});
+
+test("Vocabulary learner prose keeps module ownership and suppresses exact duplicate copy", async () => {
+  const rich = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
+  assert.ok(rich.includes("function distinctLearnerProse("));
+  assert.ok(rich.includes("item.usage?.context"));
+  assert.ok(rich.includes("item.fullExplanation"));
+  assert.ok(rich.includes("const usageRows = ["));
+  assert.ok(rich.includes("item.usageNote"));
+  assert.ok(rich.includes("...usageRows"));
+  assert.doesNotMatch(rich, /translationSummary|usageCopy/);
+  assert.doesNotMatch(rich, /item\.translationEquivalents\.length === 0/);
+  assert.ok(rich.includes("item.usageNote"));
+  assert.ok(rich.includes("item.usageContext"));
+  assert.ok(rich.includes("item.socialContext"));
+  assert.ok(rich.includes("item.pragmaticExplanation"));
+});
+
+test("Vocabulary Usage note stays in Usage in every locale; Translation Equivalents never inherit it", async () => {
+  const rich = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
+  const usageStart = rich.indexOf("const usageRows = [");
+  const usageEnd = rich.indexOf("const nuanceRows = [", usageStart);
+  const translationStart = rich.indexOf('data-vocabulary-module="translations"');
+  const translationEnd = rich.indexOf('data-vocabulary-module="nuance-context"', translationStart);
+  assert.ok(usageStart > 0 && usageEnd > usageStart);
+  assert.ok(translationStart > usageEnd && translationEnd > translationStart);
+  assert.match(rich.slice(usageStart, usageEnd), /item\.usage\?\.context/);
+  assert.match(rich.slice(usageStart, usageEnd), /item\.usageNote/);
+  assert.doesNotMatch(rich.slice(translationStart, translationEnd), /usageNote|usageRows|fullExplanation/);
+  assert.match(rich.slice(translationStart, translationEnd), /translation\.expression/);
+  assert.match(rich.slice(translationStart, translationEnd), /translation\.contextRestriction/);
+  assert.match(rich.slice(translationStart, translationEnd), /translation\.mismatchNote/);
+  assert.ok(rich.includes("usageRows.map((row, index) => ("));
+  assert.ok(rich.includes("<LearnerProse"));
+  assert.ok(rich.includes("<LearnerInline text={translation.contextRestriction} />"));
+  assert.ok(rich.includes("<LearnerInline text={translation.mismatchNote} />"));
+});
+
+test("Vocabulary authored prose retains paragraph boundaries in all module surfaces", async () => {
+  const rich = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
+  const parser = await read("lib/vocabularyRichTextBlocks.ts");
+  const display = await read("app/knowledge/vocabulary/[publicId]/VocabularyRichText.tsx");
+  assert.ok(parser.includes("export function parseVocabularyRichTextBlocks("));
+  assert.ok(display.includes("parseVocabularyRichTextBlocks(text).map"));
+  assert.match(display, /<p key=\{index\}/u);
+  assert.match(display, /<ul key=\{index\}/u);
+  assert.match(display, /<table className=\{styles\.richTextTable\}/u);
+  assert.doesNotMatch(rich, /translation-guidance/);
+  assert.match(rich, /data-vocabulary-module="usage"/);
+  assert.match(rich, /data-vocabulary-module="translations"/);
+  assert.ok(rich.includes("memory-tip"));
+  assert.ok(rich.includes("construction.explanation"));
+  assert.doesNotMatch(rich, /const closesIdea/);
 });

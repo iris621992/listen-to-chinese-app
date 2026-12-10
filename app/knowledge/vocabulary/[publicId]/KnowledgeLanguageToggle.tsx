@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   KNOWLEDGE_LANGUAGE_PARAM,
+  VOCABULARY_LOCALE_CHANGE_EVENT,
   type KnowledgeLanguage,
 } from "@/lib/knowledgeLanguage";
 import styles from "./VocabularyDetail.module.css";
@@ -27,7 +28,8 @@ export default function KnowledgeLanguageToggle({
     const next = new URLSearchParams(searchParams.toString());
     next.set(KNOWLEDGE_LANGUAGE_PARAM, nextValue);
     const query = next.toString();
-    const hash = typeof window === "undefined" ? "" : window.location.hash;
+    const hash = window.location.hash;
+    window.dispatchEvent(new Event(VOCABULARY_LOCALE_CHANGE_EVENT));
     router.replace(`${pathname}${query ? `?${query}` : ""}${hash}`, { scroll: false });
   }
 

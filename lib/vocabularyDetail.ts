@@ -2,6 +2,8 @@ import type { KnowledgeContentLocaleRequest } from "@/lib/knowledgeLanguage";
 import { getLearnerLocale } from "@/lib/learnerLocaleRegistry";
 
 const VOCABULARY_PUBLIC_ID_PATTERN = /^vocab_[a-f0-9]{64}$/u;
+const K1L_PROJECTION_CONTRACT = "K1L_VOCABULARY_REUSABLE_TARGET_PROJECTION_RUNTIME_RECONCILIATION_V2";
+const K1J_PROJECTION_CONTRACT = "K1J_VOCABULARY_CURRENT_V5_LEARNER_PARITY_PUBLIC_PROJECTION_V1";
 const K1I_PROJECTION_CONTRACT = "K1I_VOCABULARY_LOCALIZED_LEARNER_EXAMPLES_PUBLIC_PROJECTION_V1";
 const K1H_PROJECTION_CONTRACT = "K1H_VOCABULARY_CONSTRUCTION_SCOPED_EXAMPLES_PUBLIC_PROJECTION_V1";
 const K1G_PROJECTION_CONTRACT = "K1G_VOCABULARY_FINAL_APPROVED_SURFACE_PUBLIC_PROJECTION_V1";
@@ -12,6 +14,37 @@ const K1C_PROJECTION_CONTRACT = "K1C_VOCABULARY_TE_PUBLIC_PROJECTION_V1";
 
 type JsonObject = Record<string, unknown>;
 
+export type VocabularyScopedUsage = {
+  scope: string | null;
+  context: string | null;
+  contentLocale: string | null;
+  regions: string[];
+  registerCodes: string[];
+  pragmaticCodes: string[];
+};
+
+export type VocabularyProficiency = {
+  levelSystemCode: string;
+  levelCode: string;
+};
+
+export type VocabularyRelationTarget = {
+  displayForm: string;
+  pronunciation: string;
+  shortLabel: string;
+  contentLocale: string;
+};
+
+export type VocabularyLexicalRelation = {
+  relationType: "synonym" | "near_synonym" | "antonym";
+  target: VocabularyRelationTarget;
+  sourceRelationContext: string | null;
+};
+
+export type VocabularyRelatedWord = {
+  target: VocabularyRelationTarget;
+};
+
 export type VocabularyForm = {
   publicId: string;
   text: string;
@@ -20,6 +53,8 @@ export type VocabularyForm = {
   isPrimary: boolean;
   scriptProfileCode: string | null;
   scriptVariantCode: string | null;
+  usage: VocabularyScopedUsage | null;
+  hanViet: VocabularyHanViet | null;
 };
 
 export type VocabularyHanViet = {
@@ -45,6 +80,7 @@ export type VocabularyCollocation = {
   collocationType: string;
   learnerMeaning: string | null;
   contentLocale: string | null;
+  examples: VocabularyExample[];
 };
 
 export type VocabularyClassifier = {
@@ -62,6 +98,7 @@ export type VocabularyExample = {
   pinyinText: string | null;
   translationText: string | null;
   contentLocale: string | null;
+  learnerExplanation: string | null;
 };
 
 export type VocabularyQuickDistinctionContrastExample = {
@@ -74,14 +111,96 @@ export type VocabularyQuickDistinctionContrastExample = {
   contentLocale: string | null;
 };
 
+
+export type VocabularyComparisonRow = {
+  rowKey: string;
+  label: string;
+  sourceText: string;
+  targetText: string;
+  contentLocale: string;
+};
+
+export type VocabularyComparisonContentSection = {
+  sectionKey: string;
+  heading: string;
+  text: string;
+  contentLocale: string;
+};
+
+export function parseVocabularyComparisonSections(
+  value: unknown,
+  locale: string | null,
+): VocabularyComparisonContentSection[] {
+  if (!locale) return [];
+  return asArray(value).flatMap((item) => {
+    const row = asObject(item);
+    const localizations = row ? asObject(row.localizations) : null;
+    const localized = localizations ? asObject(localizations[locale]) : null;
+    const sectionKey = row ? stringValue(row.section_key) : null;
+    const heading = localized?.heading;
+    const text = localized?.text;
+    if (
+      !sectionKey || !/^[a-z][a-z0-9_]*$/u.test(sectionKey)
+      || typeof heading !== "string" || !heading.trim()
+      || typeof text !== "string" || !text.trim()
+    ) return [];
+    // Return accepted learner copy verbatim; never derive labels from section_key.
+    return [{ sectionKey, heading, text, contentLocale: locale }];
+  });
+}
+
+export type VocabularyComparisonContextExample = {
+  chinese: string;
+  pinyin: string;
+  translation: string | null;
+  contentLocale: string;
+};
+
+export function parseVocabularyComparisonRows(value: unknown, locale: string | null): VocabularyComparisonRow[] {
+  if (!locale) return [];
+  return asArray(value).flatMap(item => {
+    const row = asObject(item);
+    const locs = row ? asObject(row.localizations) : null;
+    const loc = locs ? asObject(locs[locale]) : null;
+    if (!row || !loc) return [];
+    const rowKey = stringValue(row.row_key);
+    const label = stringValue(loc.label);
+    const sourceText = stringValue(loc.source_text);
+    const targetText = stringValue(loc.target_text);
+    if (!rowKey || !label || !sourceText || !targetText) return [];
+    return [{ rowKey, label, sourceText, targetText, contentLocale: locale }];
+  });
+}
+
+export function parseVocabularyContextExamples(value: unknown, locale: string | null): VocabularyComparisonContextExample[] {
+  return asArray(value).flatMap(item => {
+    const row = asObject(item);
+    if (!row) return [];
+    const chinese = stringValue(row.chinese);
+    const pinyin = stringValue(row.pinyin);
+    const locs = asObject(row.localizations);
+    const loc = locs && locale ? asObject(locs[locale]) : null;
+    const translation = loc ? stringValue(loc.translation) : null;
+    if (!chinese || !pinyin || (locale !== "zh" && !translation)) return [];
+    return [{ chinese, pinyin, translation, contentLocale: locale ?? "zh" }];
+  });
+}
+
 export type VocabularyQuickDistinction = {
   publicId: string;
   readingItemPublicId: string;
   targetExpression: string;
+  participant: VocabularyRelationTarget | null;
   learnerExplanation: string | null;
   sourceUseWhen: string | null;
   targetUseWhen: string | null;
   contrastExamples: VocabularyQuickDistinctionContrastExample[];
+  comparisonRows: VocabularyComparisonRow[];
+  // Absence retains the accepted v5/legacy mode and rendering.
+  presentationMode?: "table" | "sections";
+  contentSections?: VocabularyComparisonContentSection[];
+  contextExamples: VocabularyComparisonContextExample[];
+  closingNote: string | null;
   contentLocale: string | null;
 };
 
@@ -110,22 +229,15 @@ export type VocabularyCommonMistake = {
 export type VocabularyKnowledgeLink = {
   publicId: string;
   readingItemPublicId: string;
-  kind: string;
-  scopeKey: string;
   targetLabel: string;
   targetSubtitle: string | null;
-  targetType: string | null;
-  targetState: string | null;
 };
 
 export type VocabularyPracticeLink = {
   publicId: string;
   readingItemPublicId: string;
-  scopeKey: string;
   targetLabel: string;
   targetSubtitle: string | null;
-  targetType: string | null;
-  targetState: string | null;
 };
 
 export type VocabularyReadingItem = {
@@ -146,6 +258,10 @@ export type VocabularyReadingItem = {
   usageContext: string | null;
   socialContext: string | null;
   pragmaticExplanation: string | null;
+  usage: VocabularyScopedUsage | null;
+  proficiency: VocabularyProficiency[];
+  lexicalRelations: VocabularyLexicalRelation[];
+  relatedWords: VocabularyRelatedWord[];
   translationEquivalents: VocabularyTranslationEquivalent[];
   collocations: VocabularyCollocation[];
   classifiers: VocabularyClassifier[];
@@ -164,6 +280,8 @@ export type VocabularyPronunciation = {
   readingStatus: string | null;
   isDefault: boolean;
   applicableFormPublicIds: string[];
+  usage: VocabularyScopedUsage | null;
+  proficiency: VocabularyProficiency[];
   readingItems: VocabularyReadingItem[];
 };
 
@@ -175,6 +293,8 @@ export type VocabularyDetail = {
   regionProfileCode: string | null;
   requestedLocale: string;
   fallbackLocale: string;
+  usage: VocabularyScopedUsage | null;
+  proficiency: VocabularyProficiency[];
   hanViet: VocabularyHanViet | null;
   forms: VocabularyForm[];
   pronunciations: VocabularyPronunciation[];
@@ -200,6 +320,67 @@ const stringArray = (value: unknown): string[] =>
   asArray(value)
     .map(stringValue)
     .filter((item): item is string => item !== null);
+
+function parseScopedUsage(value: unknown): VocabularyScopedUsage | null {
+  const row = asObject(value);
+  if (!row) return null;
+  const scope = stringValue(row.scope);
+  const context = stringValue(row.context);
+  const contentLocale = stringValue(row.content_locale);
+  const regions = stringArray(row.regions);
+  const registerCodes = stringArray(row.register_codes);
+  const pragmaticCodes = stringArray(row.pragmatic_codes);
+  if (!scope && !context && regions.length === 0 && registerCodes.length === 0 && pragmaticCodes.length === 0) {
+    return null;
+  }
+  return { scope, context, contentLocale, regions, registerCodes, pragmaticCodes };
+}
+
+function parseProficiency(value: unknown): VocabularyProficiency[] {
+  return asArray(value)
+    .map(asObject)
+    .filter((row): row is JsonObject => row !== null)
+    .map((row) => ({
+      levelSystemCode: stringValue(row.level_system_code),
+      levelCode: stringValue(row.level_code),
+    }))
+    .filter((row): row is VocabularyProficiency => Boolean(row.levelSystemCode && row.levelCode));
+}
+
+function parseRelationTarget(value: unknown): VocabularyRelationTarget | null {
+  const row = asObject(value);
+  if (!row) return null;
+  const displayForm = stringValue(row.display_form);
+  const pronunciation = stringValue(row.pronunciation);
+  const shortLabel = stringValue(row.short_label);
+  const contentLocale = stringValue(row.content_locale);
+  return displayForm && pronunciation && shortLabel && contentLocale
+    ? { displayForm, pronunciation, shortLabel, contentLocale }
+    : null;
+}
+
+function parseLexicalRelation(value: unknown): VocabularyLexicalRelation | null {
+  const row = asObject(value);
+  if (!row) return null;
+  const relationType = stringValue(row.relation_type);
+  const target = parseRelationTarget(row.target);
+  if (
+    !target
+    || (relationType !== "synonym" && relationType !== "near_synonym" && relationType !== "antonym")
+  ) {
+    return null;
+  }
+  return {
+    relationType, target,
+    sourceRelationContext: stringValue(row.source_relation_context),
+  };
+}
+
+function parseRelatedWord(value: unknown): VocabularyRelatedWord | null {
+  const row = asObject(value);
+  const target = row ? parseRelationTarget(row.target) : null;
+  return target ? { target } : null;
+}
 
 function exactRiOwner(row: JsonObject, expected: string): string | null {
   const owner = stringValue(row.reading_item_public_id);
@@ -249,6 +430,13 @@ function parseCollocation(value: unknown, readingItemPublicId: string): Vocabula
     collocationType,
     learnerMeaning: stringValue(row.learner_meaning),
     contentLocale: stringValue(row.content_locale),
+    examples: asArray(row.examples)
+      .map((item, index) => parseNestedExample(
+        item,
+        readingItemPublicId,
+        `${publicId}:example:${index}`,
+      ))
+      .filter((item): item is VocabularyExample => item !== null),
   };
 }
 
@@ -282,6 +470,27 @@ function parseExample(value: unknown, readingItemPublicId: string): VocabularyEx
     pinyinText: stringValue(row.pinyin_text),
     translationText: stringValue(row.translation_text),
     contentLocale: stringValue(row.content_locale),
+    learnerExplanation: stringValue(row.learner_explanation),
+  };
+}
+
+function parseNestedExample(
+  value: unknown,
+  readingItemPublicId: string,
+  fallbackId: string,
+): VocabularyExample | null {
+  const row = asObject(value);
+  if (!row) return null;
+  const chineseText = stringValue(row.chinese_text);
+  if (!chineseText) return null;
+  return {
+    publicId: stringValue(row.public_id) ?? fallbackId,
+    readingItemPublicId,
+    chineseText,
+    pinyinText: stringValue(row.pinyin_text),
+    translationText: stringValue(row.translation_text),
+    contentLocale: stringValue(row.content_locale),
+    learnerExplanation: stringValue(row.learner_explanation),
   };
 }
 
@@ -318,12 +527,20 @@ function parseQuickDistinction(value: unknown, readingItemPublicId: string): Voc
     publicId,
     readingItemPublicId: owner,
     targetExpression,
+    participant: parseRelationTarget(row.participant),
     learnerExplanation,
     sourceUseWhen: stringValue(row.source_use_when),
     targetUseWhen: stringValue(row.target_use_when),
     contrastExamples: asArray(row.contrast_examples)
       .map(parseQuickDistinctionContrastExample)
       .filter((item): item is VocabularyQuickDistinctionContrastExample => item !== null),
+    comparisonRows: parseVocabularyComparisonRows(row.comparison_rows, contentLocale),
+    ...(row.presentation_mode === "table" || row.presentation_mode === "sections"
+      ? { presentationMode: row.presentation_mode } : {}),
+    ...(row.presentation_mode === "sections"
+      ? { contentSections: parseVocabularyComparisonSections(row.content_sections, contentLocale) } : {}),
+    contextExamples: parseVocabularyContextExamples(row.context_examples, contentLocale),
+    closingNote: stringValue(row.closing_note),
     contentLocale,
   };
 }
@@ -376,19 +593,13 @@ function parseKnowledgeLink(value: unknown, readingItemPublicId: string): Vocabu
   if (!row) return null;
   const publicId = stringValue(row.public_id);
   const owner = exactRiOwner(row, readingItemPublicId);
-  const kind = stringValue(row.kind);
-  const scopeKey = stringValue(row.scope_key);
   const targetLabel = stringValue(row.target_label);
-  if (!publicId || !owner || !kind || !scopeKey || !targetLabel) return null;
+  if (!publicId || !owner || !targetLabel) return null;
   return {
     publicId,
     readingItemPublicId: owner,
-    kind,
-    scopeKey,
     targetLabel,
     targetSubtitle: stringValue(row.target_subtitle),
-    targetType: stringValue(row.target_type),
-    targetState: stringValue(row.target_state),
   };
 }
 
@@ -397,17 +608,13 @@ function parsePracticeLink(value: unknown, readingItemPublicId: string): Vocabul
   if (!row) return null;
   const publicId = stringValue(row.public_id);
   const owner = exactRiOwner(row, readingItemPublicId);
-  const scopeKey = stringValue(row.scope_key);
   const targetLabel = stringValue(row.target_label);
-  if (!publicId || !owner || !scopeKey || !targetLabel) return null;
+  if (!publicId || !owner || !targetLabel) return null;
   return {
     publicId,
     readingItemPublicId: owner,
-    scopeKey,
     targetLabel,
     targetSubtitle: stringValue(row.target_subtitle),
-    targetType: stringValue(row.target_type),
-    targetState: stringValue(row.target_state),
   };
 }
 
@@ -438,6 +645,14 @@ function parseReadingItem(value: unknown, richSupportEnabled: boolean): Vocabula
     usageContext: stringValue(row.usage_context),
     socialContext: stringValue(row.social_context),
     pragmaticExplanation: stringValue(row.pragmatic_explanation),
+    usage: parseScopedUsage(row.usage),
+    proficiency: parseProficiency(row.proficiency),
+    lexicalRelations: asArray(row.lexical_relations)
+      .map(parseLexicalRelation)
+      .filter((item): item is VocabularyLexicalRelation => item !== null),
+    relatedWords: asArray(row.related_words)
+      .map(parseRelatedWord)
+      .filter((item): item is VocabularyRelatedWord => item !== null),
     translationEquivalents: asArray(row.translation_equivalents)
       .map(parseTranslationEquivalent)
       .filter((item): item is VocabularyTranslationEquivalent => item !== null),
@@ -497,6 +712,8 @@ function parsePronunciation(value: unknown, richSupportEnabled: boolean): Vocabu
     readingStatus: stringValue(row.reading_status),
     isDefault: booleanValue(row.is_default),
     applicableFormPublicIds: stringArray(row.applicable_form_public_ids),
+    usage: parseScopedUsage(row.usage),
+    proficiency: parseProficiency(row.proficiency),
     readingItems: asArray(row.reading_items)
       .map((item) => parseReadingItem(item, richSupportEnabled))
       .filter((item): item is VocabularyReadingItem => item !== null),
@@ -518,6 +735,8 @@ function parseForm(value: unknown): VocabularyForm | null {
     isPrimary: booleanValue(row.is_primary),
     scriptProfileCode: stringValue(row.script_profile_code),
     scriptVariantCode: stringValue(row.script_variant_code),
+    usage: parseScopedUsage(row.usage),
+    hanViet: parseHanViet(row.han_viet),
   };
 }
 
@@ -525,7 +744,9 @@ function parseVocabularyPayload(value: unknown): VocabularyDetail | null {
   const payload = asObject(value);
   if (!payload) return null;
   const contract = stringValue(payload.projection_contract);
-  const richSupportEnabled = contract === K1I_PROJECTION_CONTRACT
+  const richSupportEnabled = contract === K1L_PROJECTION_CONTRACT
+    || contract === K1J_PROJECTION_CONTRACT
+    || contract === K1I_PROJECTION_CONTRACT
     || contract === K1H_PROJECTION_CONTRACT
     || contract === K1G_PROJECTION_CONTRACT
     || contract === K1F_PROJECTION_CONTRACT
@@ -569,12 +790,16 @@ function parseVocabularyPayload(value: unknown): VocabularyDetail | null {
     regionProfileCode: stringValue(entry.region_profile_code),
     requestedLocale,
     fallbackLocale,
-    hanViet: contract === K1I_PROJECTION_CONTRACT
-      || contract === K1H_PROJECTION_CONTRACT
-      || contract === K1G_PROJECTION_CONTRACT
-      || contract === K1F_PROJECTION_CONTRACT
-      ? parseHanViet(entry.han_viet)
-      : null,
+    usage: parseScopedUsage(entry.usage),
+    proficiency: parseProficiency(entry.proficiency),
+    hanViet: contract === K1J_PROJECTION_CONTRACT || contract === K1L_PROJECTION_CONTRACT
+      ? (forms.find((form) => form.isPrimary)?.hanViet ?? parseHanViet(entry.han_viet))
+      : contract === K1I_PROJECTION_CONTRACT
+        || contract === K1H_PROJECTION_CONTRACT
+        || contract === K1G_PROJECTION_CONTRACT
+        || contract === K1F_PROJECTION_CONTRACT
+        ? parseHanViet(entry.han_viet)
+        : null,
     forms,
     pronunciations,
   };
@@ -591,6 +816,19 @@ function sanitizeExactLocaleDetail(
     return null;
   }
 
+  const sanitizeUsage = (usage: VocabularyScopedUsage | null) => {
+    if (!usage) return null;
+    return usage.contentLocale && usage.contentLocale !== exactContentLocaleCode
+      ? { ...usage, context: null, contentLocale: null }
+      : usage;
+  };
+
+  const forms = detail.forms.map((form) => ({
+    ...form,
+    usage: sanitizeUsage(form.usage),
+    hanViet: form.hanViet?.contentLocale === exactContentLocaleCode ? form.hanViet : null,
+  }));
+
   const pronunciations: VocabularyPronunciation[] = [];
   for (const pronunciation of detail.pronunciations) {
     const readingItems: VocabularyReadingItem[] = [];
@@ -605,11 +843,23 @@ function sanitizeExactLocaleDetail(
               translation.localeCode === exactContentLocaleCode
               || translation.localeCode.split("-")[0] === exactContentLocaleCode
             )),
-        collocations: item.collocations.map((collocation) => (
-          collocation.contentLocale === exactContentLocaleCode
+        usage: sanitizeUsage(item.usage),
+        lexicalRelations: item.lexicalRelations.filter(
+          (relation) => relation.target.contentLocale === exactContentLocaleCode,
+        ),
+        relatedWords: item.relatedWords.filter(
+          (related) => related.target.contentLocale === exactContentLocaleCode,
+        ),
+        collocations: item.collocations.map((collocation) => ({
+          ...(collocation.contentLocale === exactContentLocaleCode
             ? collocation
-            : { ...collocation, learnerMeaning: null, contentLocale: null }
-        )),
+            : { ...collocation, learnerMeaning: null, contentLocale: null }),
+          examples: collocation.examples.map((example) => (
+            example.contentLocale === exactContentLocaleCode
+              ? example
+              : { ...example, translationText: null, contentLocale: null }
+          )),
+        })),
         classifiers: item.classifiers.map((classifier) => (
           classifier.contentLocale === exactContentLocaleCode
             ? classifier
@@ -625,17 +875,21 @@ function sanitizeExactLocaleDetail(
             ? construction
             : { ...construction, explanation: null, contentLocale: null }
         )),
-        quickDistinctions: item.quickDistinctions.map((distinction) => (
-          distinction.contentLocale === exactContentLocaleCode
-            ? distinction
+        quickDistinctions: item.quickDistinctions.map((distinction) => {
+          const participant = distinction.participant?.contentLocale === exactContentLocaleCode
+            ? distinction.participant
+            : null;
+          return distinction.contentLocale === exactContentLocaleCode
+            ? { ...distinction, participant }
             : {
                 ...distinction,
+                participant,
                 learnerExplanation: null,
                 sourceUseWhen: null,
                 targetUseWhen: null,
                 contentLocale: null,
-              }
-        )),
+              };
+        }),
         commonMistakes: item.commonMistakes.map((mistake) => (
           mistake.contentLocale === exactContentLocaleCode
             ? mistake
@@ -643,12 +897,18 @@ function sanitizeExactLocaleDetail(
         )),
       });
     }
-    pronunciations.push({ ...pronunciation, readingItems });
+    pronunciations.push({
+      ...pronunciation,
+      usage: sanitizeUsage(pronunciation.usage),
+      readingItems,
+    });
   }
 
   return {
     ...detail,
+    usage: sanitizeUsage(detail.usage),
     hanViet: detail.hanViet?.contentLocale === exactContentLocaleCode ? detail.hanViet : null,
+    forms,
     pronunciations,
   };
 }
@@ -681,6 +941,15 @@ function isMissingRpc(error: unknown, rpcName: string): boolean {
   return code === "PGRST202" || code === "42883" || message.includes(rpcName);
 }
 
+function isMissingPreferredRpc(error: unknown, rpcName: string): boolean {
+  const row = asObject(error);
+  if (!row) return false;
+  const code = stringValue(row.code);
+  if (code) return code === "PGRST202" || code === "42883";
+  const message = stringValue(row.message) ?? "";
+  return message.includes(rpcName);
+}
+
 export async function loadVocabularyDetail(
   publicId: string,
   localeInput?: string | null | KnowledgeContentLocaleRequest,
@@ -699,47 +968,61 @@ export async function loadVocabularyDetail(
       p_fallback_locale_code: localeRequest.fallbackLocaleCode,
     };
 
-    const v9 = await supabase.rpc("get_public_vocabulary_entry_v9", args);
-    let data = v9.data;
-    let error = v9.error;
+    const v12 = await supabase.rpc("get_public_vocabulary_entry_v12", args);
+    let data = v12.data;
+    let error = v12.error;
+    let fallbackChainEnabled = false;
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v9")) {
+    if (error && isMissingPreferredRpc(error, "get_public_vocabulary_entry_v12")) {
+      fallbackChainEnabled = true;
+      const v10 = await supabase.rpc("get_public_vocabulary_entry_v10", args);
+      data = v10.data;
+      error = v10.error;
+    }
+
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v10")) {
+      const v9 = await supabase.rpc("get_public_vocabulary_entry_v9", args);
+      data = v9.data;
+      error = v9.error;
+    }
+
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v9")) {
       const v8 = await supabase.rpc("get_public_vocabulary_entry_v8", args);
       data = v8.data;
       error = v8.error;
     }
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v8")) {
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v8")) {
       const v7 = await supabase.rpc("get_public_vocabulary_entry_v7", args);
       data = v7.data;
       error = v7.error;
     }
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v7")) {
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v7")) {
       const v6 = await supabase.rpc("get_public_vocabulary_entry_v6", args);
       data = v6.data;
       error = v6.error;
     }
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v6")) {
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v6")) {
       const v5 = await supabase.rpc("get_public_vocabulary_entry_v5", args);
       data = v5.data;
       error = v5.error;
     }
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v5")) {
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v5")) {
       const v4 = await supabase.rpc("get_public_vocabulary_entry_v4", args);
       data = v4.data;
       error = v4.error;
     }
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v4")) {
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v4")) {
       const v3 = await supabase.rpc("get_public_vocabulary_entry_v3", args);
       data = v3.data;
       error = v3.error;
     }
 
-    if (error && isMissingRpc(error, "get_public_vocabulary_entry_v3")) {
+    if (fallbackChainEnabled && error && isMissingRpc(error, "get_public_vocabulary_entry_v3")) {
       const v2 = await supabase.rpc("get_public_vocabulary_entry_v2", args);
       data = v2.data;
       error = v2.error;
@@ -750,7 +1033,7 @@ export async function loadVocabularyDetail(
     if (!payload?.entry) return { status: "NOT_FOUND" };
     if (
       localeRequest.exactContentLocaleCode
-      && ![K1I_PROJECTION_CONTRACT, K1H_PROJECTION_CONTRACT, K1G_PROJECTION_CONTRACT, K1F_PROJECTION_CONTRACT].includes(
+      && ![K1L_PROJECTION_CONTRACT, K1J_PROJECTION_CONTRACT, K1I_PROJECTION_CONTRACT, K1H_PROJECTION_CONTRACT, K1G_PROJECTION_CONTRACT, K1F_PROJECTION_CONTRACT].includes(
         stringValue(payload.projection_contract) ?? "",
       )
     ) {

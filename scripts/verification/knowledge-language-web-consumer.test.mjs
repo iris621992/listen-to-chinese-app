@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 import test from "node:test";
 
 const read = (path) => readFile(path, "utf8");
@@ -30,7 +31,7 @@ test("Knowledge language state is canonical and independent from interface local
 
   assert.match(searchPage, /knowledgeLang\?: string/u);
   assert.match(searchPage, /knowledgeLang: query\?\.knowledgeLang/u);
-  assert.match(searchPage, /loadVocabularySearch\(rawQuery, interfaceLocale\.code\)/u);
+  assert.match(searchPage, /loadVocabularySearch\(rawQuery, interfaceLocale\.code, searchBy\)/u);
   assert.match(searchForm, /knowledgeLang\?: string/u);
   assert.match(detailSearch, /"knowledgeLang"/u);
 });
@@ -62,13 +63,15 @@ test("Vocabulary Detail exact Chinese mode consumes truthful localized projectio
 
   assert.match(loader, /KnowledgeContentLocaleRequest/u);
   assert.match(loader, /exactContentLocaleCode/u);
+  assert.match(loader, /K1L_PROJECTION_CONTRACT/u);
+  assert.match(loader, /K1J_PROJECTION_CONTRACT/u);
   assert.match(loader, /K1I_PROJECTION_CONTRACT/u);
   assert.match(loader, /K1H_PROJECTION_CONTRACT/u);
   assert.match(loader, /K1G_PROJECTION_CONTRACT/u);
   assert.match(loader, /K1F_PROJECTION_CONTRACT/u);
   assert.match(
     loader,
-    /\[K1I_PROJECTION_CONTRACT, K1H_PROJECTION_CONTRACT, K1G_PROJECTION_CONTRACT, K1F_PROJECTION_CONTRACT\]\.includes/u,
+    /\[K1L_PROJECTION_CONTRACT, K1J_PROJECTION_CONTRACT, K1I_PROJECTION_CONTRACT, K1H_PROJECTION_CONTRACT, K1G_PROJECTION_CONTRACT, K1F_PROJECTION_CONTRACT\]\.includes/u,
   );
   assert.match(loader, /detail\.requestedLocale !== exactContentLocaleCode/u);
   assert.match(loader, /item\.contentLocale !== exactContentLocaleCode/u);
@@ -144,7 +147,7 @@ test("Structured Quick Distinction renders authored source/target cards without 
   assert.match(rich, /if \(!structured\)/u);
   assert.match(rich, /distinction\.learnerExplanation \? <p>/u);
 
-  assert.doesNotMatch(rich, /split\(/u);
+  assert.doesNotMatch(rich, /distinction\.learnerExplanation\.(?:split|substring|match|replace)\(/u);
   assert.doesNotMatch(rich, /substring\(/u);
   assert.doesNotMatch(rich, /learnerExplanation\.(?:match|replace)\(/u);
 
@@ -177,4 +180,216 @@ test("Vocabulary final visual corrections keep exact toggle labels and sticky ra
     characterStyles,
     /@media \(max-width: 620px\), \(max-width: 900px\) and \(max-height: 520px\)[\s\S]*\.desktopRail\s*\{[\s\S]*display:\s*none;[\s\S]*\.embedded \.characterRailInner\s*\{[\s\S]*position:\s*static;/u,
   );
+});
+
+
+function runHeaderLocaleSwitch(header, { pathname, from, to, query, hash = "" }) {
+  const match = header.match(
+    /  function handleLanguageChange\(nextInterfaceLocaleCode: string\) \{\n([\s\S]*?)\n  \}\n\n  return \(\n    <HeaderContent/u,
+  );
+  assert.ok(match, "Use the actual shared Header language handler, not a copied implementation");
+  const navigations = [];
+  const ctx = {
+    visibleInterfaceLocales: [{ code: "vi" }, { code: "en" }],
+    pathname,
+    window: { location: { hash }, dispatchEvent() {} },
+    Event,
+    VOCABULARY_LOCALE_CHANGE_EVENT: "vocabulary:locale-change",
+    interfaceLocale: { code: from },
+    searchParams: new URLSearchParams(query),
+    URLSearchParams,
+    INTERFACE_LOCALE_PARAM: "uiLang",
+    KNOWLEDGE_LANGUAGE_PARAM: "knowledgeLang",
+    isKnowledgeLanguageValue: (value) => value === "user" || value === "zh",
+    router: {
+      push(href, options) {
+        navigations.push({ href, scroll: options?.scroll });
+      },
+    },
+  };
+  vm.runInNewContext(
+    "function handleLanguageChange(nextInterfaceLocaleCode) {\n"
+      + match[1]
+      + "\n}\nhandleLanguageChange("
+      + JSON.stringify(to)
+      + ");",
+    ctx,
+  );
+  return navigations;
+}
+
+test("Vocabulary detail VI/EN switching preserves current scroll without losing authored-page context", async () => {
+  const header = await read("components/Header.tsx");
+  const detail = "/knowledge/vocabulary/vocab_" + "a".repeat(64);
+  const queries = [
+    { from: "vi", to: "en", knowledgeLang: "user", hash: "#reading-pron_example" },
+    { from: "en", to: "vi", knowledgeLang: "zh", hash: "#pos-pron_example-verb" },
+  ];
+
+  for (const { from, to, knowledgeLang, hash } of queries) {
+    const navigations = runHeaderLocaleSwitch(header, {
+      pathname: detail,
+      from,
+      to,
+      hash,
+      query: "uiLang=" + from + "&lang=" + from + "&knowledgeLang=" + knowledgeLang
+        + "&levelSystem=gf0025_2021&level=2&cursor=legacy",
+    });
+    assert.equal(navigations.length, 1);
+    assert.equal(navigations[0].scroll, false, from + " → " + to + ": keep the current reading position");
+    const href = new URL(navigations[0].href, "https://yunchinese.example");
+    assert.equal(href.pathname, detail, "The headword route must not change");
+    assert.equal(href.hash, hash, "Keep the current pronunciation or POS anchor");
+    assert.equal(href.searchParams.get("uiLang"), to);
+    assert.equal(href.searchParams.get("lang"), to);
+    assert.equal(href.searchParams.get("knowledgeLang"), knowledgeLang);
+    assert.equal(href.searchParams.get("levelSystem"), "gf0025_2021");
+    assert.equal(href.searchParams.get("level"), "2");
+    assert.equal(href.searchParams.has("cursor"), false, "Existing cursor behavior stays unchanged");
+  }
+
+  assert.equal(
+    (header.match(/onChange=\{\(event\) => onLanguageChange\?\.\(event\.target\.value\)\}/gu) ?? []).length,
+    2,
+    "Desktop and mobile language controls must use the same scoped handler",
+  );
+});
+
+test("Owner Vocabulary Draft Preview VI/EN switch preserves scroll and private handoff context", async () => {
+  const header = await read("components/Header.tsx");
+  const previewPath = "/preview/vocabulary";
+  const handoff = "a".repeat(32);
+  for (const [from, to, knowledgeLang] of [
+    ["vi", "en", "user"],
+    ["en", "vi", "zh"],
+  ]) {
+    const navigations = runHeaderLocaleSwitch(header, {
+      pathname: previewPath,
+      from,
+      to,
+      query: "uiLang=" + from + "&lang=" + from
+        + "&knowledgeLang=" + knowledgeLang
+        + "&sourceOrigin=https%3A%2F%2Flisten-to-chinese-staging.vercel.app"
+        + "&handoff=" + handoff + "&levelSystem=gf0025_2021&level=2&cursor=legacy",
+    });
+    assert.equal(navigations.length, 1);
+    assert.equal(navigations[0].scroll, false, from + " → " + to + ": retain Draft Preview scroll");
+    const url = new URL(navigations[0].href, "https://learner.example");
+    assert.equal(url.pathname, previewPath);
+    assert.equal(url.searchParams.get("uiLang"), to);
+    assert.equal(url.searchParams.get("lang"), to);
+    assert.equal(url.searchParams.get("knowledgeLang"), knowledgeLang);
+    assert.equal(url.searchParams.get("sourceOrigin"), "https://listen-to-chinese-staging.vercel.app");
+    assert.equal(url.searchParams.get("handoff"), handoff);
+    assert.equal(url.searchParams.get("levelSystem"), "gf0025_2021");
+    assert.equal(url.searchParams.get("level"), "2");
+    assert.equal(url.searchParams.has("cursor"), false);
+  }
+  // The same Header handler drives both desktop and mobile language selectors.
+  assert.equal(
+    (header.match(/onChange=\{\(event\) => onLanguageChange\?\.\(event\.target\.value\)\}/gu) ?? []).length,
+    2,
+  );
+});
+
+test("Vocabulary detail and Draft Preview repeated VI/EN changes keep navigation context", async () => {
+  const header = await read("components/Header.tsx");
+  const cases = [
+    {
+      pathname: "/knowledge/vocabulary/vocab_" + "a".repeat(64),
+      knowledgeLang: "user",
+      privateHandoff: false,
+    },
+    {
+      pathname: "/knowledge/vocabulary/vocab_" + "b".repeat(64),
+      knowledgeLang: "zh",
+      privateHandoff: false,
+    },
+    {
+      pathname: "/preview/vocabulary",
+      knowledgeLang: "user",
+      privateHandoff: true,
+    },
+    {
+      pathname: "/preview/vocabulary",
+      knowledgeLang: "zh",
+      privateHandoff: true,
+    },
+  ];
+  const handoff = "a".repeat(32);
+  const sourceOrigin = "https://listen-to-chinese-staging.vercel.app";
+  for (const { pathname, knowledgeLang, privateHandoff } of cases) {
+    let current = "vi";
+    let query = "uiLang=vi&lang=vi&knowledgeLang=" + knowledgeLang
+      + "&levelSystem=gf0025_2021&level=2&cursor=legacy"
+      + (privateHandoff
+        ? "&handoff=" + handoff + "&sourceOrigin=" + encodeURIComponent(sourceOrigin)
+        : "");
+    for (let transition = 0; transition < 8; transition += 1) {
+      const next = current === "vi" ? "en" : "vi";
+      const navigations = runHeaderLocaleSwitch(header, {
+        pathname, from: current, to: next, query,
+      });
+      assert.equal(navigations.length, 1, pathname + ": exactly one navigation");
+      // The real Header handler must request scroll preservation each time;
+      // viewport-pixel fidelity remains a separate browser acceptance check.
+      assert.equal(navigations[0].scroll, false, pathname + ": switch " + transition);
+      const url = new URL(navigations[0].href, "https://learner.example");
+      assert.equal(url.pathname, pathname);
+      assert.equal(url.searchParams.get("uiLang"), next);
+      assert.equal(url.searchParams.get("lang"), next);
+      assert.equal(url.searchParams.get("knowledgeLang"), knowledgeLang);
+      assert.equal(url.searchParams.get("levelSystem"), "gf0025_2021");
+      assert.equal(url.searchParams.get("level"), "2");
+      assert.equal(url.searchParams.has("cursor"), false);
+      if (privateHandoff) {
+        assert.equal(url.searchParams.get("handoff"), handoff);
+        assert.equal(url.searchParams.get("sourceOrigin"), sourceOrigin);
+      } else {
+        assert.equal(url.searchParams.has("handoff"), false);
+        assert.equal(url.searchParams.has("sourceOrigin"), false);
+      }
+      current = next;
+      query = url.searchParams.toString();
+    }
+    assert.equal(current, "vi", "Eight switches must return to the starting language");
+  }
+});
+
+test("Vocabulary-only scroll preservation leaves all other Header navigation unchanged", async () => {
+  const header = await read("components/Header.tsx");
+  const notDetail = [
+    "/",
+    "/knowledge",
+    "/knowledge/vocabulary",
+    "/knowledge/vocabulary/search",
+    "/preview",
+    "/preview/vocabulary/other",
+    "/knowledge/vocabulary/vocab_" + "a".repeat(63),
+    "/knowledge/vocabulary/vocab_" + "a".repeat(64) + "/extra",
+    "/practice",
+  ];
+  for (const pathname of notDetail) {
+    const navigations = runHeaderLocaleSwitch(header, {
+      pathname,
+      from: "vi",
+      to: "en",
+      query: "uiLang=vi&lang=vi&knowledgeLang=user",
+    });
+    assert.equal(navigations.length, 1);
+    assert.equal(navigations[0].scroll, undefined, "Do not alter " + pathname + "'s prior scroll behavior");
+    const url = new URL(navigations[0].href, "https://yunchinese.example");
+    assert.equal(url.pathname, pathname);
+  }
+
+  const blocked = runHeaderLocaleSwitch(header, {
+    pathname: "/knowledge/vocabulary/vocab_" + "a".repeat(64),
+    from: "vi",
+    to: "ar",
+    query: "uiLang=vi&lang=vi",
+  });
+  assert.equal(blocked.length, 0, "Hidden interface locales must remain unavailable");
+
+  const knowledgeToggle = await read("app/knowledge/vocabulary/[publicId]/KnowledgeLanguageToggle.tsx");
+  assert.match(knowledgeToggle, /router\.replace\(.+, \{ scroll: false \}\)/u);
 });

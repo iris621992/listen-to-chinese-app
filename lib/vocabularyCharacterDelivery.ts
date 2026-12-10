@@ -38,6 +38,120 @@ export type VocabularyCharacterDeliveryResult =
   | { status: "FOUND"; characters: VocabularyCharacterOccurrence[] }
   | { status: "UNAVAILABLE" };
 
+
+type VocabularyCharacterFallbackInput = {
+  publicId: string;
+  displayForm: string;
+  hanViet: { text: string } | null;
+  forms: Array<{
+    publicId: string;
+    text: string;
+    isPrimary: boolean;
+    scriptProfileCode: string | null;
+    scriptVariantCode: string | null;
+  }>;
+  pronunciations: Array<{
+    pronunciation: string;
+    isDefault: boolean;
+  }>;
+};
+
+const HAN_CHARACTER_PATTERN = /^\p{Script=Han}$/u;
+const LOCKED_WRITING_REPOSITORY = "chanind/hanzi-writer-data";
+const LOCKED_WRITING_COMMIT = "68d10a4b21150cae5e1ebbd223eed289cf32d90c";
+const LOCKED_WRITING_LICENSE = "Arphic Public License";
+
+export function buildVocabularyCharacterFallback(
+  detail: VocabularyCharacterFallbackInput,
+): VocabularyCharacterOccurrence[] {
+  const primaryForm = detail.forms.find((form) => form.isPrimary) ?? detail.forms[0];
+  if (!primaryForm) return [];
+
+  // A display-only fallback: exact Han glyphs from the authored Written Form,
+  // with their original code-point position (including repeats).
+  const glyphs = Array.from(primaryForm.text)
+    .map((glyph, index) => ({ glyph, position: index + 1 }))
+    .filter(({ glyph }) => HAN_CHARACTER_PATTERN.test(glyph));
+  if (glyphs.length === 0) return [];
+
+  // Whole-word pronunciation/Hán Việt is valid for a one-glyph word only.
+  // No runtime inference of individual readings or Character-owned facts.
+  const singleCharacter = HAN_CHARACTER_PATTERN.test(primaryForm.text);
+  const pronunciation = singleCharacter
+    ? detail.pronunciations.find((item) => item.isDefault) ?? detail.pronunciations[0]
+    : null;
+
+  return glyphs.map(({ glyph, position }): VocabularyCharacterOccurrence => ({
+    writtenFormPublicId: primaryForm.publicId,
+    writtenForm: primaryForm.text,
+    isPrimaryForm: true,
+    scriptProfileCode: primaryForm.scriptProfileCode,
+    scriptVariantCode: primaryForm.scriptVariantCode,
+    position,
+    lexicalContextPronunciation: singleCharacter ? pronunciation?.pronunciation ?? null : null,
+    character: {
+      // Technical occurrence key, NOT canonical Character identity/navigation.
+      publicId: `fallback:${detail.publicId}:${position}`,
+      glyph,
+      standaloneReading: null,
+      hanViet: singleCharacter ? detail.hanViet?.text ?? null : null,
+      radical: null,
+      strokeCount: null,
+      structureCode: null,
+      structureFormula: null,
+      componentNote: null,
+      writing: {
+        // Glyph-exact technical animation asset, not a writing-standard claim.
+        sourceRepository: LOCKED_WRITING_REPOSITORY,
+        sourceCommit: LOCKED_WRITING_COMMIT,
+        sourcePath: `data/${glyph}.json`,
+        licenseCode: LOCKED_WRITING_LICENSE,
+      },
+    },
+  }));
+}
+
+/**
+ * Prefer canonical Character facts at each primary-form position. Fill only
+ * missing glyphs for presentation, without ever editing projected rows.
+ * Shared by published Learner and Admin Draft/Published Preview.
+ */
+export function withVocabularyCharacterDisplayFallback(
+  detail: VocabularyCharacterFallbackInput,
+  projected: VocabularyCharacterOccurrence[],
+): VocabularyCharacterOccurrence[] {
+  const fallback = buildVocabularyCharacterFallback(detail);
+  if (fallback.length === 0) return projected;
+  const primaryFormId = fallback[0].writtenFormPublicId;
+  const primaryRows = projected.filter((row) => row.writtenFormPublicId === primaryFormId);
+  const occupiedPositions = new Set(primaryRows.map((row) => row.position));
+  const missing = fallback.filter((row) => !occupiedPositions.has(row.position));
+
+  // The rail shows primary-form occurrences in array order. Keep canonical
+  // objects unchanged, but order the combined primary-form positions correctly.
+  const orderedPrimaryRows = [...primaryRows, ...missing]
+    .sort((left, right) => left.position - right.position);
+  const alreadyOrdered = missing.length === 0 && primaryRows.every(
+    (row, index) => row === orderedPrimaryRows[index],
+  );
+  if (alreadyOrdered) return projected;
+
+  // Keep secondary-form occurrences and their relative order untouched.
+  // Insert the complete primary sequence at its first original position.
+  if (primaryRows.length === 0) return [...projected, ...orderedPrimaryRows];
+  let insertedPrimary = false;
+  const result: VocabularyCharacterOccurrence[] = [];
+  for (const row of projected) {
+    if (row.writtenFormPublicId !== primaryFormId) {
+      result.push(row);
+    } else if (!insertedPrimary) {
+      result.push(...orderedPrimaryRows);
+      insertedPrimary = true;
+    }
+  }
+  return result;
+}
+
 const asObject = (value: unknown): JsonObject | null =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as JsonObject)

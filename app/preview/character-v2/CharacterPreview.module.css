@@ -3,3 +3,60 @@
 @media(max-width:700px){.page{padding-top:12px}.shell{width:min(100% - 20px,1180px)}.preview,.toolbar{align-items:flex-start;flex-direction:column}.hero{grid-template-columns:92px 1fr;gap:14px;padding:16px}.glyph{height:92px;font-size:62px;border-radius:15px}.hero h1{font-size:30px}.readings button{min-width:120px}.meanings,.components{grid-template-columns:1fr}.meanings>div:nth-child(odd){border-right:0}.side .card{display:block}.facts{grid-template-columns:1fr 1fr}.sticky{margin-inline:-2px}.card{padding:17px}.practice{height:180px;font-size:92px}}
 @media(max-width:700px) and (orientation:landscape) and (max-height:520px){.sticky{top:0}.hero{grid-template-columns:78px 1fr}.glyph{height:78px;font-size:52px}.practice{height:150px}.card{scroll-margin-top:62px}}
 @media(max-width:460px){.shell{width:min(100% - 16px,1180px)}.locale{position:absolute;right:10px}.hero{grid-template-columns:76px 1fr;padding:13px}.glyph{height:76px;font-size:50px}.readings{display:grid;grid-template-columns:1fr 1fr}.readings button{min-width:0;padding:7px 9px}.facts{grid-template-columns:1fr}.sticky a{padding:0 10px}.preview span{line-height:1.45}}
+
+
+/* Character v2 VISUAL PARITY — scoped to existing preview PR #38, no new design system.
+   Sources: Learner main VocabularyDetail.module.css, VocabularyDetailSearch.tsx,
+   VocabularyCharacterRail.module.css. Shared site Header is rendered by app/layout. */
+.page{background:transparent;color:#2d302a;min-height:0;padding:16px 0 72px}
+.shell{width:min(100% - 40px,1240px);display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px 18px;align-items:start}
+.preview{grid-column:1/-1;min-height:36px;padding:7px 12px;border:1px solid #e7e1d5;border-radius:10px;background:#faf8f1;color:#686d65;box-shadow:none;font-size:13px}
+.preview strong{color:#8d5839;font-size:12px;letter-spacing:.025em}
+.breadcrumb{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:#727970;font-size:14px}
+.breadcrumb a{color:#a4653f;font-weight:680}
+.breadcrumb strong{color:#30352f}
+.toolbar{grid-column:1/-1;margin:0;align-items:center;gap:12px;padding:0 0 2px}
+.toolbar>div>span{color:#62685f;font-size:14px;letter-spacing:0;text-transform:none;font-weight:650}
+.switcher{margin-top:4px}
+.switcher button,.locale a,.readings button,.forms button{border-color:#e2ddd3;border-radius:10px;background:#fff;color:#3f523f;box-shadow:none;font-size:16px}
+.switcher button[aria-pressed=true],.readings button[aria-pressed=true],.forms button[aria-pressed=true]{border-color:#b8c7b3;background:#f1f5ee;box-shadow:none}
+.hero{grid-column:1;grid-row:4;display:flex;align-items:flex-start;gap:22px;min-height:168px;padding:26px 31px 23px;border:1px solid #e7e1d5;border-radius:12px;background:#fffefb;box-shadow:0 14px 38px rgba(55,52,43,.055)}
+.hero .glyph{height:auto;min-width:90px;border:0;border-radius:0;background:transparent;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;font-size:74px;line-height:1.2;color:#27412d}
+.hero h1{display:none}
+.heroCopy{min-width:0;flex:1}
+.badges span,.shared{background:#f1f5ee;color:#405244;font-size:13px;border:1px solid #dce5d8}
+.readings{margin-top:10px}
+.readings strong{font-size:18px;color:#a25f3c}
+.readings small,.forms small{font-size:14px}
+.forms{margin-top:9px}
+.sticky{grid-column:1;grid-row:5;position:sticky;top:99px;z-index:15;margin:0;padding:4px 10px 7px;border:1px solid #e7e1d6;border-radius:10px;background:rgba(255,253,248,.97);box-shadow:0 10px 28px rgba(55,52,43,.045)}
+.sticky a{min-height:40px;font-size:14px;font-weight:620;color:#626a62;border-radius:0}
+.sticky a:hover{background:#f7f4ed;color:#354437}
+.sticky a:focus-visible{color:#38523b}
+.grid{display:contents}
+.main{grid-column:1;grid-row:6;gap:14px;min-width:0}
+.side{grid-column:2;grid-row:4 / span 3;position:sticky;top:100px;align-self:start;min-width:0}
+.card{padding:26px 28px 29px;scroll-margin-top:154px;border:1px solid #e7e1d5;border-radius:12px;background:#fffefb;box-shadow:0 14px 38px rgba(55,52,43,.055)}
+.card h2{color:#334236;font-size:19px;font-weight:690;margin:0 0 14px}
+.eyebrow{font-size:14px;color:#a4653f;letter-spacing:0;text-transform:none}
+.meanings{grid-template-columns:minmax(0,1fr);border:0}
+.meanings>div{border:0;border-top:1px solid #ebe7df;padding:14px 5px 16px}
+.meanings>div:nth-child(odd){border-right:0}
+.meanings span{width:28px;height:28px;display:grid;place-items:center;border-radius:999px;background:#f4ecdf;color:#9a613f;font-size:14px}
+.meanings p{font-size:16px;color:#2d302a;line-height:1.7}
+.facts article,.layer{background:#fffefb;border-color:#e7e1d5}
+.facts article{min-height:92px;border:1px solid #e7e1d5;border-radius:10px}
+.facts article>span{font-size:14px;color:#62685f}
+.facts strong{font-size:17px;color:#39463b}
+.components article{border-color:#e7e1d5;background:#fffefb}
+.side .card{padding:20px;border:1px solid #e4ded3;border-radius:18px;background:#fffefb;box-shadow:0 14px 38px rgba(55,52,43,.045)}
+.side h2{color:#334236;font-size:18px;font-weight:690;line-height:1.45;margin:0}
+.railLabel{margin:0 0 8px;color:#657066;font-size:14px;font-weight:650}
+.side .practice{margin:0 0 10px;height:176px;border:1px solid #e7e1d7;border-radius:14px;background:linear-gradient(to right,transparent calc(50% - .5px),#e9e6dd 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),#e9e6dd 50%,transparent calc(50% + .5px)),#fffefb;color:#3e6545;font-size:84px}
+.side dl{margin:10px 0 0}
+.side dt{color:#6c736c;font-size:14px}
+.side dd{color:#39463b;font-size:15px}
+.pending,.na{font-size:13px;font-weight:600}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr) 260px}.hero{padding:22px;gap:15px}.hero .glyph{font-size:64px;min-width:70px}.side .card{padding:15px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.shell{display:flex;flex-direction:column;align-items:stretch;width:min(100% - 28px,620px);gap:12px}.preview,.breadcrumb,.toolbar,.hero,.sticky,.main,.side{width:100%;grid-column:auto;grid-row:auto}.hero{padding:20px;gap:12px}.hero .glyph{font-size:62px;min-width:64px}.side{position:static;order:8}.sticky{top:70px;order:4}.main{order:6}.toolbar{display:flex;flex-wrap:wrap;align-items:center}.card{padding:20px 17px}.side .card{padding:18px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.hero{flex-wrap:wrap}.hero .glyph{min-width:65px}.facts{grid-template-columns:minmax(0,1fr)}.readings button{min-height:44px}.toolbar>div{min-width:0}}

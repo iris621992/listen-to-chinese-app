@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { InterfaceTextDirection } from "@/lib/interfaceLocaleRegistry";
 import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
 import type { VocabularyCharacterOccurrence } from "@/lib/vocabularyCharacterDelivery";
@@ -9,11 +10,14 @@ import type {
   VocabularyReadingItem,
 } from "@/lib/vocabularyDetail";
 import { vocabularySenseHeading } from "@/lib/vocabularySenseHeading";
+import { posLabel } from "@/lib/vocabularyPosLabels";
+import { readingIdForVocabularyHash, readingPosTargets } from "@/lib/vocabularyReadingPosNavigation";
 import KnowledgeLanguageToggle from "./KnowledgeLanguageToggle";
 import VocabularyCharacterRail from "./VocabularyCharacterRail";
 import VocabularyPronunciationMeta from "./VocabularyPronunciationMeta";
-import VocabularyRichSupport from "./VocabularyRichSupport";
+import VocabularyRichSupport, { LearnerInline } from "./VocabularyRichSupport";
 import VocabularyStickyNav from "./VocabularyStickyNav";
+import SavedVocabularyButton from "@/components/SavedVocabularyButton";
 import {
   knowledgeLanguageUserLabel,
   vocabularyDetailLabelsFor,
@@ -30,18 +34,6 @@ type PosGroup = {
   key: string;
   posCode: string;
   items: VocabularyReadingItem[];
-};
-
-const POS_LABELS: Record<string, Record<string, string>> = {
-  noun: { en: "Noun", vi: "Danh từ", ar: "اسم" },
-  verb: { en: "Verb", vi: "Động từ", ar: "فعل" },
-  adjective: { en: "Adjective", vi: "Tính từ", ar: "صفة" },
-  adverb: { en: "Adverb", vi: "Phó từ", ar: "حال" },
-  pronoun: { en: "Pronoun", vi: "Đại từ", ar: "ضمير" },
-  preposition: { en: "Preposition", vi: "Giới từ", ar: "حرف جر" },
-  conjunction: { en: "Conjunction", vi: "Liên từ", ar: "أداة ربط" },
-  particle: { en: "Particle", vi: "Trợ từ", ar: "أداة" },
-  measure_word: { en: "Measure word", vi: "Lượng từ", ar: "كلمة قياس" },
 };
 
 const REGION_LABELS: Record<string, Record<string, string>> = {
@@ -61,8 +53,22 @@ const localizedCodeLabel = (
   return dictionary[code]?.[localeCode] ?? dictionary[code]?.en ?? null;
 };
 
-const posLabel = (code: string | null, localeCode: string) =>
-  code ? POS_LABELS[code]?.[localeCode] ?? POS_LABELS[code]?.en ?? null : null;
+const proficiencyLabel = (
+  systemCode: string,
+  levelCode: string,
+  fallbackLabel: string,
+) => systemCode === "gf0025_2021"
+  ? `${fallbackLabel}${levelCode}`
+  : `${systemCode} ${levelCode}`;
+
+const distinctProficiency = (
+  rows: Array<{ levelSystemCode: string; levelCode: string }>,
+) => rows.filter((row, index, allRows) => (
+  allRows.findIndex((candidate) => (
+    candidate.levelSystemCode === row.levelSystemCode
+    && candidate.levelCode === row.levelCode
+  )) === index
+));
 
 const groupByPartOfSpeech = (items: VocabularyReadingItem[]): PosGroup[] => {
   const groups: PosGroup[] = [];
@@ -127,12 +133,39 @@ export default function VocabularyDetailView({
   const primaryForm = detail.forms.find((form) => form.isPrimary) ?? detail.forms[0];
   const secondaryForms = detail.forms.filter((form) => form.publicId !== primaryForm.publicId);
   const allReadingItems = detail.pronunciations.flatMap((item) => item.readingItems);
+  const allProficiency = distinctProficiency([
+    ...detail.proficiency,
+    ...detail.pronunciations.flatMap((pronunciation) => pronunciation.proficiency),
+    ...allReadingItems.flatMap((item) => item.proficiency),
+  ]);
+  const headerProficiency = allProficiency;
   const singleSummary = allReadingItems.length === 1
     ? vocabularySenseHeading(allReadingItems[0])
     : null;
   const allPosCodes = distinctPosCodes(allReadingItems);
   const hasReadingNavigation = detail.pronunciations.length > 1;
+  const [activeReadingId, setActiveReadingId] = useState(primaryPronunciation?.publicId ?? null);
 
+  useEffect(() => {
+    if (!hasReadingNavigation) return;
+    const syncReading = () => {
+      const hash = window.location.hash;
+      setActiveReadingId((previous) =>
+        readingIdForVocabularyHash(detail.pronunciations, hash, previous)
+        ?? primaryPronunciation?.publicId
+        ?? null,
+      );
+    };
+    syncReading();
+    window.addEventListener("hashchange", syncReading);
+    return () => window.removeEventListener("hashchange", syncReading);
+  }, [detail.pronunciations, hasReadingNavigation, primaryPronunciation?.publicId]);
+
+  const activeReading = detail.pronunciations.find((reading) => reading.publicId === activeReadingId)
+    ?? primaryPronunciation;
+  const activePosTargets = activeReading
+    ? readingPosTargets(activeReading)
+    : [];
   const primaryGroups = primaryPronunciation
     ? groupByPartOfSpeech(primaryPronunciation.readingItems)
     : [];
@@ -144,13 +177,19 @@ export default function VocabularyDetailView({
     && allPosCodes.every((code) => primaryPosAnchors.has(code));
 
   const navItems: VocabularyNavItem[] = hasReadingNavigation
-    ? detail.pronunciations.map((pronunciation) => ({
-        label: pronunciation.pronunciation,
-        href: `#reading-${pronunciation.publicId}`,
-      }))
+    ? [
+        ...detail.pronunciations.map((pronunciation) => ({
+          label: pronunciation.pronunciation,
+          href: `#reading-${pronunciation.publicId}`,
+        })),
+        ...activePosTargets.map((target) => ({
+          label: posLabel(target.code, interfaceLocaleCode) ?? labels.partOfSpeech,
+          href: target.href,
+        })),
+      ]
     : hasPosNavigation
       ? allPosCodes.map((code) => ({
-          label: posLabel(code, interfaceLocaleCode) ?? code,
+          label: posLabel(code, interfaceLocaleCode) ?? labels.partOfSpeech,
           href: primaryPosAnchors.get(code)!,
         }))
       : [];
@@ -171,7 +210,7 @@ export default function VocabularyDetailView({
   };
 
   return (
-    <main className={styles.page} dir={interfaceDirection}>
+    <main className={styles.page} dir={interfaceDirection} data-demo-v837="true">
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
         <Link href={{ pathname: "/knowledge", query: learnerContextQuery }}>
           {labels.knowledge}
@@ -184,8 +223,12 @@ export default function VocabularyDetailView({
 
       <VocabularyStickyNav
         headword={detail.displayForm}
-        pronunciation={primaryPronunciation?.pronunciation ?? null}
+        pronunciation={activeReading?.pronunciation ?? null}
+        activeReadingHref={hasReadingNavigation && activeReading ? `#reading-${activeReading.publicId}` : null}
+        readingsLabel={labels.readings}
+        sectionsLabel={labels.sensesUsage}
         navItems={navItems}
+        interfaceLocaleCode={interfaceLocaleCode}
         knowledgeLanguage={knowledgeLanguage}
         userLanguageLabel={knowledgeLanguageUserLabel(interfaceLocaleCode)}
       />
@@ -198,29 +241,56 @@ export default function VocabularyDetailView({
         >
           <header id="vocabulary-entry-header" className={styles.entryHeader}>
             <div className={styles.headwordWrap}>
-              <div className={styles.writtenLine}>
+              <div className={styles.identityRow}>
                 <h1 className={styles.headword}>{detail.displayForm}</h1>
+                {activeReading ? (
+                  <span className={styles.inlinePinyin}>{activeReading.pronunciation}</span>
+                ) : null}
+                {headerProficiency.map((row) => (
+                  <span
+                    key={row.levelSystemCode + row.levelCode}
+                    className={styles.headerHskChip}
+                  >
+                    {row.levelSystemCode === "gf0025_2021"
+                      ? `${labels.proficiency} ${row.levelCode}`
+                      : `${row.levelSystemCode} ${row.levelCode}`}
+                  </span>
+                ))}
+                {!hasReadingNavigation && allPosCodes.filter((code) => code !== "surname").map((code) => {
+                  const label = posLabel(code, interfaceLocaleCode);
+                  return label ? (
+                    <span key={code} className={styles.headerPosChip}>{label}</span>
+                  ) : null;
+                })}
               </div>
-
-              {primaryPronunciation ? (
-                <VocabularyPronunciationMeta
-                  pronunciation={primaryPronunciation.pronunciation}
-                  hanViet={showHanViet ? detail.hanViet?.text ?? null : null}
-                  traditionalForms={secondaryForms.map((form) => form.text)}
-                  labels={{
-                    hanViet: labels.hanViet,
-                    traditional: labels.traditional,
-                  }}
-                />
+              {(secondaryForms.length > 0 || (showHanViet && detail.hanViet?.text)) && primaryPronunciation ? (
+                <div className={styles.headerSubmeta}>
+                  <VocabularyPronunciationMeta
+                    pronunciation={primaryPronunciation.pronunciation}
+                    secondaryOnly
+                    hanViet={showHanViet ? detail.hanViet?.text ?? null : null}
+                    secondaryForms={secondaryForms}
+                    proficiency={[]}
+                    labels={{
+                      hanViet: labels.hanViet,
+                      traditional: labels.traditional,
+                      simplified: labels.simplified,
+                      writtenForm: labels.writtenForm,
+                      proficiency: labels.proficiency,
+                    }}
+                  />
+                </div>
               ) : null}
 
               {hasReadingNavigation ? (
-                <div className={styles.readingSelector} aria-label={labels.readings}>
+                <div className={styles.readingSelector} role="group" aria-label={labels.readings}>
                   {detail.pronunciations.map((pronunciation) => (
                     <a
                       key={pronunciation.publicId}
                       className={styles.readingButton}
                       href={`#reading-${pronunciation.publicId}`}
+                      data-current={activeReading?.publicId === pronunciation.publicId ? "true" : undefined}
+                      aria-current={activeReading?.publicId === pronunciation.publicId ? "true" : undefined}
                     >
                       <strong>{pronunciation.pronunciation}</strong>
                       <span>
@@ -232,6 +302,7 @@ export default function VocabularyDetailView({
               ) : null}
             </div>
             <div className={styles.headerActions}>
+              <SavedVocabularyButton publicId={detail.publicId} locale={interfaceLocaleCode} headword={detail.displayForm} />
               <KnowledgeLanguageToggle
                 value={knowledgeLanguage}
                 userLanguageLabel={knowledgeLanguageUserLabel(interfaceLocaleCode)}
@@ -263,11 +334,14 @@ export default function VocabularyDetailView({
           ) : null}
 
           {(hasReadingNavigation || hasPosNavigation) ? (
-            <nav className={styles.sectionNav} aria-label={labels.sensesUsage}>
+            <nav className={styles.sectionNav} aria-label={hasReadingNavigation ? `${labels.sensesUsage} · ${activeReading?.pronunciation}` : labels.sensesUsage}>
+              {hasReadingNavigation && activeReading ? (
+                <bdi className={styles.sectionReading}>{activeReading.pronunciation}</bdi>
+              ) : null}
               {hasReadingNavigation
-                ? detail.pronunciations.map((pronunciation) => (
-                    <a key={pronunciation.publicId} href={`#reading-${pronunciation.publicId}`}>
-                      {pronunciation.pronunciation}
+                ? activePosTargets.map((target) => (
+                    <a key={target.href} href={target.href}>
+                      {posLabel(target.code, interfaceLocaleCode)}
                     </a>
                   ))
                 : allPosCodes.map((code) => (
@@ -291,12 +365,25 @@ export default function VocabularyDetailView({
                     <section
                       key={pronunciation.publicId}
                       id={`reading-${pronunciation.publicId}`}
-                      className={`${styles.readingSection} ${pronunciation.publicId === primaryPronunciation?.publicId ? styles.defaultReading : ""}`}
+                      className={styles.readingSection}
+                      data-reading-active={pronunciation.publicId === activeReading?.publicId ? "true" : undefined}
                     >
                       {hasReadingNavigation ? (
                         <div className={styles.readingHeading}>
                           <span>{labels.pronunciation}</span>
                           <strong>{pronunciation.pronunciation}</strong>
+                          {pronunciation.proficiency.map((row) => (
+                            <small key={row.levelSystemCode + row.levelCode}>
+                              {proficiencyLabel(
+                                row.levelSystemCode,
+                                row.levelCode,
+                                labels.proficiency,
+                              )}
+                            </small>
+                          ))}
+                          {pronunciation.usage?.context ? (
+                            <small>{pronunciation.usage.context}</small>
+                          ) : null}
                         </div>
                       ) : null}
 
@@ -311,10 +398,21 @@ export default function VocabularyDetailView({
                               key={`${pronunciation.publicId}-${group.key}`}
                               id={`pos-${pronunciation.publicId}-${group.key}`}
                               className={styles.posSection}
+                              aria-labelledby={learnerPosLabel ? `pos-label-${pronunciation.publicId}-${group.key}` : undefined}
                             >
                               {learnerPosLabel ? (
                                 <div className={styles.posSectionHead}>
-                                  <span className={styles.posLabel}>{learnerPosLabel}</span>
+                                  {hasReadingNavigation ? (
+                                    <span className={styles.posReading}>
+                                      {labels.pronunciation} <bdi>{pronunciation.pronunciation}</bdi>
+                                    </span>
+                                  ) : null}
+                                  <h2
+                                    id={`pos-label-${pronunciation.publicId}-${group.key}`}
+                                    className={styles.posLabel}
+                                  >
+                                    {learnerPosLabel}
+                                  </h2>
                                   <span className={styles.posCount}>
                                     {group.items.length} {group.items.length === 1 ? labels.sense : labels.senses}
                                   </span>
@@ -329,19 +427,12 @@ export default function VocabularyDetailView({
                                     interfaceLocaleCode,
                                     REGION_LABELS,
                                   );
-                                  const hasLearningProfile = Boolean(
-                                    item.usageNote
-                                    || item.memoryTip
-                                    || item.usageContext
-                                    || item.socialContext
-                                    || item.pragmaticExplanation,
-                                  );
-
                                   return (
                                     <article
                                       key={item.publicId}
                                       className={`${styles.sense} ${(item.isSubsense || item.parentPublicId) ? styles.subsense : ""}`}
                                     >
+                                      <div className={styles.senseIntro}>
                                       <div className={styles.senseHead}>
                                         <span className={styles.senseNum}>{itemIndex + 1}</span>
                                         <div className={styles.senseMain}>
@@ -352,64 +443,45 @@ export default function VocabularyDetailView({
                                             <h3 className={styles.meaning}>{meaningHeading}</h3>
                                           ) : null}
                                           {item.fullExplanation ? (
-                                            <p className={styles.meaningExplanation}>{item.fullExplanation}</p>
+                                            <p className={styles.meaningExplanation}><LearnerInline text={item.fullExplanation} /></p>
                                           ) : null}
-                                          {itemRegion ? (
+                                          {(itemRegion || item.proficiency.length > 0) ? (
                                             <div className={styles.tags}>
-                                              <span className={styles.tag}>{itemRegion}</span>
+                                              {itemRegion ? <span className={styles.tag}>{itemRegion}</span> : null}
+                                              {item.proficiency.map((row) => (
+                                                <span
+                                                  key={row.levelSystemCode + row.levelCode}
+                                                  className={styles.tag}
+                                                >
+                                                  {proficiencyLabel(
+                                                    row.levelSystemCode,
+                                                    row.levelCode,
+                                                    labels.proficiency,
+                                                  )}
+                                                </span>
+                                              ))}
                                             </div>
                                           ) : null}
                                         </div>
                                       </div>
-
-                                      {hasLearningProfile ? (
-                                        <div className={styles.senseProfile}>
-                                          {item.usageNote ? (
-                                            <section className={styles.usageBlock}>
-                                              <h4>{labels.usageNote}</h4>
-                                              <p>{item.usageNote}</p>
-                                            </section>
-                                          ) : null}
-                                          {(item.usageContext || item.socialContext || item.pragmaticExplanation) ? (
-                                            <div className={styles.metaGrid}>
-                                              {item.usageContext ? (
-                                                <div className={styles.metaItem}>
-                                                  <b>{labels.usageContext}</b>
-                                                  <span>{item.usageContext}</span>
-                                                </div>
-                                              ) : null}
-                                              {item.socialContext ? (
-                                                <div className={styles.metaItem}>
-                                                  <b>{labels.socialContext}</b>
-                                                  <span>{item.socialContext}</span>
-                                                </div>
-                                              ) : null}
-                                              {item.pragmaticExplanation ? (
-                                                <div className={styles.metaItem}>
-                                                  <b>{labels.pragmatics}</b>
-                                                  <span>{item.pragmaticExplanation}</span>
-                                                </div>
-                                              ) : null}
-                                            </div>
-                                          ) : null}
-                                          {item.memoryTip ? (
-                                            <section className={styles.memoryBlock}>
-                                              <h4>{labels.memoryTip}</h4>
-                                              <p>{item.memoryTip}</p>
-                                            </section>
-                                          ) : null}
-                                        </div>
-                                      ) : null}
+                                      </div>
 
                                       <VocabularyRichSupport
                                         item={item}
                                         sourceExpression={detail.displayForm}
                                         labels={{
+                                          usage: labels.usageNote,
+                                          nuanceContext: labels.nuanceContext,
+                                          memoryTip: labels.memoryTip,
                                           constructions: labels.constructions,
                                           collocations: labels.collocations,
                                           classifiers: labels.classifiers,
                                           example: labels.example,
                                           translationEquivalent: labels.translationEquivalent,
+                                          synonyms: labels.synonyms,
+                                          nearSynonyms: labels.nearSynonyms,
+                                          antonyms: labels.antonyms,
+                                          relatedWords: labels.relatedWords,
                                           quickDistinction: labels.quickDistinction,
                                           commonMistakes: labels.commonMistakes,
                                           relatedKnowledge: labels.relatedKnowledge,

@@ -12,7 +12,7 @@
   min-height: 0;
   margin-bottom: 0.75rem;
   color: #727970;
-  font-size: 0.8rem;
+  font-size: .875rem;
 }
 
 .breadcrumb a {
@@ -35,7 +35,7 @@
   min-height: 44px;
   align-items: center;
   color: #a4653f;
-  font-size: 0.9rem;
+  font-size: .9375rem;
   font-weight: 680;
 }
 
@@ -106,7 +106,7 @@
   padding: 0 12px;
   color: #6b716a;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 620;
   cursor: pointer;
 }
@@ -172,13 +172,13 @@
 
 .readingButton strong {
   color: #3f523f;
-  font-size: 0.92rem;
+  font-size: .9375rem;
   font-weight: 650;
 }
 
 .readingButton span {
   color: #7a8079;
-  font-size: 0.74rem;
+  font-size: .875rem;
 }
 
 .posSummary {
@@ -213,7 +213,7 @@
   background: transparent;
   padding: 0 12px;
   color: #626a62;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 620;
 }
 
@@ -251,7 +251,7 @@
 .sectionTitle {
   margin: 0 0 1.15rem;
   color: #405244;
-  font-size: 0.84rem;
+  font-size: .9375rem;
   font-weight: 680;
   letter-spacing: 0;
   text-transform: none;
@@ -271,7 +271,7 @@
   display: none;
 }
 
-.hasMultipleReadings .defaultReading {
+.hasMultipleReadings .readingSection[data-reading-active="true"] {
   display: block;
 }
 
@@ -280,6 +280,14 @@
 }
 
 .hasMultipleReadings:has(.readingSection:target) .readingSection:target {
+  display: block;
+}
+
+/* Reveal the fragment's reading before React handles the native scroll. */
+.hasMultipleReadings:has(.posSection:target) .readingSection {
+  display: none;
+}
+.hasMultipleReadings:has(.posSection:target) .readingSection:has(.posSection:target) {
   display: block;
 }
 
@@ -299,7 +307,7 @@
 
 .readingHeading span {
   color: #7b817a;
-  font-size: 0.76rem;
+  font-size: .875rem;
   font-weight: 620;
 }
 
@@ -333,7 +341,7 @@
 
 .posCount {
   color: #858a83;
-  font-size: 0.78rem;
+  font-size: .875rem;
 }
 
 .senseStack {
@@ -372,7 +380,7 @@
   border-radius: 999px;
   background: #f4ecdf;
   color: #9a613f;
-  font-size: 0.78rem;
+  font-size: .875rem;
   font-weight: 780;
 }
 
@@ -388,7 +396,7 @@
   background: #f4f5f1;
   padding: 0.22rem 0.48rem;
   color: #667066;
-  font-size: 0.7rem;
+  font-size: .875rem;
   font-weight: 620;
 }
 
@@ -405,7 +413,7 @@
   max-width: 820px;
   margin: 0.4rem 0 0;
   color: #5b625b;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.72;
 }
 
@@ -422,7 +430,7 @@
   background: #f5f7f3;
   padding: 0.28rem 0.55rem;
   color: #6b726b;
-  font-size: 0.72rem;
+  font-size: .875rem;
 }
 
 .senseProfile {
@@ -443,7 +451,7 @@
 .memoryBlock h4 {
   margin: 0 0 0.28rem;
   color: #735c34;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -451,7 +459,7 @@
 .memoryBlock p {
   margin: 0;
   color: #505650;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.68;
 }
 
@@ -468,13 +476,13 @@
   background: #f5f7f3;
   padding: 10px 12px;
   color: #5e655e;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
 .metaItem b {
   color: #617061;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -561,14 +569,14 @@
 .compactIdentity span {
   overflow: hidden;
   color: #a25f3c;
-  font-size: 0.88rem;
+  font-size: .9375rem;
   text-overflow: ellipsis;
 }
 
 .compactSticky .contentToggleButton {
   min-height: 34px;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .compactNav {
@@ -590,7 +598,7 @@
   align-items: center;
   padding: 0 0.65rem;
   color: #687068;
-  font-size: 0.76rem;
+  font-size: .875rem;
   font-weight: 620;
 }
 
@@ -803,7 +811,7 @@
 
   .landscapeIdentity span {
     color: #a25f3c;
-    font-size: 0.68rem;
+    font-size: .875rem;
     overflow-wrap: anywhere;
   }
 
@@ -820,7 +828,7 @@
     border-radius: 0.55rem;
     padding: 0.25rem 0.3rem;
     color: #687068;
-    font-size: 0.68rem;
+    font-size: .875rem;
     font-weight: 650;
     line-height: 1.25;
   }
@@ -829,5 +837,296 @@
   .landscapeRail a[aria-current="location"] {
     background: #eef3ea;
     color: #38523b;
+  }
+}
+
+
+/* Approved v8.3.7 detail composition. All selectors remain local to the learner Vocabulary page. */
+.page[data-demo-v837="true"] .entryHeader {
+  align-items: flex-start;
+  gap: 16px;
+  padding: 6px 0 11px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.page[data-demo-v837="true"] .headwordWrap { flex: 1 1 auto; }
+.page[data-demo-v837="true"] .identityRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.page[data-demo-v837="true"] .headword {
+  margin: 0;
+  color: #2f4c3d;
+  font-size: 48px;
+  font-weight: 560;
+  line-height: 1.05;
+}
+.page[data-demo-v837="true"] .inlinePinyin {
+  color: #a4653f;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.page[data-demo-v837="true"] .headerPosChip,
+.page[data-demo-v837="true"] .headerHskChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 29px;
+  border: 1px solid #cdd8c8;
+  border-radius: 999px;
+  background: #f4f8f1;
+  padding: 0 11px;
+  color: #3d5d49;
+  font-size: 16px;
+  font-weight: 750;
+}
+.page[data-demo-v837="true"] .headerHskChip {
+  border-color: #d9c8b5;
+  background: #fbf5ec;
+  color: #755338;
+}
+.page[data-demo-v837="true"] .headerSubmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px;
+  margin: 7px 0 0 2px;
+  color: #6a716a;
+  font-size: 16px;
+}
+.page[data-demo-v837="true"] .headerSubmeta strong { color: #33433a; font-weight: 750; }
+.page[data-demo-v837="true"] .secondaryWrittenForm {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+}
+.page[data-demo-v837="true"] .headerActions {
+  flex: 0 0 auto;
+  min-width: 180px;
+  justify-content: flex-end;
+  padding-top: 1px;
+}
+/* The in-page POS bar is the primary navigation until the existing compact sticky
+   navigation takes over. Never show two sticky POS bars at once. */
+.page[data-demo-v837="true"] .sectionNav {
+  position: sticky;
+  top: 5.5rem;
+  z-index: 31;
+  display: flex;
+  height: 44px;
+  gap: 26px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #ddd6c8;
+  border-radius: 0;
+  background: rgba(255, 254, 251, 0.985);
+  box-shadow: 0 4px 12px rgba(68, 56, 42, 0.03);
+}
+.page[data-demo-v837="true"] .sectionNav a {
+  min-height: 44px;
+  padding: 0 8px;
+  color: #626a62;
+  font-size: 16px;
+  font-weight: 680;
+}
+.page[data-demo-v837="true"]:has(.compactSticky[data-active="true"]) .sectionNav {
+  position: static;
+}
+.page[data-demo-v837="true"] .readingSection,
+.page[data-demo-v837="true"] .posSection {
+  /* Fixed site header + compact identity/POS navigation + visible breathing room. */
+  scroll-margin-top: 12rem;
+}
+.page[data-demo-v837="true"] .entryBody {
+  margin: 0;
+  padding: 14px 0 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.page[data-demo-v837="true"] .sectionTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The POS group is a visible learner landmark, not a screen-reader-only label. */
+.page[data-demo-v837="true"] .posSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  padding: 11px 14px;
+  border-inline-start: 4px solid #557458;
+  border-radius: 8px;
+  background: #edf3ed;
+}
+.page[data-demo-v837="true"] .posLabel {
+  margin: 0;
+  color: #244a3b;
+  font-size: 1.15rem;
+  font-weight: 780;
+  line-height: 1.35;
+}
+.page[data-demo-v837="true"] .posCount {
+  color: #526956;
+  font-size: .875rem;
+}
+.page[data-demo-v837="true"] .posFlow { gap: 20px; }
+.page[data-demo-v837="true"] .posSection + .posSection {
+  padding-top: 18px;
+  border-top: 1px solid #e5e9df;
+}
+.page[data-demo-v837="true"] .sense {
+  padding: 10px 0 22px;
+  border-top: 0;
+}
+.page[data-demo-v837="true"] .sense + .sense {
+  padding-top: 22px;
+  border-top: 1px solid #ebe6dc;
+}
+.page[data-demo-v837="true"] .senseIntro {
+  display: block;
+  border: 1px solid #ebe6dc;
+  border-radius: 12px;
+  background: #fff;
+  padding: 14px 15px;
+}
+.page[data-demo-v837="true"] .senseIntro .meaningExplanation {
+  max-width: none;
+}
+.page[data-demo-v837="true"] .senseHead {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+}
+.page[data-demo-v837="true"] .senseNum {
+  width: 31px;
+  height: 31px;
+  flex: initial;
+  margin: 0;
+  background: #556b53;
+  color: white;
+  font-size: 16px;
+}
+.page[data-demo-v837="true"] .meaning {
+  color: #0d513e;
+  font-size: 24px;
+  font-weight: 800;
+}
+.page[data-demo-v837="true"] .meaningExplanation {
+  margin-top: 5px;
+  color: #4e5751;
+  font-size: 16px;
+}
+.page[data-demo-v837="true"] .subsense { margin-inline-start: 0; }
+
+@media (max-width: 820px) {
+  .page[data-demo-v837="true"] .headerActions {
+    min-width: 0;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 620px) {
+  .page[data-demo-v837="true"] .entryHeader { padding: 7px 0 10px; }
+  .page[data-demo-v837="true"] .headword { font-size: 42px; }
+  .page[data-demo-v837="true"] .inlinePinyin { font-size: 19px; }
+  .page[data-demo-v837="true"] .identityRow { gap: 7px; }
+  .page[data-demo-v837="true"] .sectionNav { top: 4.625rem; }
+  .page[data-demo-v837="true"] .posSection,
+  .page[data-demo-v837="true"] .readingSection { scroll-margin-top: 11.5rem; }
+  .page[data-demo-v837="true"] .senseIntro { padding: 12px; }
+}
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+  /* Preserve the pre-existing landscape navigation rail and its space. */
+  .page[data-demo-v837="true"] .sectionNav { display: none; }
+  .page[data-demo-v837="true"] .posSection,
+  .page[data-demo-v837="true"] .readingSection { scroll-margin-top: 5.5rem; }
+}
+
+/* Readable expand and sticky controls. */
+.contentToggleButton { font-size: 16px; }
+.compactSticky .contentToggleButton { font-size: 15px; }
+
+/* Reading-scoped POS navigation: reuse current YunChinese colors and typography. */
+.page[data-demo-v837="true"] .readingButton[data-current="true"] {
+  border-color: #a7bba5;
+  background: #edf3ed;
+}
+.page[data-demo-v837="true"] .readingButton[data-current="true"] strong {
+  color: #244a3b;
+}
+.page[data-demo-v837="true"] .sectionNav {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sectionReading {
+  flex: 0 0 auto;
+  color: #a25f3c;
+  font-weight: 700;
+}
+
+.posReading {
+  flex-basis: 100%;
+  color: #526956;
+  font-size: .875rem;
+}
+
+.posReading bdi {
+  color: #a25f3c;
+  font-weight: 700;
+}
+
+.stickyReadings {
+  border-bottom: 1px solid #ebe5da;
+}
+
+.compactNav.stickyReadings {
+  padding-block: 4px;
+}
+
+.stickyReadings a {
+  border-radius: 0.55rem;
+}
+
+.stickyReadings a[data-current="true"] {
+  background: #edf3ed;
+  color: #244a3b;
+}
+
+.compactNav.stickyReadings a[data-current="true"]::after {
+  content: none;
+}
+
+.page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
+  /* Leave room for the separate reading and POS rows in the compact bar. */
+  scroll-margin-top: 14.5rem;
+}
+
+@media (max-width: 899px) {
+  .page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
+    scroll-margin-top: 13.5rem;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+  .page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+@media (max-width: 899px) {
+  :global(html):has(.hasMultipleReadings) {
+    scrollbar-gutter: stable;
   }
 }

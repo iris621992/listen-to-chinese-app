@@ -11,6 +11,7 @@ import {
 } from "@/lib/interfaceLocaleRegistry";
 import {
   KNOWLEDGE_LANGUAGE_PARAM,
+  VOCABULARY_LOCALE_CHANGE_EVENT,
   isKnowledgeLanguageValue,
 } from "@/lib/knowledgeLanguage";
 import {
@@ -19,6 +20,7 @@ import {
   PROFICIENCY_LEVEL_SYSTEM_PARAM,
 } from "@/lib/proficiencyContext";
 import styles from "./Header.module.css";
+import { LearnerAuthLink } from "./LearnerAuthLink";
 
 type HeaderLabels = {
   home: string;
@@ -29,7 +31,7 @@ type HeaderLabels = {
   closeMenu: string;
   brandTagline: string;
   signIn: string;
-  signInUnavailable: string;
+  account: string;
 };
 
 const HEADER_LABELS: Record<string, HeaderLabels> = {
@@ -42,7 +44,7 @@ const HEADER_LABELS: Record<string, HeaderLabels> = {
     closeMenu: "Close menu",
     brandTagline: "Chinese learning library",
     signIn: "Sign in",
-    signInUnavailable: "Account sign-in is not connected in this learner build yet.",
+    account: "Account",
   },
   vi: {
     home: "Trang chủ",
@@ -53,7 +55,7 @@ const HEADER_LABELS: Record<string, HeaderLabels> = {
     closeMenu: "Đóng menu",
     brandTagline: "Thư viện tiếng Trung",
     signIn: "Đăng nhập",
-    signInUnavailable: "Đăng nhập tài khoản chưa được kết nối trong bản learner hiện tại.",
+    account: "Tài khoản",
   },
   ar: {
     home: "الرئيسية",
@@ -64,7 +66,7 @@ const HEADER_LABELS: Record<string, HeaderLabels> = {
     closeMenu: "إغلاق القائمة",
     brandTagline: "مكتبة لتعلّم الصينية",
     signIn: "تسجيل الدخول",
-    signInUnavailable: "تسجيل الدخول للحساب غير متصل بعد في هذه النسخة.",
+    account: "الحساب",
   },
 };
 
@@ -263,7 +265,7 @@ function HeaderContent({
                 <ChevronDown />
               </span>
             </label>
-            <button type="button" className={styles.signIn} disabled title={labels.signInUnavailable}>{labels.signIn}</button>
+            <LearnerAuthLink className={styles.signIn} signIn={labels.signIn} account={labels.account} hrefFor={hrefFor} />
           </div>
         </div>
 
@@ -292,8 +294,14 @@ function HeaderContent({
           <button type="button" className={styles.drawerBackdrop} aria-label={labels.closeMenu} onClick={() => setDrawerOpen(false)} />
           <div ref={drawerPanelRef} className={styles.drawerPanel}>
             <div className={styles.drawerHead}>
-              <strong>YunChinese</strong>
+              <span className={styles.drawerBrand}>
+                <Image src="/brand/yunchinese-logo.png" alt="" width={36} height={36} />
+                <strong>YunChinese</strong>
+              </span>
               <button type="button" className={styles.drawerClose} aria-label={labels.closeMenu} onClick={() => setDrawerOpen(false)}><CloseIcon /></button>
+            </div>
+            <div className={styles.drawerAccountBlock}>
+              <LearnerAuthLink className={styles.drawerAccount} signIn={labels.signIn} account={labels.account} hrefFor={hrefFor} onNavigate={() => setDrawerOpen(false)} />
             </div>
             <nav aria-label={labels.menu} className={styles.drawerNav}>{primaryLinks}</nav>
             <div className={styles.drawerControls}>
@@ -306,7 +314,6 @@ function HeaderContent({
                   <ChevronDown />
                 </span>
               </label>
-              <button type="button" className={styles.drawerSignIn} disabled title={labels.signInUnavailable}>{labels.signIn}</button>
             </div>
           </div>
         </div>
@@ -329,18 +336,38 @@ function LocalizedHeader() {
 
   function handleLanguageChange(nextInterfaceLocaleCode: string) {
     if (!visibleInterfaceLocales.some((locale) => locale.code === nextInterfaceLocaleCode)) return;
+    const pathParts = pathname.split("/");
+    const isVocabularyDraftPreview = pathParts.length === 3
+      && pathParts[1] === "preview"
+      && pathParts[2] === "vocabulary";
     const nextSearchParams = new URLSearchParams(searchParams.toString());
     nextSearchParams.set(INTERFACE_LOCALE_PARAM, nextInterfaceLocaleCode);
     nextSearchParams.set("lang", nextInterfaceLocaleCode);
     if (
-      !pathname.startsWith("/knowledge")
+      !(pathname.startsWith("/knowledge") || isVocabularyDraftPreview)
       || !isKnowledgeLanguageValue(nextSearchParams.get(KNOWLEDGE_LANGUAGE_PARAM))
     ) {
       nextSearchParams.delete(KNOWLEDGE_LANGUAGE_PARAM);
     }
     nextSearchParams.delete("cursor");
     const query = nextSearchParams.toString();
-    router.push(query ? `${pathname}?${query}` : pathname);
+    const destination = query ? `${pathname}?${query}` : pathname;
+    // Both public Vocabulary Detail and its shared-renderer Draft Preview
+    // retain the current reading position when switching between VI and EN.
+    // Other destinations keep the established scroll-to-top behavior.
+    const isVocabularyDetail = pathParts.length === 4
+      && pathParts[1] === "knowledge"
+      && pathParts[2] === "vocabulary"
+      && /^vocab_[a-f0-9]{64}$/u.test(pathParts[3]);
+    const isViEnSwitch =
+      (interfaceLocale.code === "vi" || interfaceLocale.code === "en")
+      && (nextInterfaceLocaleCode === "vi" || nextInterfaceLocaleCode === "en");
+    if ((isVocabularyDetail || isVocabularyDraftPreview) && isViEnSwitch) {
+      window.dispatchEvent(new Event(VOCABULARY_LOCALE_CHANGE_EVENT));
+      router.push(`${destination}${window.location.hash}`, { scroll: false });
+    } else {
+      router.push(destination);
+    }
   }
 
   return (

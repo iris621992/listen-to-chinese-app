@@ -32,6 +32,21 @@
   text-transform: none;
 }
 
+.sourceRelationContext {
+  margin-top: 6px;
+  color: #576159;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.sourceRelationContext p {
+  margin: 0;
+}
+
+.sourceRelationContext p + p {
+  margin-top: 6px;
+}
+
 .exampleList,
 .constructionList,
 .classifierList,
@@ -71,13 +86,13 @@
 .examplePinyin {
   margin-top: 1px;
   color: #a25f3c;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
 .exampleTranslation {
   color: #6a716a;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -92,7 +107,7 @@
   width: fit-content;
   cursor: pointer;
   color: #526153;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 650;
   list-style: none;
 }
@@ -104,7 +119,7 @@
 .translationDetails summary::before {
   content: "⌄";
   color: #6f8062;
-  font-size: 15px;
+  font-size: 16px;
   transform: translateY(-1px);
 }
 
@@ -120,7 +135,7 @@
   border-radius: 999px;
   background: #f0f3ed;
   color: #657162;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .translationList {
@@ -140,9 +155,22 @@
   border-top: 1px dashed #e7e2d8;
 }
 
+.translationContext {
+  min-width: 0;
+  color: #576159;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.translationMismatch {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: #576159;
+  font-size: 16px;
+  line-height: 1.6;
+}
 .translationItem strong {
   color: #37453a;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
 }
 
@@ -150,7 +178,7 @@
 .translationItem small {
   margin: 0;
   color: #6b716a;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -173,7 +201,7 @@
 
 .constructionExampleLabel {
   color: #657066;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -190,7 +218,7 @@
   padding: 4px 0;
   color: #536a55;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 680;
   cursor: pointer;
 }
@@ -213,7 +241,7 @@
 }
 
 .constructionPattern {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 680;
   line-height: 1.55;
 }
@@ -226,7 +254,7 @@
 .practiceItem p {
   margin: 0;
   color: #5e655e;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -247,14 +275,14 @@
 }
 
 .collocationExpression {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   line-height: 1.5;
 }
 
 .collocationMeaning {
   color: #6a716a;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -285,7 +313,7 @@
 .distinctionIntro {
   margin: 0;
   color: #565e57;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.62;
 }
 
@@ -318,7 +346,7 @@
 .distinctionUse {
   margin: 5px 0 0;
   color: #5c635d;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -335,14 +363,14 @@
   gap: 2px;
   color: #344137;
   font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
 .distinctionPinyin {
   color: #a25f3c;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -350,7 +378,7 @@
 .distinctionTranslation {
   color: #737972;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -380,7 +408,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -411,7 +439,7 @@
 .mistakePinyin {
   color: #a25f3c;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -419,7 +447,7 @@
 .mistakeTranslation {
   color: #737972;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -470,14 +498,14 @@
   background: #f4f5f1;
   padding: 3px 7px;
   color: #6a7169;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 .relationItem strong,
 .practiceItem strong {
   color: #39463b;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   line-height: 1.5;
 }
@@ -522,4 +550,258 @@
   .mistakeContrast {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Demo v8.3.7 visual hierarchy; preserve content and locale from authored projection. */
+.supportStack { margin: 0; }
+.supportBlock, .classifierBlock, .distinctionBlock, .mistakeBlock, .translationDetails { padding: 16px 0 19px; border-top: 1px solid #eee9df; }
+.supportBlock > h4, .classifierBlock > h4, .distinctionBlock > h4, .mistakeBlock > h4, .translationDetails > h4 { color: #4f5a53; font-size: 17px; font-weight: 700; margin: 0 0 9px; }
+.supportBlock[data-vocabulary-module="usage"] > p { background: #edf4f8; color: #345a70; border: 1px solid #dce8ef; border-radius: 10px; padding: 13px 16px; }
+.supportBlock[data-vocabulary-module="nuance-context"] > p { background: #faf8f2; border: 1px solid #ece6d9; border-radius: 9px; padding: 11px 13px; }
+.translationList { background: transparent; border-radius: 0; border-top: 1px solid #ebe6dc; border-bottom: 1px solid #ebe6dc; padding: 0; margin-top: 0; gap: 0; }
+.translationItem { padding: 9px 4px; grid-template-columns: minmax(160px,auto) minmax(0,1fr); gap: 12px; align-items: baseline; }
+.translationItem strong { color: #2f4c3d; font-size: 17px; }
+.translationItem + .translationItem { border-top: 1px solid #ebe6dc; padding-top: 9px; }
+.collocationList { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.collocationItem { min-height: 85px; border: 1px solid #e2eadf; border-radius: 9px; padding: 10px 11px; background: #edf4eb; }
+.collocationExpression { color: #264938; font-size: 17px; font-weight: 700; }
+.constructionPattern { color: #554a65; font-size: 19px; }
+.constructionExamples, .exampleList { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.exampleItem { background: linear-gradient(135deg,#f1f6ee,#edf3eb); border-radius: 9px; }
+.exampleChinese { color: #244638; font-weight: 700; }
+.relationList { gap: 0; border-block: 1px solid #ebe6dc; }
+.relationItem { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; padding: 9px 3px; }
+.relationItem + .relationItem { border-top: 1px solid #ebe6dc; }
+.relationItem strong { color: #2f4c3d; font-size: 17px; }
+.structuredDistinction { display: block; padding: 10px 0; border-top: 1px solid #ebe6dc; }
+.distinctionSummary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; color: #2f4c3d; font-size: 18px; font-weight: 700; }
+.distinctionSummary::-webkit-details-marker { display: none; }
+.distinctionSummary span:nth-child(2) { color: #a4653f; }
+.distinctionIntro { margin: 8px 0; padding: 9px 11px; border-radius: 8px; background: #edf4f8; }
+.distinctionCompareGrid { gap: 0; }
+.distinctionCard { border: 1px solid #e0dbd1; background: #edf4eb; border-radius: 8px 0 0 8px; padding: 10px 12px; }
+.distinctionCard + .distinctionCard { border-radius: 0 8px 8px 0; border-inline-start: 0; background: #fbf1e8; }
+.mistakeContrast span { background: #fbefeb; }
+.mistakeContrast strong { background: #eef5eb; }
+@container (max-width: 620px) { .collocationList { grid-template-columns: repeat(2,minmax(0,1fr)); } .constructionExamples, .exampleList { grid-template-columns: 1fr; } .translationItem { grid-template-columns: minmax(0, 1fr); gap: 4px; } .translationMismatch { grid-column: 1; } }
+@container (max-width: 460px) { .collocationList { grid-template-columns: 1fr; } .distinctionCard, .distinctionCard + .distinctionCard { border: 1px solid #e0dbd1; border-radius: 8px; } .distinctionCard + .distinctionCard { margin-top: 8px; } }
+
+/* v5 structured Word Comparison only. Legacy 懂 card styles are unchanged.
+   Dimensions and every contrast-example pair share one A/B three-column grid. */
+.v5StructuredComparison .distinctionIntro {
+  background: #e8f0e2;
+  border: 1px solid #d1e0ca;
+  color: #304d34;
+}
+.v5StructuredComparison .distinctionCard { background: #e4eee0; border-color: #c9d9c2; }
+.v5StructuredComparison .distinctionCard + .distinctionCard { background: #f6e6d6; border-color: #e5cbb5; }
+/* Shared v5 comparison sections: one geometry and palette for every pair.
+   Content roles remain distinct even when their visual treatment is consistent. */
+.comparisonSection,
+.comparisonExamplesRegion {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  min-width: 0;
+}
+.comparisonSectionHeading {
+  margin: 0;
+  color: #574b38;
+  background: #f2ead9;
+  border: 1px solid #ddd2bb;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.comparisonContentSections {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle, #ddd2bb);
+  border-radius: 8px;
+}
+.comparisonContentSection {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 12px;
+  background: #f9f8f3;
+}
+.comparisonContentSection + .comparisonContentSection {
+  border-top: 1px solid var(--border-subtle, #ddd2bb);
+}
+.comparisonContentSectionHeading {
+  margin: 0;
+  color: var(--brand-brown, #7b603b);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.comparisonContentSectionText {
+  color: #304d34;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.comparisonExamplesRegion .comparisonRows {
+  border-color: #ddd2bb;
+}
+.comparisonExamplesRegion .comparisonContextExamples {
+  margin: 0;
+}
+.comparisonExamplesRegion .comparisonContextExamples .exampleItem {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.comparisonRows {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-subtle, #ddd2bb);
+  border-radius: 8px;
+}
+.comparisonRow {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.8fr) repeat(2, minmax(0, 1.8fr));
+}
+.comparisonRow + .comparisonRow { border-top: 1px solid var(--border-subtle, #ddd2bb); }
+.comparisonRow > * {
+  min-width: 0;
+  padding: 11px 12px;
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.comparisonRow > :not(:first-child) { border-left: 1px solid var(--border-subtle, #ddd2bb); }
+.comparisonRowLabel {
+  background: var(--surface-subtle, #f2ead9);
+  color: var(--brand-brown, #7b603b);
+  font-weight: 650;
+}
+.comparisonRow > :nth-child(2) { background: #e4eee0; color: #304d34; }
+.comparisonRow > :nth-child(3) { background: #f6e6d6; color: #62432f; }
+.comparisonRow:first-child > :nth-child(2) { background: #d6e5ce; }
+.comparisonRow:first-child > :nth-child(3) { background: #f0d9c3; }
+.comparisonRow:first-child > :nth-child(2),
+.comparisonRow:first-child > :nth-child(3) { font-weight: 700; }
+.comparisonCellExamples {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+.comparisonCellExamples b {
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-weight: 650;
+}
+.comparisonContextExamples {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: #e8f0e2;
+  border: 1px solid #d1e0ca;
+  border-radius: 8px;
+}
+.comparisonClosingNote {
+  margin: 0;
+  padding: 4px 2px 0;
+  color: #394f45;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+/* Scope to actual content container (including tablets), not viewport.
+   One grid row keeps the source and target divider heights synchronized. */
+@container (max-width: 620px) {
+  .comparisonRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparisonRow > :first-child {
+    grid-column: 1 / -1;
+    padding: 7px 10px;
+  }
+  .comparisonRow > :nth-child(2) { border-left: 0; }
+  .comparisonRow > :nth-child(3) { border-left: 1px solid var(--border-subtle, #ddd2bb); }
+}
+
+/* Word Comparison shared dashed-row alignment v3.
+   Align title, explanation and example rows whenever the cards form two columns,
+   regardless of the device's viewport, hover or pointer type. Tablet browsers
+   can report desktop-like media settings even while showing two narrow columns.
+   Each card retains its own separate dashed example border. */
+@container (min-width: 621px) {
+  .distinctionCompareGridSynced {
+    grid-template-rows: auto auto auto;
+  }
+
+  .distinctionCompareGridSynced > .distinctionCard {
+    display: grid;
+    grid-row: 1 / span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .distinctionCompareGridSynced .distinctionCardHeading {
+    min-width: 0;
+  }
+}
+
+
+/* Exact authored Vocabulary rich text: one coherent usage module, not one card per Markdown paragraph. */
+.richText {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  color: #394f45;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.richTextHeading {
+  margin: 13px 0 0;
+  padding: 9px 12px;
+  border: 1px solid #dce8ef;
+  border-radius: 9px;
+  background: #edf4f8;
+  color: #345a70;
+  font-size: 16px;
+  font-weight: 720;
+  line-height: 1.65;
+}
+.richTextHeading:first-child { margin-top: 0; }
+.richTextParagraph { margin: 0; overflow-wrap: anywhere; }
+.richTextList {
+  margin: 0;
+  padding: 8px 12px 8px 32px;
+  border-left: 2px solid #dce8ef;
+  background: #f8faf9;
+  border-radius: 6px;
+  display: grid;
+  gap: 10px;
+}
+.richTextList li { padding-left: 3px; overflow-wrap: anywhere; }
+.richTextList em, .richText em { color: #9c5c3e; font-style: italic; }
+.richTextTableScroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.richTextTable { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.65; }
+.richTextTable th, .richTextTable td {
+  border: 1px solid #e4e8df;
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.richTextTable th { background: #edf4f8; color: #345a70; font-weight: 690; }
+.richTextTable td { background: #fcfdfb; }
+@container (max-width: 460px) {
+  .richText { font-size: 16px; }
+  .richTextTable { min-width: 450px; }
+  .richTextList { padding-left: 26px; }
 }

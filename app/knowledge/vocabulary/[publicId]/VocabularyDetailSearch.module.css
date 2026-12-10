@@ -9,7 +9,7 @@
   min-height: 30px;
   align-items: center;
   color: var(--interactive-secondary);
-  font-size: 0.78rem;
+  font-size: .875rem;
   font-weight: 740;
 }
 
@@ -34,13 +34,13 @@
 
 .compactForm input[type="search"] {
   min-height: 48px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .compactForm [data-search-row] > button {
   min-height: 38px;
   padding-inline: 16px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .compactForm [data-family-selector] {
@@ -50,7 +50,7 @@
 .compactForm [data-family-chip] {
   min-height: 32px;
   padding-inline: 9px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 @media (max-width: 639px) {
@@ -80,13 +80,13 @@
 
   .compactForm input[type="search"] {
     min-height: 44px;
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .compactForm [data-search-row] > button {
     min-height: 34px;
     padding-inline: 12px;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .compactForm [data-family-selector] {
@@ -95,6 +95,10 @@
 
   .compactForm [data-family-chip] {
     min-height: 30px;
-    font-size: 10.5px;
+    font-size: 14px;
   }
 }
+
+/* Readable search and family controls inside detail pages. */
+.compactForm [data-search-row] > button { font-size: 16px; }
+.compactForm [data-family-chip] { font-size: 15px; }
