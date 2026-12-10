@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import rail from "@/app/knowledge/vocabulary/[publicId]/VocabularyCharacterRail.module.css";
 import previewSource from "./specimens.json";
@@ -35,6 +35,15 @@ const samples: { key: CaseKey; label: string }[] = [
   { key: "chang", label: "长 / 長" },
   { key: "ma", label: "妈 / 媽" },
 ];
+const navLabels: Record<string, string> = {
+  recognition: "Nhận diện chữ",
+  construction: "Hiểu cấu tạo",
+  confusables: "Phân biệt",
+  writing: "Cách viết",
+  history: "Nguồn gốc chữ",
+  related: "Chữ và từ liên quan",
+};
+
 const deepSections: { id: string; cn: keyof typeof dong.sections; title: string; collapsed?: boolean }[] = [
   { id: "recognition", cn: "一", title: "Nhận diện chữ · 认识字形" },
   { id: "construction", cn: "二", title: "Hiểu cấu tạo · 忄 và 董" },
@@ -49,9 +58,11 @@ export default function CharacterDesignPreview() {
   const [readingIndex, setReadingIndex] = useState(0);
   const [isTraditional, setTraditional] = useState(false);
   const [language, setLanguage] = useState<"vi" | "zh">("vi");
+  const [activeSection, setActiveSection] = useState("recognition");
   const data = cases[selected];
   const activeReading = data.readings[readingIndex] ?? data.readings[0];
-  const chosenTrad = isTraditional && Boolean(data.trad);
+  const hasDistinctTraditional = Boolean(data.trad && data.trad !== data.glyph);
+  const chosenTrad = isTraditional && hasDistinctTraditional;
   const activeGlyph = chosenTrad ? (data.trad ?? data.glyph) : data.glyph;
   const formFactsAvailable = !chosenTrad;
   const switchCase = (key: CaseKey) => {
@@ -59,11 +70,54 @@ export default function CharacterDesignPreview() {
     setReadingIndex(0);
     setTraditional(false);
     setLanguage("vi");
+    setActiveSection(key === "dong" ? "recognition" : "orientations");
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const menu = selected === "dong"
-    ? [...deepSections.map(({id,title}) => ({id,title})), {id:"recap",title:"Ghi nhớ"}, {id:"sources",title:"Nguồn"}]
+    ? [...deepSections.map(({id}) => ({id,title:navLabels[id]})), {id:"recap",title:"Ghi nhớ"}, {id:"sources",title:"Nguồn"}]
     : [{id:"orientations",title:"Hướng nghĩa"}, {id:"structure",title:"Cấu trúc"}, {id:"writing",title:"Cách viết"}];
+  useEffect(() => {
+    const ids = selected === "dong"
+      ? [...deepSections.map(section => section.id), "recap", "sources"]
+      : ["orientations", "structure", "writing"];
+    let frame: number | null = null;
+    const refreshCurrent = () => {
+      frame = null;
+      const topThreshold = window.innerWidth <= 620 ? 153 : window.innerWidth <= 899 ? 166 : 177;
+      let current = ids[0];
+      for (const id of ids) {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= topThreshold) current = id;
+      }
+      setActiveSection(previous => previous === current ? previous : current);
+    };
+    const onScroll = () => {
+      if (frame === null) frame = window.requestAnimationFrame(refreshCurrent);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, [selected]);
+
+  const selectSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    event.preventDefault();
+    const disclosure = element.querySelector("details");
+    if (disclosure && !disclosure.open) disclosure.open = true;
+    setActiveSection(id);
+    window.history.replaceState(null, "", `#${id}`);
+    window.requestAnimationFrame(() => element.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    }));
+  };
+
   const fact = (label: string, value: string | number | null | undefined, highlight=false) =>
     value === null || value === undefined || value === "" ? null :
       <div className={rail.characterFactLine} key={label}>
@@ -90,11 +144,15 @@ export default function CharacterDesignPreview() {
               <div className={styles.readings} aria-label="Chọn cách đọc">
                 {data.readings.map((r,i) => <button type="button" data-testid={`reading-${i}`} key={`${r.pinyin}-${i}`} aria-pressed={readingIndex===i} onClick={()=>setReadingIndex(i)}><strong>{r.pinyin}</strong>{r.hanViet ? <small>Hán Việt: {r.hanViet}</small>:<small>Hán Việt chưa có dữ liệu</small>}</button>)}
               </div>
-              <div className={styles.scriptNote}>{data.trad ? <><span>Giản thể <b>{data.glyph}</b></span><span>Phồn thể <b>{data.trad}</b></span></> : <span>Giản thể và Phồn thể cùng dạng chữ</span>}</div>
-              {data.trad && <div className={styles.formSelector} aria-label="Chọn dạng chữ">
-                <button type="button" data-testid="form-simplified" aria-pressed={!chosenTrad} onClick={()=>setTraditional(false)}>Giản thể {data.glyph}</button>
-                <button type="button" data-testid="form-traditional" aria-pressed={chosenTrad} onClick={()=>setTraditional(true)}>Phồn thể {data.trad}</button>
-              </div>}
+              <div className={styles.scriptNote}>
+                {hasDistinctTraditional
+                  ? <button type="button" className={styles.formLink} data-testid={chosenTrad ? "form-simplified" : "form-traditional"}
+                      onClick={() => setTraditional(!chosenTrad)}
+                      aria-label={chosenTrad ? `Xem Giản thể ${data.glyph}` : `Xem Phồn thể ${data.trad}`}>
+                      {chosenTrad ? "Giản thể" : "Phồn thể"} <b>{chosenTrad ? data.glyph : data.trad}</b>
+                    </button>
+                  : <span>Phồn thể <b>{data.glyph}</b></span>}
+              </div>
             </div>
           </div>
           {data.caption && <p className={styles.captionChinese} lang="zh-Hans">{data.caption}</p>}
@@ -102,7 +160,7 @@ export default function CharacterDesignPreview() {
         </header>
         {selected === "dong" && <aside className={styles.recognitionCue}><b>Manh mối nhận diện</b><p lang="zh-Hans">左边的“忄”帮助联系意义，右边的“董”帮助记住读音。</p></aside>}
         <nav className={styles.sectionNav} aria-label="Các phần của bài Hán tự">
-          {menu.map(({id,title})=><a key={id} href={`#${id}`}>{title}</a>)}
+          {menu.map(({id,title})=><a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={event => selectSection(event, id)}>{title}</a>)}
         </nav>
         {selected === "dong" ? <div className={styles.sections} data-testid="dong-depth-content">
           {deepSections.map(section=><section key={section.id} id={section.id} className={styles.panel}>
