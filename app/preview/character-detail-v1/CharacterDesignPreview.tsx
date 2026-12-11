@@ -85,11 +85,10 @@ export default function CharacterDesignPreview() {
     const ids = selected === "dong"
       ? [...deepSections.map(section => section.id), "recap", "sources"]
       : ["orientations", "structure", "writing"];
-    const siteHeader = document.querySelector("body > header");
     const entryHeader = document.getElementById("character-entry-header");
     const column = document.getElementById("character-main-column");
     const compact = column?.querySelector<HTMLElement>("[data-character-sticky='true']");
-    if (!siteHeader || !entryHeader || !column || !compact) return;
+    if (!entryHeader || !column || !compact) return;
 
     const targets = ids.flatMap(id => {
       const element = document.getElementById(id);
@@ -97,9 +96,17 @@ export default function CharacterDesignPreview() {
     });
     let frame: number | null = null;
     let previousAnchorTop = 0;
+    let siteHeader: HTMLElement | undefined;
     const refreshCurrent = () => {
       frame = null;
-      const offset = siteHeader.getBoundingClientRect().bottom;
+      // The localized Learner Header can replace its Suspense fallback after hydration.
+      if (!siteHeader?.isConnected || !siteHeader.offsetHeight) {
+        if (siteHeader) resize.unobserve(siteHeader);
+        siteHeader = Array.from(document.querySelectorAll<HTMLElement>("body > header"))
+          .find(header => header.offsetHeight > 0);
+        if (siteHeader) resize.observe(siteHeader);
+      }
+      const offset = siteHeader?.getBoundingClientRect().bottom ?? 0;
       const compactBottom = offset + compact.offsetHeight;
       // Share the same offset between anchor scrolling and the active-link check.
       const anchorTop = Math.ceil(compactBottom + 20);
@@ -153,17 +160,19 @@ export default function CharacterDesignPreview() {
       onScroll();
     };
 
-    const initialFrame = window.requestAnimationFrame(syncHash);
     const resize = new ResizeObserver(onScroll);
-    resize.observe(siteHeader);
     resize.observe(column);
     resize.observe(compact);
+    const headerReplacement = new MutationObserver(onScroll);
+    headerReplacement.observe(document.body, { childList: true });
+    const initialFrame = window.requestAnimationFrame(syncHash);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     window.addEventListener("hashchange", syncHash);
     return () => {
       window.cancelAnimationFrame(initialFrame);
       resize.disconnect();
+      headerReplacement.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("hashchange", syncHash);
