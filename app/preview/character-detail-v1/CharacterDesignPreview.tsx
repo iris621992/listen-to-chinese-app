@@ -73,6 +73,9 @@ export default function CharacterDesignPreview() {
     setTraditional(false);
     setLanguage("vi");
     setActiveSection(key === "dong" ? "recognition" : "orientations");
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const menu = selected === "dong"
@@ -82,19 +85,32 @@ export default function CharacterDesignPreview() {
     const ids = selected === "dong"
       ? [...deepSections.map(section => section.id), "recap", "sources"]
       : ["orientations", "structure", "writing"];
+    const siteHeader = document.querySelector("body > header");
+    const entryHeader = document.getElementById("character-entry-header");
+    const column = document.getElementById("character-main-column");
+    const compact = column?.querySelector<HTMLElement>("[data-character-sticky='true']");
+    if (!siteHeader || !entryHeader || !column || !compact) return;
+
+    const targets = ids.flatMap(id => {
+      const element = document.getElementById(id);
+      return element ? [{ id, element }] : [];
+    });
     let frame: number | null = null;
+    let previousAnchorTop = 0;
     const refreshCurrent = () => {
       frame = null;
-      // Match the live Learner Header geometry, including tablet/mobile layouts.
-      const offset = window.innerWidth <= 899
-        ? (window.innerHeight <= 520 ? 60 : window.innerWidth <= 620 ? 70 : 78)
-        : 96;
-      const header = document.getElementById("character-entry-header");
-      const column = document.getElementById("character-main-column");
-      if (!header || !column) return;
-      const headerRect = header.getBoundingClientRect();
+      const offset = siteHeader.getBoundingClientRect().bottom;
+      const compactBottom = offset + compact.offsetHeight;
+      // Share the same offset between anchor scrolling and the active-link check.
+      const anchorTop = Math.ceil(compactBottom + 20);
+      if (anchorTop !== previousAnchorTop) {
+        column.style.setProperty("--character-anchor-top", `${anchorTop}px`);
+        previousAnchorTop = anchorTop;
+      }
+
       const columnRect = column.getBoundingClientRect();
-      const shown = headerRect.bottom <= offset + 4 && columnRect.bottom > offset + 96;
+      const shown = entryHeader.getBoundingClientRect().bottom <= offset + 4
+        && columnRect.bottom > compactBottom;
       setCompactActive(previous => previous === shown ? previous : shown);
       const nextGeometry = {
         left: Math.max(0, columnRect.left),
@@ -106,31 +122,51 @@ export default function CharacterDesignPreview() {
         && Math.abs(previous.top - nextGeometry.top) < 0.5
         && Math.abs(previous.width - nextGeometry.width) < 0.5
         ? previous : nextGeometry);
-      const compact = document.querySelector<HTMLElement>("[data-character-sticky='true']");
-      const topThreshold = shown
-        ? Math.max(offset + 116, (compact?.getBoundingClientRect().bottom ?? offset + 94) + 16)
-        : offset + 100;
-      let current = ids[0];
-      for (const id of ids) {
-        const element = document.getElementById(id);
-        if (element && element.getBoundingClientRect().top <= topThreshold) current = id;
+      let current = targets[0]?.id;
+      for (const { id, element } of targets) {
+        if (element.getBoundingClientRect().top <= anchorTop + 2) current = id;
       }
       if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
-        current = ids.at(-1) ?? current;
+        // A short last section can reach the viewport before it reaches the anchor offset.
+        const requested = targets.find(({ id }) => window.location.hash === `#${id}`);
+        const requestedTop = requested?.element.getBoundingClientRect().top ?? -1;
+        current = requested && requestedTop >= compactBottom && requestedTop < window.innerHeight
+          ? requested.id
+          : targets.at(-1)?.id ?? current;
       }
       setActiveSection(previous => previous === current ? previous : current);
     };
     const onScroll = () => {
       if (frame === null) frame = window.requestAnimationFrame(refreshCurrent);
     };
+    const syncHash = () => {
+      const requested = targets.find(({ id }) => window.location.hash === `#${id}`);
+      if (!requested) {
+        onScroll();
+        return;
+      }
+      const disclosure = requested.element.querySelector("details");
+      if (disclosure) disclosure.open = true;
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      refreshCurrent();
+      requested.element.scrollIntoView({ block: "start", behavior: "instant" });
+      onScroll();
+    };
+
+    const initialFrame = window.requestAnimationFrame(syncHash);
+    const resize = new ResizeObserver(onScroll);
+    resize.observe(siteHeader);
+    resize.observe(column);
+    resize.observe(compact);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    window.addEventListener("hashchange", onScroll);
-    onScroll();
+    window.addEventListener("hashchange", syncHash);
     return () => {
+      window.cancelAnimationFrame(initialFrame);
+      resize.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      window.removeEventListener("hashchange", onScroll);
+      window.removeEventListener("hashchange", syncHash);
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
   }, [selected]);
