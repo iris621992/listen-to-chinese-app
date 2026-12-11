@@ -65,6 +65,7 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
   const otherMaForm = ma.forms[isTraditional ? "simplified" : "traditional"];
   const form = isDong ? dong.overview : maForm;
   const activeGlyph = form.glyph;
+  const writingFormLabel = isDong ? "Giản thể và phồn thể" : isTraditional ? "Phồn thể" : "Giản thể";
   const pinyin = isDong ? dong.overview.pinyin : ma.pinyin;
   const taiwanWriting = !isDong && isTraditional ? ma.forms.traditional.strokeOrderReference : null;
   const writing = isDong || maForm.strokeOrder || taiwanWriting ? buildCharacterWritingAsset(activeGlyph) : null;
@@ -325,7 +326,7 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
           <h2 className={styles.railHeading}>Hán tự trong mục này</h2><p className={rail.railSubtitle}>Xem nhanh đúng hình chữ và cách đọc trong ngữ cảnh đang chọn.</p>
           <div className={rail.characterSelector} aria-label="Hình chữ đang xem"><span className={rail.characterSelectorButton} aria-current="true"><span className={rail.selectorGlyph}>{activeGlyph}</span></span></div>
           <p className={rail.writingLabel}>
-            {taiwanWriting ? "Cách viết · Đài Loan" : writing ? "Cách viết" : "Hình chữ"}
+            {writing ? "Cách viết" : "Hình chữ"} · {writingFormLabel}
           </p>
           {writing ? (
             <CharacterWritingPreview
