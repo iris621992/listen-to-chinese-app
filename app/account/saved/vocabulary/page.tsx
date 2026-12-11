@@ -35,11 +35,23 @@ export default async function SavedVocabularyPage({ searchParams }: Props) {
   ]);
 
   const back = accountHref("/account", locale);
+  const heading = <>
+    <nav className={styles.breadcrumb} aria-label={vi ? "Đường dẫn" : "Breadcrumb"}>
+      <Link href={back}>{vi ? "Tài khoản" : "Account"}</Link>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{vi ? "Từ vựng đã lưu" : "Saved vocabulary"}</span>
+    </nav>
+    <header className={styles.heading}>
+      <h1>{vi ? "Thư viện từ vựng của tôi" : "My saved vocabulary"}</h1>
+      <p>{vi
+        ? "Lưu từ vào thư viện, rồi tự sắp xếp vào các thư mục theo mục đích của bạn."
+        : "Save words, then organize them into your own folders."}</p>
+    </header>
+  </>;
   if (foldersResult.error || itemsResult.error || refsResult.error
       || !Array.isArray(refsResult.data)) {
     return <main className={styles.page}>
-      <Link href={back} className={styles.backLink}>{vi ? "← Tài khoản" : "← Account"}</Link>
-      <h1>{vi ? "Thư viện từ vựng đã lưu" : "Saved vocabulary"}</h1>
+      {heading}
       <p role="alert" className={styles.error}>{vi
         ? "Không thể tải thư viện. Vui lòng thử lại hoặc đăng nhập lại."
         : "Unable to load your library. Try again or sign in again."}</p>
@@ -69,18 +81,7 @@ export default async function SavedVocabularyPage({ searchParams }: Props) {
   const memberships = (itemsResult.data ?? []) as SavedMembership[];
 
   return <main className={styles.page}>
-    <nav className={styles.breadcrumb}>
-      <Link href={back}>{vi ? "Tài khoản" : "Account"}</Link>
-      <span aria-hidden="true">/</span>
-      <span>{vi ? "Từ vựng đã lưu" : "Saved vocabulary"}</span>
-    </nav>
-    <header className={styles.heading}>
-      <span className={styles.eyebrow}>YunChinese · {vi ? "Từ vựng" : "Vocabulary"}</span>
-      <h1>{vi ? "Thư viện từ vựng của tôi" : "My saved vocabulary"}</h1>
-      <p>{vi
-        ? "Lưu từ vào thư viện, rồi tự sắp xếp vào các thư mục theo mục đích của bạn."
-        : "Save words, then organize them into your own folders."}</p>
-    </header>
+    {heading}
     <SavedVocabularyManager
       locale={locale}
       initialFolders={folders}

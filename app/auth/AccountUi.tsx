@@ -7,7 +7,6 @@ export function AccountCard({ title, description, children }: { title: string; d
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <div className={styles.eyebrow}>YunChinese · Account</div>
         <h1 className={styles.title}>{title}</h1>
         {description ? <p className={styles.description}>{description}</p> : null}
         {children}

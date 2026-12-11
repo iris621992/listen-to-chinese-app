@@ -34,11 +34,13 @@ export default async function AccountPage({ searchParams }: Props) {
       initialName={typeof profile?.display_name === "string" ? profile.display_name : ""}
       initialAvatarPath={avatarPath}
     />
-    <p className={styles.notice}><Link className={styles.link} href={accountHref("/account/saved/vocabulary", locale)}>{vi ? "♡ Thư viện từ vựng đã lưu" : "♡ My saved vocabulary"}</Link></p>
+    <Link className={styles.libraryLink} href={accountHref("/account/saved/vocabulary", locale)}>
+      {vi ? "Thư viện từ vựng đã lưu" : "My saved vocabulary"}
+    </Link>
     <p className={styles.description}>{vi ? "Lưu bài luyện tập, lịch sử học và tiến độ học chưa được kích hoạt trong phiên bản tài khoản này." : "Saved practice, learning history and progress are not enabled by this account foundation."}</p>
     <form action="/auth/signout" method="post">
       <input type="hidden" name="uiLang" value={locale}/>
-      <button type="submit" className={styles.button}>{vi ? "Đăng xuất" : "Sign out"}</button>
+      <button type="submit" className={styles.secondaryButton}>{vi ? "Đăng xuất" : "Sign out"}</button>
     </form>
   </AccountCard>;
 }

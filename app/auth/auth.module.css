@@ -1,77 +1,96 @@
+:global(body):has(.page) {
+  min-height: 100vh;
+  background: var(--learner-page-background);
+}
+
 .page {
-  width: min(100% - 36px, 560px);
-  margin: 44px auto 80px;
+  width: var(--learner-content-width);
+  max-width: 560px;
+  margin-inline: auto;
+  padding-block: clamp(24px, 4vw, 48px) 68px;
+  font-family: var(--learner-font-ui);
 }
 .card {
-  padding: clamp(24px, 4vw, 36px);
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  box-shadow: 0 12px 38px rgba(45, 48, 42, .05);
+  padding: clamp(20px, 4vw, 36px);
+  background: var(--learner-panel-surface);
+  border: 1px solid var(--learner-panel-border);
+  border-radius: var(--learner-panel-radius);
+  box-shadow: var(--learner-panel-shadow);
 }
-.eyebrow {
-  color: var(--interactive-secondary);
-  font-size: .875rem;
-  font-weight: 750;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+.title {
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -.025em;
 }
-.title { margin: 8px 0 10px; font-size: clamp(1.6rem, 3vw, 2rem); line-height: 1.3; }
-.description { color: var(--text-secondary); margin: 0 0 24px; }
+.description { color: var(--text-muted); margin: 0 0 24px; }
 .form { display: grid; gap: 18px; margin-top: 22px; }
 .field { display: grid; gap: 7px; }
 .label { font-weight: 700; }
 .input {
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--learner-control-border);
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--learner-control-radius);
   background: var(--surface-raised);
   color: var(--text-primary);
   width: 100%;
 }
 .input:focus-visible { border-color: var(--focus-ring); }
-.button {
+.button, .secondaryButton {
   min-height: 48px;
   width: 100%;
   padding: 12px 22px;
-  border: 0;
-  border-radius: 10px;
-  color: var(--interactive-on-primary);
-  background: var(--interactive-primary);
+  border: 1px solid transparent;
+  border-radius: var(--learner-control-radius);
   font-weight: 800;
 }
+.button { color: var(--interactive-on-primary); background: var(--brand-growth); }
 .button:hover { background: var(--interactive-primary-hover); }
+.secondaryButton { color: var(--interactive-primary); background: var(--surface-raised); border-color: var(--learner-control-border); }
+.secondaryButton:hover { background: var(--learner-selected-surface); }
 .link { font-weight: 700; color: var(--interactive-secondary); text-decoration: underline; text-underline-offset: 3px; }
+.libraryLink {
+  display: block;
+  margin-block: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--learner-panel-border);
+  border-radius: var(--learner-control-radius);
+  background: var(--learner-warm-surface);
+  color: var(--interactive-primary);
+  font-weight: 750;
+}
+.libraryLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
-.notice { padding: 14px 16px; border-radius: 10px; margin: 16px 0; background: var(--surface-subtle); }
-.error { padding: 14px 16px; border-radius: 10px; margin: 16px 0; color: var(--status-danger); background: #fbeeea; }
+.notice, .error { padding: 14px 16px; border-radius: var(--learner-control-radius); margin: 16px 0; }
+.notice { background: var(--learner-warm-surface); }
+.error { color: var(--status-danger); background: #fbeeea; }
 .email { font-weight: 750; overflow-wrap: anywhere; }
 
 /* Learner account profile: compact read-only default, edit on demand. */
-.profileSection { border-top: 1px solid var(--border-subtle); margin: 22px 0 26px; padding-top: 20px; }
+.profileSection { border-top: 1px solid var(--learner-panel-border); margin: 22px 0 26px; padding-top: 20px; }
 .profileRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .profileDisplay { display: grid; gap: 5px; min-width: 0; }
 .profileCaption { font-weight: 750; font-size: .9375rem; color: var(--text-secondary); margin: 0; }
 .profileValue { color: var(--text-primary); font-size: 1.05rem; font-weight: 750; overflow-wrap: anywhere; }
-.editButton { border: 1px solid var(--border-strong); background: transparent; color: var(--interactive-secondary); padding: 8px 12px; border-radius: 9px; font-weight: 750; flex-shrink: 0; cursor: pointer; }
-.editButton:hover, .smallSecondaryButton:hover { background: var(--surface-subtle); }
+.editButton { border: 1px solid var(--learner-control-border); background: var(--surface-raised); color: var(--interactive-primary); padding: 8px 12px; border-radius: var(--learner-control-radius); font-weight: 750; flex-shrink: 0; cursor: pointer; }
+.editButton:hover, .smallSecondaryButton:hover { background: var(--learner-selected-surface); }
 .inlineEditForm { display: grid; gap: 10px; margin-top: 14px; }
 .editActions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
-.smallPrimaryButton, .smallSecondaryButton { min-height: 40px; border-radius: 9px; padding: 9px 18px; font-weight: 750; cursor: pointer; }
-.smallPrimaryButton { border: 0; color: var(--interactive-on-primary); background: var(--interactive-primary); }
+.smallPrimaryButton, .smallSecondaryButton { min-height: 44px; border-radius: var(--learner-control-radius); padding: 9px 18px; font-weight: 750; cursor: pointer; }
+.smallPrimaryButton { border: 0; color: var(--interactive-on-primary); background: var(--brand-growth); }
 .smallPrimaryButton:hover { background: var(--interactive-primary-hover); }
-.smallSecondaryButton { border: 1px solid var(--border-strong); color: var(--text-primary); background: transparent; }
-.avatarRow { display: flex; gap: 16px; align-items: center; border-top: 1px solid var(--border-subtle); margin-top: 24px; padding-top: 20px; }
+.smallSecondaryButton { border: 1px solid var(--learner-control-border); color: var(--interactive-primary); background: var(--surface-raised); }
+.avatarRow { display: flex; gap: 16px; align-items: center; border-top: 1px solid var(--learner-panel-border); margin-top: 24px; padding-top: 20px; }
 .avatarEditButton { position: relative; border: none; background: transparent; padding: 0; width: 80px; height: 80px; flex-shrink: 0; border-radius: 50%; cursor: pointer; }
 .avatarImage, .avatarPlaceholder { width: 80px; height: 80px; border-radius: 50%; display: block; }
-.avatarImage { object-fit: cover; border: 1px solid var(--border-subtle); }
-.avatarPlaceholder { display: grid; place-items: center; background: var(--surface-subtle); border: 1px solid var(--border-subtle); font-size: 1.8rem; font-weight: 700; color: var(--interactive-secondary); }
-.avatarCameraBadge { position: absolute; bottom: -2px; right: -3px; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: var(--interactive-primary); color: var(--interactive-on-primary); border: 2px solid var(--surface-card); }
+.avatarImage { object-fit: cover; border: 1px solid var(--learner-panel-border); }
+.avatarPlaceholder { display: grid; place-items: center; background: var(--learner-warm-surface); border: 1px solid var(--learner-panel-border); font-size: 1.8rem; font-weight: 700; color: var(--interactive-secondary); }
+.avatarCameraBadge { position: absolute; bottom: -2px; right: -3px; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-growth); color: var(--interactive-on-primary); border: 2px solid var(--learner-panel-surface); }
 .avatarEditButton:hover .avatarCameraBadge { background: var(--interactive-primary-hover); }
 .avatarText { min-width: 0; }
 .avatarHelp { color: var(--text-secondary); font-size: .9375rem; margin: 4px 0 0; }
 .hiddenFileInput { display: none; }
-.avatarPending { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle); display: grid; gap: 12px; }
+.avatarPending { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--learner-control-radius); background: var(--learner-warm-surface); display: grid; gap: 12px; }
 .avatarFileName { margin: 0; overflow-wrap: anywhere; font-size: .9375rem; color: var(--text-primary); }
 .editButton:focus-visible, .avatarEditButton:focus-visible, .smallPrimaryButton:focus-visible, .smallSecondaryButton:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .editButton:disabled, .avatarEditButton:disabled, .smallPrimaryButton:disabled, .smallSecondaryButton:disabled { opacity: .55; cursor: not-allowed; }
