@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import CharacterWritingPreview from "@/app/knowledge/vocabulary/[publicId]/CharacterWritingPreview";
 import rail from "@/app/knowledge/vocabulary/[publicId]/VocabularyCharacterRail.module.css";
+import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
 import previewSource from "./specimens.json";
 import styles from "./CharacterDesignPreview.module.css";
 
@@ -64,6 +66,7 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
   const form = isDong ? dong.overview : maForm;
   const activeGlyph = form.glyph;
   const pinyin = isDong ? dong.overview.pinyin : ma.pinyin;
+  const writing = isDong || maForm.strokeOrder ? buildCharacterWritingAsset(activeGlyph) : null;
   const lang = language === "zh" ? "zh-Hans" : language;
   const menu = sectionMenus[selected];
 
@@ -313,10 +316,17 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
         <div className={rail.characterRailInner}>
           <h2 className={styles.railHeading}>Hán tự trong mục này</h2><p className={rail.railSubtitle}>Xem nhanh đúng hình chữ và cách đọc trong ngữ cảnh đang chọn.</p>
           <div className={rail.characterSelector} aria-label="Hình chữ đang xem"><span className={rail.characterSelectorButton} aria-current="true"><span className={rail.selectorGlyph}>{activeGlyph}</span></span></div>
-          <p className={rail.writingLabel}>Hình chữ</p>
-          <div className={styles.writingBox}>
-            <span lang="zh">{activeGlyph}</span>
-          </div>
+          <p className={rail.writingLabel}>{writing ? "Cách viết" : "Hình chữ"}</p>
+          {writing ? (
+            <CharacterWritingPreview
+              key={activeGlyph}
+              glyph={activeGlyph}
+              writing={writing}
+              labels={{ replay: "Phát lại thứ tự nét", unavailable: "Không tải được hoạt họa nét viết." }}
+            />
+          ) : (
+            <div className={styles.writingBox}><span lang="zh">{activeGlyph}</span></div>
+          )}
           <div className={rail.characterFacts}>
             {fact("Pinyin", pinyin)}
             {isDong && fact("Hán Việt", dong.overview.hanViet)}
@@ -324,6 +334,9 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
             {fact("Bộ thủ", form.radical)}
             {fact("Số nét", form.strokes)}
           </div>
+          <p className={rail.attribution}>
+            {writing ? `Nguồn hoạt họa: Hanzi Writer Data · ${writing.licenseCode}` : "Thứ tự nét đang chờ xác nhận."}
+          </p>
         </div>
       </aside>
     </div>
