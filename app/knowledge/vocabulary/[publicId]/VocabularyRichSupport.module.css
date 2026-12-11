@@ -74,7 +74,7 @@
 .distinctionItem strong,
 .distinctionTerm {
   color: #304032;
-  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-family: var(--learner-font-chinese-text);
   font-weight: 560;
 }
 
@@ -300,7 +300,7 @@
 
 .classifierItem strong {
   color: #7358a7;
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-family: var(--learner-font-hanzi);
   font-size: 18px;
   font-weight: 650;
 }
@@ -337,7 +337,7 @@
 
 .distinctionTerm {
   display: block;
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-family: var(--learner-font-hanzi);
   font-size: 18px;
   font-weight: 560;
   line-height: 1.45;
@@ -362,7 +362,7 @@
   display: grid;
   gap: 2px;
   color: #344137;
-  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-family: var(--learner-font-chinese-text);
   font-size: 16px;
   line-height: 1.5;
 }
@@ -407,7 +407,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-family: var(--learner-font-chinese-text);
   font-size: 16px;
   line-height: 1.55;
 }
@@ -702,7 +702,7 @@
   gap: 3px;
 }
 .comparisonCellExamples b {
-  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-family: var(--learner-font-chinese-text);
   font-weight: 650;
 }
 .comparisonContextExamples {
