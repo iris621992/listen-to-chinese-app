@@ -1,244 +1,15 @@
 {
-  "DATA": {
-    "dong": {
-      "glyph": "懂",
-      "trad": null,
-      "readings": [
-        {
-          "pinyin": "dǒng",
-          "hanViet": "đổng",
-          "orientations": []
-        }
-      ],
-      "caption": "理解、明白；对某件事或某方面有所了解",
-      "formLabel": "Giản thể và phồn thể cùng một chữ",
-      "radical": "忄",
-      "radicalBase": "心",
-      "strokes": 15,
-      "structure": "Trái – phải",
-      "formula": "⿰忄董",
-      "strokeOrder": "442122312511211",
-      "contentStatus": "candidate",
-      "writingStages": [
-        {
-          "char": "忄",
-          "strokes": "3 nét"
-        },
-        {
-          "char": "艹",
-          "strokes": "3 nét"
-        },
-        {
-          "char": "重",
-          "strokes": "9 nét"
-        }
-      ],
-      "technicalAssets": "pending"
-    },
-    "qing": {
-      "glyph": "清",
-      "trad": null,
-      "formLabel": "Giản thể và phồn thể trùng nhau",
-      "readings": [
-        {
-          "pinyin": "qīng",
-          "hanViet": "thanh",
-          "orientations": [
-            {
-              "vi": "Chỉ chất lỏng hoặc khí trong/sạch, không lẫn tạp chất; đối lập với 浊.",
-              "zh": "表示液体或气体纯净，没有混杂的东西，与“浊”相对。"
-            },
-            {
-              "vi": "Chỉ sự thuần, không pha lẫn thứ khác.",
-              "zh": "表示单纯、不掺别的东西。"
-            },
-            {
-              "vi": "Chỉ rõ ràng, không lẫn lộn.",
-              "zh": "表示清楚、不乱。"
-            },
-            {
-              "vi": "Chỉ làm cho sạch hoặc tinh sạch.",
-              "zh": "表示使纯洁、使干净。"
-            },
-            {
-              "vi": "Chỉ kiểm tra, rà soát hoặc xử lý/dọn triệt để.",
-              "zh": "表示查验或彻底清理。"
-            },
-            {
-              "vi": "Chỉ liêm khiết, công chính.",
-              "zh": "表示廉洁、公正。"
-            },
-            {
-              "vi": "Chỉ yên tĩnh, thanh tĩnh.",
-              "zh": "表示寂静。"
-            },
-            {
-              "vi": "Dùng làm tên triều đại: nhà Thanh.",
-              "zh": "作为朝代名，指清朝。"
-            }
-          ]
-        }
-      ],
-      "radical": "氵",
-      "radicalBase": "水",
-      "strokes": 11,
-      "structure": "Trái – phải",
-      "formula": "⿰ 氵 + 青",
-      "structureDetail": {
-        "vi": "Cấu trúc trái–phải: 氵 + 青.",
-        "zh": "左右结构：氵 + 青"
-      },
-      "components": [
-        {
-          "glyph": "氵",
-          "name": "Gợi nghĩa",
-          "zhName": "表义支持",
-          "analysis": {
-            "vi": "Trong 清, 氵 gợi nghĩa theo một hướng rất cụ thể: nước → nước trở nên trong, trong suốt. Nguồn chữ học giải thích 清 là dáng nước sau khi đã trở nên trong và ghi rõ chữ này “theo 水”. Vì vậy, với người học, 氵 nên được dùng để neo ý “nước trong / trong suốt”, không phải để suy rằng mọi chữ có 水/氵 đều mang đúng nghĩa này.",
-            "zh": "氵在“清”中承担表义支持。这里的线索不是笼统的“有水部”，而是把字义锚定到“水变得清澈、透明”的方向。《说文解字》释“清”为“澄水之皃”，并明确说“从水”。因此，对学习者最有用的理解是：氵提示“水清澈、透明”这一核心语义起点；其他现代义项应由相应语义模块或 Vocabulary 解释，不能只凭氵自动推出。"
-          }
-        },
-        {
-          "glyph": "青",
-          "name": "Gợi âm",
-          "zhName": "示音支持",
-          "analysis": {
-            "vi": "Trong 清 qīng, 青 qīng là phần gợi âm. Nguồn chữ học ghi trực tiếp “从水，青声”, tức 青 đảm nhiệm manh mối về âm đọc trong chữ này. Với người học hiện đại, manh mối rất dễ thấy vì 青 và 清 đều đọc qīng. Điều đó không có nghĩa mọi chữ chứa 青 đều đọc qīng, và cũng không đủ để tự động tạo cả một 'họ chữ' chỉ dựa vào âm đọc hiện nay.",
-            "zh": "青在“清”中承担示音支持。《说文解字》明确记作“从水，青声”，所以右边的青在这里首先是读音线索，而不是用“青色”的意义来解释“清”。按当前已批准的现代读音材料，青 qīng 与清 qīng 的读音线索非常直接。但这一点只证明“青在清中示音”；不能据此断定所有含青的字都读 qīng，也不能只凭现代读音相近就建立整个青声系。"
-          }
-        }
-      ],
-      "strokeOrder": "44111212511",
-      "assetState": "pending",
-      "contentStatus": "fixture",
-      "technicalAssets": "pending",
-      "caption": null
-    },
-    "chang": {
-      "glyph": "长",
-      "trad": "長",
-      "formLabel": "Phồn thể dùng để nhận biết",
-      "readings": [
-        {
-          "pinyin": "cháng",
-          "hanViet": "trường",
-          "orientations": [
-            {
-              "vi": "Chỉ khoảng cách không gian dài hoặc thời gian kéo dài, thường đối lập với 短.",
-              "zh": "表示空间距离大或时间持续久，常与“短”相对。"
-            },
-            {
-              "vi": "Chỉ khoảng cách giữa hai điểm hoặc độ dài của một vật.",
-              "zh": "表示两点之间的距离或某物的长度。"
-            },
-            {
-              "vi": "Chỉ sở trường, ưu điểm hoặc thế mạnh.",
-              "zh": "表示长处、优点或专长。"
-            },
-            {
-              "vi": "Chỉ việc giỏi hoặc có sở trường làm một việc.",
-              "zh": "表示擅长做某事。"
-            }
-          ]
-        },
-        {
-          "pinyin": "zhǎng",
-          "hanViet": "trưởng",
-          "orientations": [
-            {
-              "vi": "Chỉ lớn tuổi hơn hoặc có vai vế cao hơn.",
-              "zh": "表示年纪较大或辈分较高。"
-            },
-            {
-              "vi": "Chỉ đứng đầu theo tuổi hoặc thứ bậc trong gia đình/thế hệ.",
-              "zh": "表示按年龄或辈分排行最大。"
-            },
-            {
-              "vi": "Chỉ người lãnh đạo hoặc người phụ trách.",
-              "zh": "表示领导者或负责人。"
-            },
-            {
-              "vi": "Chỉ mọc ra, sinh ra hoặc xuất hiện.",
-              "zh": "表示生出、长出。"
-            },
-            {
-              "vi": "Chỉ sinh trưởng hoặc phát triển.",
-              "zh": "表示生长、发育。"
-            },
-            {
-              "vi": "Chỉ tăng lên hoặc nhiều lên, thường dùng với sự vật/khái niệm trừu tượng.",
-              "zh": "表示增加、增多，多用于抽象事物。"
-            }
-          ]
-        }
-      ],
-      "radical": null,
-      "radicalBase": null,
-      "strokes": 4,
-      "structure": "Độc thể",
-      "formula": "长",
-      "structureDetail": {
-        "vi": "“长” là chữ độc thể, được cấu thành trực tiếp từ các nét và không tiếp tục phân tách thành các bộ phận cấu tạo bên trong.",
-        "zh": "“长”是独体字，由笔画直接构成，不再拆分为内部部件。"
-      },
-      "components": null,
-      "strokeOrder": "3154",
-      "assetState": "pending",
-      "contentStatus": "fixture",
-      "technicalAssets": "pending",
-      "caption": null
-    },
-    "ma": {
-      "glyph": "妈",
-      "trad": "媽",
-      "formLabel": "Phồn thể dùng để nhận biết",
-      "readings": [
-        {
-          "pinyin": "mā",
-          "hanViet": null,
-          "orientations": [
-            {
-              "vi": "Chủ yếu dùng để gọi hoặc chỉ mẹ, thường gặp trong 妈妈.",
-              "zh": "用于称呼母亲，常见于“妈妈”等称呼。"
-            },
-            {
-              "vi": "Cũng có thể dùng trong cách gọi một số phụ nữ thuộc thế hệ của mẹ hoặc phụ nữ lớn tuổi.",
-              "zh": "也可用于称呼与母亲同辈的女性长辈或年长妇女。"
-            }
-          ]
-        }
-      ],
-      "radical": "女",
-      "radicalBase": "女",
-      "strokes": 6,
-      "structure": "Trái – phải",
-      "formula": "⿰ 女 + 马",
-      "structureDetail": {
-        "vi": "Cấu trúc trái–phải: 女 ở bên trái, 马 ở bên phải.",
-        "zh": "左右结构：左边是女，右边是马。"
-      },
-      "components": [
-        {
-          "glyph": "女",
-          "name": null,
-          "zhName": null,
-          "analysis": null
-        },
-        {
-          "glyph": "马",
-          "name": null,
-          "zhName": null,
-          "analysis": null
-        }
-      ],
-      "strokeOrder": "531551",
-      "assetState": "pending",
-      "contentStatus": "fixture",
-      "technicalAssets": "pending",
-      "caption": null
-    }
-  },
   "DONG": {
+    "overview": {
+      "glyph": "懂",
+      "pinyin": "dǒng",
+      "hanViet": "đổng",
+      "caption": "理解、明白；对某件事或某方面有所了解",
+      "radical": "忄 (心)",
+      "structure": "Trái–phải",
+      "formula": "⿰忄董",
+      "strokes": 15
+    },
     "sections": {
       "一": "<p>把“懂”看成一个整体时，最先应看清左右两部分：<strong>忄｜董</strong>。</p>\n<ul>\n<li><strong>左边忄</strong>：笔画较少，写得比较窄。</li>\n<li><strong>右边董</strong>：笔画较多，占据右侧主要空间。它本身也是一个独立汉字。</li>\n<li><strong>再往右部里面看</strong>：董的上方可以看见 <strong>艹</strong>，下方是 <strong>重</strong>。学习写字时，可以借这两个较小的区域检查形状。</li>\n</ul>\n<p>这里有两种不同的观察，不要混为一谈。</p>\n<p><strong>“⿰忄董”说的是字形结构。</strong> 它回答“这个字在纸面上怎样组合”。</p>\n<p><strong>“忄和董在造字中起什么作用”说的是构字功能。</strong> 它回答“这些部分为什么会出现在这个字里”。仅凭看见某个部件，并不能自动判断它在造字时一定表义或表音。</p>\n",
       "二": "<h3>1. 忄：给出与理解活动有关的意义线索</h3>\n<p>“忄”是“心”出现在字左边时常见的写法，名称叫<strong>竖心旁</strong>。“心”除了指身体器官，在汉字构形中也可以与感受、思想、认识等活动发生联系。</p>\n<p>在<strong>“懂”这个字里</strong>，文献把左部分析为“从心”。它提示的不是某种物体的形状，而是<strong>人的心理和认知活动</strong>：听到说明、看到内容以后，能否领会其中的意思。</p>\n<p>这样认识“忄”，对记住“懂”的意义方向有帮助。不过，它只提供一个方向，并不能单独告诉你“懂”的完整含义，更不能代替对整个字的认识。</p>\n<p>还要区分两个概念：<strong>“心部”是字典的归部信息；“忄在懂中表义”是对这个具体字的构形分析。</strong> 二者在这里有关联，但“属于某部”本身并不等于“已经证明部件的构字功能”。</p>\n<h3>2. 董：给出可以实际使用的读音线索</h3>\n<p>右边的<strong>董</strong>读 <strong>dǒng</strong>，整个<strong>懂</strong>也读 <strong>dǒng</strong>。这两个字在现代普通话中的声母、韵母和声调都相同。</p>\n<p><strong>董 dǒng → 懂 dǒng</strong></p>\n<p>《汉字源流大典》和《漢語多功能字庫》都把“董”分析为“懂”的<strong>声旁</strong>。所以，当你已经认识“董”时，便可以借它记住“懂”的读音。这不是根据两字今天恰好同音随意猜出来的，而是有构形资料支持的分析。</p>\n<p>但是，<strong>这一结论只针对“董”在“懂”里的作用</strong>。它不能证明所有含“董”的字都读 dǒng，也不能凭相同部件就把若干汉字认作一个经过证实的声符家族。</p>\n<h3>3. 艹和重：帮助看清董，不要自行拼出“懂”的字源</h3>\n<p>继续观察右边的“董”，上部是<strong>艹</strong>，常叫<strong>草字头</strong>；下部是<strong>重</strong>。</p>\n<p>对学习者来说，区分“艹”和“重”很有价值：它能帮助你看清右边的轮廓、记住哪些笔画属于哪个区域，也能在写完后检查是否漏写或变形。</p>\n<p>但在解释<strong>“懂”</strong>的构字时，直接有证据支持的是<strong>从心、董声</strong>。不能把“艹”的“草”义与“重”的“重量”义相加，编成“草很重，所以懂了”之类的字源故事。</p>\n<p><strong>这一节最重要的区别是：</strong></p>\n<ul>\n<li><strong>字形结构</strong>：看见什么、怎样排列。</li>\n<li><strong>部件功能</strong>：某个部件在这个字中提供什么意义或读音线索。</li>\n<li><strong>字源解释</strong>：这些功能和联系是否有文献依据。</li>\n</ul>\n<p>把这三层分清，才是真正学会分析汉字，而不只是拆字。</p>\n",
@@ -249,5 +20,55 @@
     },
     "recap": "<h2>记住这四件事</h2>\n<ol>\n<li><strong>看得出：</strong> 懂是<strong>忄＋董</strong>；董的上部是艹，下部是重。</li>\n<li><strong>说得清：</strong> 在“懂”里，<strong>忄提示与理解有关的意义方向，董提示读音</strong>。</li>\n<li><strong>写得对：</strong> 按<strong>3＋3＋9</strong>分组练习十五画，注意左窄右宽以及“重”的笔画间距。</li>\n<li><strong>分得开：</strong> 懂与憧的右部不同；有共同部件，不代表同音、同义，也不代表已经证实属于同一个声符家族。</li>\n</ol>\n<hr />\n",
     "refs": "<h3>延伸查阅</h3>\n<p>关于“从心，董声”及字义，可以参阅钱中立主编《汉字源流大典》“懂”条，以及<a href=\"https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%87%82\">香港中文大学《漢語多功能字庫》“懂”条</a>。关于历史异体，可参阅<a href=\"https://dict.variants.moe.edu.tw/dictView.jsp?educode=A01449\">教育部《異體字字典》“懂”条</a>。</p>\n"
+  },
+  "MA": {
+    "pinyin": "mā",
+    "orientations": [
+      {
+        "vi": "Chủ yếu dùng để gọi hoặc chỉ mẹ, thường gặp trong 妈妈.",
+        "en": "Used mainly to refer to or address one's mother, commonly in 妈妈.",
+        "zh": "用于称呼母亲，常见于“妈妈”等称呼。"
+      },
+      {
+        "vi": "Cũng có thể dùng trong cách gọi một số phụ nữ thuộc thế hệ của mẹ hoặc phụ nữ lớn tuổi.",
+        "en": "It can also appear in forms of address for certain female elders of the mother's generation or older women.",
+        "zh": "也可用于称呼与母亲同辈的女性长辈或年长妇女。"
+      }
+    ],
+    "forms": {
+      "simplified": {
+        "glyph": "妈",
+        "radical": "女",
+        "structure": "Trái–phải",
+        "formula": "⿰女马",
+        "strokes": 6,
+        "structureDetail": {
+          "vi": "Cấu trúc trái–phải: 女 ở bên trái, 马 ở bên phải.",
+          "en": "Left-right structure: 女 on the left and 马 on the right.",
+          "zh": "左右结构：左边是女，右边是马。"
+        },
+        "strokeOrder": "531551"
+      },
+      "traditional": {
+        "glyph": "媽",
+        "radical": "女",
+        "structure": "Trái–phải",
+        "formula": "⿰女馬",
+        "strokes": 13,
+        "structureDetail": {
+          "vi": "Cấu trúc trái–phải: 女 ở bên trái, 馬 ở bên phải.",
+          "en": "Left-right structure: 女 on the left and 馬 on the right.",
+          "zh": "左右结构：左边是女，右边是馬。"
+        },
+        "strokeOrder": null
+      }
+    },
+    "representativeWord": {
+      "glyph": "妈妈",
+      "pinyin": "māma",
+      "vi": "Cách gọi mẹ rất thông dụng.",
+      "en": "A common word for “mom.”",
+      "zh": "母亲的常用称呼。"
+    }
   }
 }
