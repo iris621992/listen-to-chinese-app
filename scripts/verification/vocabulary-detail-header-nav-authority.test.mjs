@@ -107,10 +107,13 @@ test("POS anchors clear fixed navigation across desktop, phone, and short landsc
   ]);
   assert.match(view, /anchors\.set\(group\.posCode, \x60#pos-\$\{pronunciationPublicId\}-\$\{group\.key\}\x60\)/u);
   assert.match(view, /href=\{primaryPosAnchors\.get\(code\)\}/u);
-  assert.match(css, /\.page\[data-demo-v837="true"\] \.readingSection,\s*\.page\[data-demo-v837="true"\] \.posSection \{[\s\S]*?scroll-margin-top: 12rem;/u);
-  assert.match(css, /@media \(max-width: 620px\)[\s\S]*?scroll-margin-top: 11\.5rem;/u);
+  assert.match(css, /\.page\[data-demo-v837="true"\] \.readingSection,\s*\.page\[data-demo-v837="true"\] \.posSection \{[\s\S]*?scroll-margin-top: max\(13\.5rem, var\(--vocabulary-anchor-offset, 0px\)\);/u);
+  assert.match(css, /@media \(max-width: 620px\)[\s\S]*?scroll-margin-top: max\(11\.5rem, var\(--vocabulary-anchor-offset, 0px\)\);/u);
   assert.match(css, /@media \(max-width: 900px\) and \(max-height: 520px\) and \(orientation: landscape\) \{[\s\S]*?scroll-margin-top: 5\.5rem;/u);
   assert.match(nav, /document\.getElementById\(item\.href\.slice\(1\)\)/u);
+  assert.match(nav, /document\.querySelector\("body > header"\)\?\.getBoundingClientRect\(\)\.bottom/u);
+  assert.match(nav, /Math\.ceil\(offset \+ compactHeight \+ 12\)/u);
+  assert.match(nav, /card\.style\.setProperty\("--vocabulary-anchor-offset", anchorOffset\)/u);
   assert.match(nav, /Math\.max\(offset \+ 116, \(compact\?\.getBoundingClientRect\(\)\.bottom \?\? 0\) \+ 16\)/u);
 });
 

@@ -920,7 +920,7 @@
 .page[data-demo-v837="true"] .readingSection,
 .page[data-demo-v837="true"] .posSection {
   /* Fixed site header + compact identity/POS navigation + visible breathing room. */
-  scroll-margin-top: 12rem;
+  scroll-margin-top: max(13.5rem, var(--vocabulary-anchor-offset, 0px));
 }
 .page[data-demo-v837="true"] .entryBody {
   margin: 0;
@@ -1023,7 +1023,7 @@
   .page[data-demo-v837="true"] .identityRow { gap: 7px; }
   .page[data-demo-v837="true"] .sectionNav { top: 4.625rem; }
   .page[data-demo-v837="true"] .posSection,
-  .page[data-demo-v837="true"] .readingSection { scroll-margin-top: 11.5rem; }
+  .page[data-demo-v837="true"] .readingSection { scroll-margin-top: max(11.5rem, var(--vocabulary-anchor-offset, 0px)); }
   .page[data-demo-v837="true"] .senseIntro { padding: 12px; }
 }
 @media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
@@ -1090,12 +1090,12 @@
 
 .page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
   /* Leave room for the separate reading and POS rows in the compact bar. */
-  scroll-margin-top: 14.5rem;
+  scroll-margin-top: max(15.5rem, var(--vocabulary-anchor-offset, 0px));
 }
 
 @media (max-width: 899px) {
   .page[data-demo-v837="true"] .hasMultipleReadings :is(.readingSection, .posSection) {
-    scroll-margin-top: 13.5rem;
+    scroll-margin-top: max(13.5rem, var(--vocabulary-anchor-offset, 0px));
   }
 }
 
