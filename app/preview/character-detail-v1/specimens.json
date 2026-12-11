@@ -60,7 +60,25 @@
           "en": "Left-right structure: 女 on the left and 馬 on the right.",
           "zh": "左右结构：左边是女，右边是馬。"
         },
-        "strokeOrder": null
+        "strokeOrder": null,
+        "strokeOrderReference": {
+          "sourceUrl": "https://stroke-order.learningweb.moe.edu.tw/dictView.jsp?ID=23229",
+          "sourceStrokeIndices": [
+            0,
+            1,
+            2,
+            4,
+            3,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
       }
     },
     "representativeWord": {

@@ -66,7 +66,8 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
   const form = isDong ? dong.overview : maForm;
   const activeGlyph = form.glyph;
   const pinyin = isDong ? dong.overview.pinyin : ma.pinyin;
-  const writing = isDong || maForm.strokeOrder ? buildCharacterWritingAsset(activeGlyph) : null;
+  const taiwanWriting = !isDong && isTraditional ? ma.forms.traditional.strokeOrderReference : null;
+  const writing = isDong || maForm.strokeOrder || taiwanWriting ? buildCharacterWritingAsset(activeGlyph) : null;
   const lang = language === "zh" ? "zh-Hans" : language;
   const menu = sectionMenus[selected];
 
@@ -300,7 +301,14 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
             <p className={styles.prose}>Số nét: <strong>{maForm.strokes}</strong></p>
             {maForm.strokeOrder
               ? <p className={styles.prose}>Mã thứ tự nét: <code>{maForm.strokeOrder}</code></p>
-              : <p className={styles.pendingNote}>Thứ tự nét của <b lang="zh">{activeGlyph}</b> đang chờ xác nhận.</p>}
+              : taiwanWriting && (
+                <p className={styles.prose}>
+                  <a className={styles.writingReference} href={taiwanWriting.sourceUrl}
+                    target="_blank" rel="noopener noreferrer">
+                    Xem thứ tự nét theo chuẩn Đài Loan
+                  </a>
+                </p>
+              )}
           </section>
           <section className={styles.panel} id="related">
             <h2>Từ liên quan</h2>
@@ -316,12 +324,15 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
         <div className={rail.characterRailInner}>
           <h2 className={styles.railHeading}>Hán tự trong mục này</h2><p className={rail.railSubtitle}>Xem nhanh đúng hình chữ và cách đọc trong ngữ cảnh đang chọn.</p>
           <div className={rail.characterSelector} aria-label="Hình chữ đang xem"><span className={rail.characterSelectorButton} aria-current="true"><span className={rail.selectorGlyph}>{activeGlyph}</span></span></div>
-          <p className={rail.writingLabel}>{writing ? "Cách viết" : "Hình chữ"}</p>
+          <p className={rail.writingLabel}>
+            {taiwanWriting ? "Cách viết · Đài Loan" : writing ? "Cách viết" : "Hình chữ"}
+          </p>
           {writing ? (
             <CharacterWritingPreview
               key={activeGlyph}
               glyph={activeGlyph}
               writing={writing}
+              sourceStrokeIndices={taiwanWriting?.sourceStrokeIndices}
               labels={{ replay: "Phát lại thứ tự nét", unavailable: "Không tải được hoạt họa nét viết." }}
             />
           ) : (
