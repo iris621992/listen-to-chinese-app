@@ -56,7 +56,7 @@
 }
 
 .traditional {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-family: var(--learner-font-hanzi);
   font-size: 16px;
   font-weight: 520;
 }

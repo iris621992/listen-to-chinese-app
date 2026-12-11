@@ -1,4 +1,6 @@
 .surface {
   min-height: 100vh;
-  background: linear-gradient(180deg, #fffdf8 0%, #fffefa 52%, #fffdf8 100%);
+  background: var(--learner-page-background);
+  color: var(--text-primary);
+  font-family: var(--learner-font-ui);
 }

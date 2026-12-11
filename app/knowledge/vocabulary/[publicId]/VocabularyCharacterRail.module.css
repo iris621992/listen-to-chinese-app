@@ -17,7 +17,7 @@
   top: 100px;
   border: 1px solid #e4ded3;
   border-radius: 18px;
-  background: #fffefb;
+  background: var(--learner-panel-surface);
   padding: 20px;
   box-shadow: 0 14px 38px rgba(55, 52, 43, 0.045);
 }
@@ -82,7 +82,7 @@
 }
 
 .selectorGlyph {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-family: var(--learner-font-hanzi);
   font-size: 21px;
   font-weight: 560;
   line-height: 1;
@@ -145,7 +145,7 @@
 
 .bigChinese,
 .fallbackGlyph {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  font-family: var(--learner-font-hanzi);
   font-weight: 520;
 }
 
@@ -155,7 +155,7 @@
 }
 
 .structureValue {
-  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-family: var(--learner-font-chinese-text);
   font-size: 16px;
 }
 
@@ -201,7 +201,7 @@
   gap: 6px;
   border: 1px solid #e7e1d7;
   border-radius: 14px;
-  background: #fffefb;
+  background: var(--learner-panel-surface);
   padding: 12px;
 }
 
@@ -281,7 +281,7 @@
   .embedded .characterRailInner {
     position: static;
     border-radius: 16px;
-    background: #fffefb;
+    background: var(--learner-panel-surface);
     padding: 18px;
   }
 

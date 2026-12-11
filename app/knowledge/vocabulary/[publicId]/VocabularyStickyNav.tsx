@@ -30,6 +30,8 @@ type StickyGeometry = {
 };
 
 function learnerHeaderOffset() {
+  const headerBottom = document.querySelector("body > header")?.getBoundingClientRect().bottom;
+  if (headerBottom !== undefined) return headerBottom;
   if (window.innerWidth <= 899 && window.innerHeight <= 520) return 60;
   if (window.innerWidth <= 899) return 70;
   return 88;
@@ -176,6 +178,15 @@ export default function VocabularyStickyNav({
       setGeometry((previous) => sameGeometry(previous, nextGeometry) ? previous : nextGeometry);
       setActive(headerRect.bottom <= offset + 4 && cardRect.bottom > offset + 96);
 
+      const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
+      const compactHeight = compact?.getBoundingClientRect().height ?? 0;
+      if (compactHeight > 0) {
+        const anchorOffset = `${Math.ceil(offset + compactHeight + 12)}px`;
+        if (card.style.getPropertyValue("--vocabulary-anchor-offset") !== anchorOffset) {
+          card.style.setProperty("--vocabulary-anchor-offset", anchorOffset);
+        }
+      }
+
       const visibleItems = resolvedItems.flatMap((item) => {
         const target = targetFor(item);
         return target && target.offsetParent !== null ? [{ item, target }] : [];
@@ -183,7 +194,6 @@ export default function VocabularyStickyNav({
 
       if (visibleItems.length > 0) {
         // Account for the actual compact navigation height when selecting the active POS.
-        const compact = document.querySelector<HTMLElement>("[data-vocabulary-sticky='true']");
         const threshold = Math.max(offset + 116, (compact?.getBoundingClientRect().bottom ?? 0) + 16);
         let current = visibleItems[0].item.href;
         const hash = window.location.hash;

@@ -1,0 +1,42 @@
+:root {
+  --learner-max-width: 1240px;
+  --learner-gutter: 48px;
+  --learner-content-width: min(var(--learner-max-width), calc(100% - 2 * var(--learner-gutter)));
+  --learner-detail-rail-width: 285px;
+  --learner-detail-column-gap: 18px;
+
+  --learner-font-ui: "Segoe UI", Tahoma, Arial, "Noto Sans", sans-serif;
+  --learner-font-hanzi: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  --learner-font-chinese-text: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+
+  --learner-page-background: linear-gradient(180deg, var(--surface-card) 0%, #fffefa 52%, var(--surface-card) 100%);
+  --learner-warm-surface: #f7f0e2;
+  --learner-selected-surface: #f1f5ee;
+  --learner-control-border: #ded6c7;
+  --learner-control-radius: 10px;
+  --learner-feature-shadow: 0 16px 46px rgba(55, 52, 43, .08);
+  --learner-panel-surface: #fffefb;
+  --learner-panel-border: #e7e1d5;
+  --learner-panel-radius: 12px;
+  --learner-panel-shadow: 0 14px 38px rgba(55, 52, 43, .045);
+}
+
+@media (max-width: 1179px) {
+  :root { --learner-gutter: 24px; }
+}
+
+@media (max-width: 1100px) {
+  :root { --learner-detail-rail-width: 220px; --learner-detail-column-gap: 15px; }
+}
+
+@media (max-width: 899px) {
+  :root { --learner-gutter: 20px; }
+}
+
+@media (max-width: 800px) {
+  :root { --learner-detail-rail-width: 196px; --learner-detail-column-gap: 12px; }
+}
+
+@media (max-width: 639px), (max-width: 900px) and (max-height: 520px) {
+  :root { --learner-gutter: 12px; }
+}
