@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
+import { searchPublishedCharacters } from "@/lib/publishedCharacters";
 import { loadVocabularySearch, normalizeSearchBy } from "@/lib/vocabularySearch";
 import VocabularySearchForm from "./vocabulary/VocabularySearchForm";
 import styles from "./vocabulary/VocabularySearch.module.css";
@@ -281,12 +282,16 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
   const selectedFamilies = normalizeFamilies(query?.family);
   const searchBy = normalizeSearchBy(query?.searchBy);
   const vocabularySelected = selectedFamilies.length === 0 || selectedFamilies.includes("vocabulary");
-  const unsupportedSelected = selectedFamilies.some((family) => family !== "vocabulary");
+  const characterSelected = selectedFamilies.includes("characters");
+  const unsupportedSelected = selectedFamilies.some(family => family !== "vocabulary" && family !== "characters");
   const rawQuery = query?.q?.trim() ?? "";
-  const result = vocabularySelected
-    ? await loadVocabularySearch(rawQuery, interfaceLocale.code, searchBy)
-    : null;
+  const [result, characterResult] = await Promise.all([
+    vocabularySelected ? loadVocabularySearch(rawQuery, interfaceLocale.code, searchBy) : null,
+    characterSelected || (selectedFamilies.length === 0 && rawQuery)
+      ? searchPublishedCharacters(rawQuery, searchBy) : null,
+  ]);
   const searchQuery = result?.query ?? rawQuery;
+  const characterItems = characterResult?.items ?? [];
 
 
   return (
@@ -335,9 +340,47 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
         </section>
 
         <section className={styles.results} aria-live="polite">
-          {!rawQuery ? (
+          {characterItems.length > 0 && <section className={styles.group}>
+            <div className={styles.groupHead}>
+              <h2 className={styles.groupTitle}><span className={styles.groupIcon} aria-hidden="true">字</span>
+                {labels.families.characters}</h2>
+              <div className={styles.groupLine} />
+              <span className={styles.groupCount}>{characterItems.length}</span>
+            </div>
+            <div className={styles.resultList}>
+              {characterItems.map(item => <Link key={item.character_key} className={styles.resultCard}
+                href={{
+                  pathname: `/knowledge/characters/${item.character_key}`,
+                  query: {
+                    ...learnerContextQuery,
+                    ...(searchQuery ? { q: searchQuery, family: "characters", searchBy } : {}),
+                  },
+                }}>
+                <div className={styles.resultMain}>
+                  <div className={styles.resultTitleRow}>
+                    <span className={styles.resultHanzi} lang="zh">{item.primary_glyph}</span>
+                    <span className={styles.resultPinyin}>{item.pinyin.join(", ")}</span>
+                  </div>
+                </div>
+                <span className={styles.resultArrow} aria-hidden="true"><ArrowIcon /></span>
+              </Link>)}
+            </div>
+          </section>}
+          {characterSelected && characterResult?.unavailable &&
+            <SearchState kind="error" symbol="!" title={labels.families.characters}
+              body={interfaceLocale.code === "vi" ? "Chưa tải được danh sách Hán tự." : "Character entries could not be loaded."} />}
+          {!vocabularySelected && characterSelected ? (
+            characterResult && !characterResult.unavailable && characterItems.length === 0
+              ? <SearchState kind="empty" symbol="∅" title={labels.emptyTitle} body={labels.emptyBody} />
+              : null
+          ) : !rawQuery ? (
             <SearchState kind="initial" symbol="⌕" title={labels.initialTitle} body={labels.initialBody}>
               <div className={styles.initialCards}>
+                <Link href={{ pathname: "/knowledge", query: { ...learnerContextQuery, family: "characters" } }}
+                  className={styles.initialCard}>
+                  <strong lang="zh">字</strong>
+                  <span>{labels.families.characters}</span>
+                </Link>
                 {labels.initialExamples.map(([example, description]) => (
                   <Link
                     key={example}
@@ -355,7 +398,8 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
           ) : result?.status === "DATABASE_ERROR" || result?.status === "INVALID_INPUT" ? (
             <SearchState kind="error" symbol="!" title={labels.unavailableTitle} body={labels.unavailableBody} />
           ) : result?.items.length === 0 ? (
-            <SearchState kind="empty" symbol="∅" title={labels.emptyTitle} body={labels.emptyBody} />
+            characterItems.length > 0 ? null
+              : <SearchState kind="empty" symbol="∅" title={labels.emptyTitle} body={labels.emptyBody} />
           ) : result ? (
             <>
               <div className={styles.resultsHead}>
