@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import VocabularyDetailSearch from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSearch";
 import surfaceStyles from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSurface.module.css";
 import CharacterDesignPreview from "./CharacterDesignPreview";
+import CharacterV2FixturePreview from "./CharacterV2FixturePreview";
+import { readCharacterOverview } from "./characterOverview";
 
 // Owner design review only. No Character DB/RPC, publish or Knowledge mutation.
 // Global RootLayout supplies the real YunChinese Header, logo, and shared styles.
@@ -13,15 +15,29 @@ export const metadata = {
 export default async function CharacterDetailDesignPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sample?: string }>;
+  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string }>;
 }) {
-  const { sample } = await searchParams;
+  const { sample, contentLang, uiLang } = await searchParams;
+  const initialLanguage = contentLang === "zh" || contentLang === "vi" || contentLang === "en"
+    ? contentLang
+    : uiLang === "en" ? "en" : "vi";
+  const fixture = sample === "dong-v2" ? (await import("./dong-v6.character-v2.fixture.json")).default : undefined;
+  const overview = readCharacterOverview(fixture?.character);
   return (
     <div className={surfaceStyles.surface}>
       <Suspense fallback={null}>
         <VocabularyDetailSearch />
       </Suspense>
-      <CharacterDesignPreview initialSample={sample === "ma" ? "ma" : "dong"} />
+      {fixture && overview ? (
+        <CharacterV2FixturePreview
+          character={fixture.character}
+          sources={fixture.sources.map(({ title, url }) => ({ title, url }))}
+          overview={overview}
+          initialLanguage={initialLanguage}
+        />
+      ) : (
+        <CharacterDesignPreview initialSample={sample === "ma" ? "ma" : "dong"} />
+      )}
     </div>
   );
 }
