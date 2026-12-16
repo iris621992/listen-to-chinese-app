@@ -4,6 +4,7 @@ import { useState } from "react";
 import CharacterOverviewTable, { characterScriptLabel, characterStructureLabel } from "./CharacterOverviewTable";
 import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterLessonLayout";
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
+import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
 import styles from "./CharacterDesignPreview.module.css";
 
@@ -109,10 +110,12 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
     return content.length ? [{ title: titles[locale], content }] : [];
   });
   const notes = texts(writing.guidance, locale);
+  const authoredStrokeTable = notes.some(note => parseVocabularyRichTextBlocks(note).some(block =>
+    block.kind === "table" && block.headers.length === 3 && block.rows.every(row => /^\d+$/u.test(row[0]))));
   const wideOrientations = texts(character.semantic_orientations, locale);
 
   const pinyin = [...new Set(overview.readings.map(reading => reading.pinyin))].join(", ");
-  const hanViet = fixturePreview && locale !== "vi" ? "" : overview.readings.filter(reading => reading.hanViet.length).map(reading =>
+  const hanViet = locale !== "vi" ? "" : overview.readings.filter(reading => reading.hanViet.length).map(reading =>
     overview.readings.length > 1 ? `${reading.pinyin}: ${reading.hanViet.join(", ")}` : reading.hanViet.join(", "),
   ).join(" · ");
   const script = characterScriptLabel(selectedForm.scripts, locale);
@@ -128,7 +131,7 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
     overview: true,
     content: (
       <>
-        <CharacterOverviewTable overview={overview} locale={locale} showHanViet={!fixturePreview || locale === "vi"} />
+        <CharacterOverviewTable overview={overview} locale={locale} showHanViet={locale === "vi"} />
         {wideOrientations.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
         {overview.readings.map(({ pinyin, explanations }, index) => {
           const paragraphs = explanations.flatMap(item => item[locale] ?? []);
@@ -166,7 +169,7 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
   if (code || source || notes.length || strokeTables.length) sections.push({
     id: "writing", label: ui.writing,
     content: (
-      fixturePreview && notes.length > 0 ? (
+      (fixturePreview || authoredStrokeTable) && notes.length > 0 ? (
         notes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)
       ) : <>
         {selectedForm.strokeCount !== null && <p>{ui.count} · <strong>{selectedForm.strokeCount}</strong></p>}

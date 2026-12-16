@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import VocabularyDetailSearch from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSearch";
 import surfaceStyles from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSurface.module.css";
 import CharacterDesignPreview from "./CharacterDesignPreview";
+import CharacterOverviewDraft from "./CharacterOverviewDraft";
 import CharacterV2FixturePreview from "./CharacterV2FixturePreview";
 import { readCharacterOverview } from "./characterOverview";
 
@@ -15,20 +16,25 @@ export const metadata = {
 export default async function CharacterDetailDesignPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string }>;
+  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string; knowledgeLang?: string; handoff?: string; sourceOrigin?: string }>;
 }) {
-  const { sample, contentLang, uiLang } = await searchParams;
+  const { sample, contentLang, uiLang, knowledgeLang, handoff, sourceOrigin } = await searchParams;
   const initialLanguage = contentLang === "zh" || contentLang === "vi" || contentLang === "en"
     ? contentLang
-    : uiLang === "en" ? "en" : "vi";
-  const fixture = sample === "dong-v2" ? (await import("./dong-v6.character-v2.fixture.json")).default : undefined;
+    : knowledgeLang === "zh" ? "zh" : uiLang === "en" ? "en" : "vi";
+  const fixture = sample === "dong-v2" && !handoff && !sourceOrigin
+    ? (await import("./dong-v6.character-v2.fixture.json")).default
+    : undefined;
   const overview = readCharacterOverview(fixture?.character);
   return (
     <div className={surfaceStyles.surface}>
       <Suspense fallback={null}>
         <VocabularyDetailSearch />
       </Suspense>
-      {fixture && overview ? (
+      {handoff || sourceOrigin ? (
+        <CharacterOverviewDraft handoff={typeof handoff === "string" ? handoff : ""}
+          sourceOrigin={typeof sourceOrigin === "string" ? sourceOrigin : ""} initialLanguage={initialLanguage} />
+      ) : fixture && overview ? (
         <CharacterV2FixturePreview
           character={fixture.character}
           sources={fixture.sources.map(({ title, url }) => ({ title, url }))}
