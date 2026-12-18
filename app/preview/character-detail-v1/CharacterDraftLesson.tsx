@@ -5,6 +5,7 @@ import CharacterOverviewTable, { characterScriptLabel, characterStructureLabel }
 import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterLessonLayout";
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
+import { ComponentCards, StrokeTable, YUN8_STROKES, isYun8 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
 import styles from "./CharacterDesignPreview.module.css";
 
@@ -76,8 +77,8 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
   const writing = object(present(profile?.writing).data);
   const standard = object(present(writing.standard).data);
   const code = string(present(writing.stroke_order).value);
-  const strokes = /^[1-5]+$/u.test(code) ? [...code] : [];
-  const strokeNames = [ui.horizontal, ui.vertical, ui.left, ui.dot, ui.turn];
+  const strokes = isYun8(writing) && /^[1-8]+$/u.test(code) ? [...code] : [];
+  const strokeRows = rows(writing.stroke_rows);
   const groups = rows(object(presentation.writing_groups)[string(form?.form_key)]);
   const strokeTables = groups.flatMap((group, index) => {
     const lines = rows(group.rows);
@@ -86,7 +87,7 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
       title: string(object(group.title)[locale]) || `${tableCopy[locale].group} ${index + 1}`,
       lines: lines.map((line, i) => ({
         offset: preceding + i + 1,
-        name: string(object(line.name)[locale]) || strokeNames[Number(strokes[preceding + i]) - 1],
+        name: string(object(line.name)[locale]) || YUN8_STROKES[strokes[preceding + i]]?.[locale] || "",
         description: string(object(line.description)[locale]),
       })),
     }] : [];
@@ -153,12 +154,7 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
       <>
         {selectedForm.components && <p className={styles.structureFormula} lang="zh">{selectedForm.components}</p>}
         {structureNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
-        {components.length > 0 && <ul>{components.map((component, index) => {
-          const analyses = rows(component.functional_analyses).flatMap(item => localized(item, locale) || []);
-          return <li key={index}><strong lang="zh">{string(component.glyph)}</strong>
-            {analyses.map((text, analysisIndex) => <CharacterMarkdown key={analysisIndex} markdown={text} />)}
-          </li>;
-        })}</ul>}
+        <ComponentCards components={components} locale={locale} />
       </>
     ),
   });
@@ -192,14 +188,8 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
             </div>
           </div>
         ))}
-        {!strokeTables.length && strokes.length > 0 && (
-          <div className="character-content-table character-stroke-table">
-            <table>
-              <thead><tr><th scope="col">{ui.order}</th><th scope="col">{ui.stroke}</th></tr></thead>
-              <tbody>{strokes.map((stroke, index) => <tr key={index}>
-                <td>{index + 1}</td><td>{strokeNames[Number(stroke) - 1]}</td></tr>)}</tbody>
-            </table>
-          </div>
+        {!strokeTables.length && (strokes.length > 0 || strokeRows.length > 0) && (
+          <StrokeTable code={strokes.join("")} strokeRows={strokeRows} locale={locale} />
         )}
         {notes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
       </>

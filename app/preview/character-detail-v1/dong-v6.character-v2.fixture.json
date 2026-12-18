@@ -109,9 +109,36 @@
                   "localizations": {
                     "vi": "**Tâm đứng (忄)** là dạng của **心** (tâm, trái tim) thường gặp ở bên trái chữ Hán. Ngoài nghĩa là trái tim, **心** còn xuất hiện trong nhiều chữ liên quan đến cảm xúc, suy nghĩ và nhận thức.\n\nTheo *Đại điển nguồn gốc và diễn biến chữ Hán* (《汉字源流大典》) và *Cơ sở dữ liệu đa chức năng về chữ Hán* (《漢語多功能字庫》), trong chữ **懂**, **忄** gợi nghĩa, còn **董** gợi âm. Hiểu một lời nói hay một sự việc là hoạt động nhận thức. Vì vậy, tâm đứng (**忄**) gợi được nghĩa “hiểu” của chữ **懂**.",
                     "en": "**忄** is a left-side form of **心**, meaning **heart**. It is often called the *vertical-heart component*. In Chinese characters, 心 can also be associated with feelings, thinking, and mental activity.\n\nBoth the *Hanzi Yuanliu Dadian* (《汉字源流大典》, a dictionary of character origins) and the Chinese University of Hong Kong's *Multi-function Chinese Character Database* (《漢語多功能字庫》) identify **忄** as the meaning component of **懂** and **董** as the sound component. The heart component points to the meaning of understanding, which is a mental activity."
-                  }
+                  },
+                  "examples": [
+                    {
+                      "from": {
+                        "text": "心",
+                        "pinyin": "xīn"
+                      },
+                      "to": {
+                        "text": "懂",
+                        "pinyin": "dǒng"
+                      },
+                      "note": {
+                        "canonical_zh": "心→忄",
+                        "localizations": {
+                          "vi": "Tâm → dạng đứng 忄 bên trái",
+                          "en": "心 becomes 忄 on the left"
+                        }
+                      }
+                    }
+                  ]
                 }
-              ]
+              ],
+              "stroke_count": 3,
+              "display_name": {
+                "canonical_zh": "竖心旁",
+                "localizations": {
+                  "vi": "Bộ tâm đứng",
+                  "en": "Heart radical (vertical)"
+                }
+              }
             },
             {
               "glyph": "董",
@@ -136,7 +163,15 @@
                     "en": "Both **董** and **懂** are pronounced **dǒng** in modern Standard Mandarin. They have the same initial, final, and tone:\n\n**董 dǒng → 懂 dǒng**\n\n**董 is the phonetic component** of 懂. Other characters containing 董 do not necessarily have the same pronunciation."
                   }
                 }
-              ]
+              ],
+              "stroke_count": 12,
+              "display_name": {
+                "canonical_zh": "董",
+                "localizations": {
+                  "vi": "Chữ 董 (gợi âm)",
+                  "en": "董 (sound cue)"
+                }
+              }
             }
           ]
         },
@@ -146,9 +181,10 @@
             "standard": {
               "state": "pending"
             },
+            "stroke_code_system": "yun8",
             "stroke_order": {
               "state": "present",
-              "value": "442122312511211"
+              "value": "332122512811211"
             },
             "guidance": {
               "state": "present",
