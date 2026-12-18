@@ -133,3 +133,11 @@ test("Family menu checkbox remains compact despite global 44px input minimum", a
   assert.match(css, /overflow-y: auto;/u);
   assert.match(css, /max-height: min\(200px, 47dvh\)/u);
 });
+
+test("search result cards use the shared part-of-speech labels, never a local subset", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const page = await readFile(new URL("../../app/knowledge/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /import \{ posLabel \} from "@\/lib\/vocabularyPosLabels";/);
+  assert.match(page, /posLabel\(item\.partOfSpeechCode, interfaceLocale\.code\)/);
+  assert.doesNotMatch(page, /const POS_LABELS/);
+});

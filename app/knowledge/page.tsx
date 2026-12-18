@@ -4,6 +4,7 @@ import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { searchPublishedCharacters } from "@/lib/publishedCharacters";
 import { loadVocabularySearch, normalizeSearchBy } from "@/lib/vocabularySearch";
+import { posLabel } from "@/lib/vocabularyPosLabels";
 import VocabularySearchForm from "./vocabulary/VocabularySearchForm";
 import styles from "./vocabulary/VocabularySearch.module.css";
 
@@ -194,18 +195,6 @@ const LABELS: Record<string, Labels> = {
 };
 
 const labelFor = (localeCode: string) => LABELS[localeCode] ?? LABELS.en;
-
-const POS_LABELS: Record<string, Record<string, string>> = {
-  noun: { en: "Noun", vi: "Danh từ", ar: "اسم" },
-  verb: { en: "Verb", vi: "Động từ", ar: "فعل" },
-  adjective: { en: "Adjective", vi: "Tính từ", ar: "صفة" },
-  adverb: { en: "Adverb", vi: "Phó từ", ar: "حال" },
-  pronoun: { en: "Pronoun", vi: "Đại từ", ar: "ضمير" },
-  preposition: { en: "Preposition", vi: "Giới từ", ar: "حرف جر" },
-  conjunction: { en: "Conjunction", vi: "Liên từ", ar: "أداة ربط" },
-  particle: { en: "Particle", vi: "Trợ từ", ar: "أداة" },
-  measure_word: { en: "Measure word", vi: "Lượng từ", ar: "كلمة قياس" },
-};
 
 const normalizeFamilies = (value: string | string[] | undefined) => {
   const values = Array.isArray(value) ? value : value ? [value] : [];
@@ -445,9 +434,7 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
                             {item.partOfSpeechCode ? (
                               <div className={styles.resultMeta}>
                                 <span className={styles.tag}>
-                                  {POS_LABELS[item.partOfSpeechCode]?.[interfaceLocale.code]
-                                    ?? POS_LABELS[item.partOfSpeechCode]?.en
-                                    ?? item.partOfSpeechCode}
+                                  {posLabel(item.partOfSpeechCode, interfaceLocale.code)}
                                 </span>
                               </div>
                             ) : null}
