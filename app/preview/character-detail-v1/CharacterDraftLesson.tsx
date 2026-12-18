@@ -5,7 +5,7 @@ import CharacterOverviewTable, { characterScriptLabel, characterStructureLabel }
 import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterLessonLayout";
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
-import { ComponentCards, StrokeTable, YUN8_STROKES, isYun8 } from "./CharacterPresentation";
+import { ComponentCards, ConfusableTable, FormulaLine, MeaningDiagram, StrokeTable, YUN8_STROKES, isYun8, type VocabularyLinks } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
 import styles from "./CharacterDesignPreview.module.css";
 
@@ -55,7 +55,8 @@ function externalSource(value: unknown) {
   } catch { return null; }
 }
 
-export default function CharacterDraftLesson({ draft, overview, locale, onLocaleChange, characterCatalogHref, fixturePreview = false }: {
+export default function CharacterDraftLesson({ draft, overview, locale, onLocaleChange, characterCatalogHref, fixturePreview = false, vocabularyLinks }: {
+  vocabularyLinks?: VocabularyLinks;
   draft: Record<string, unknown>;
   overview: CharacterOverview;
   locale: OverviewLocale;
@@ -153,14 +154,18 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
     content: (
       <>
         {selectedForm.components && <p className={styles.structureFormula} lang="zh">{selectedForm.components}</p>}
+        <FormulaLine glyph={selectedForm.glyph} components={components} locale={locale} />
         {structureNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
         <ComponentCards components={components} locale={locale} />
       </>
     ),
   });
-  if (distinctions.length) sections.push({
+  if (distinctions.length || relations.some(relation => relation.contrast)) sections.push({
     id: "confusables", label: ui.confusables,
-    content: distinctions.map((note, index) => <CharacterMarkdown key={index} markdown={note} />),
+    content: <>
+      <ConfusableTable relations={relations} locale={locale} links={vocabularyLinks} />
+      {distinctions.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+    </>,
   });
   if (code || source || notes.length || strokeTables.length) sections.push({
     id: "writing", label: ui.writing,
@@ -195,12 +200,15 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
       </>
     ),
   });
-  if (deep.length) sections.push({
+  const development = rows(present(history.semantic_development).items);
+  const meaningDiagram = <MeaningDiagram development={development} locale={locale} links={vocabularyLinks}
+    orientations={rows(present(character.semantic_orientations).items)} relations={relations} />;
+  if (deep.length || development.length) sections.push({
     id: "history", label: ui.history, collapsed: true,
-    content: deep.map(({ title, content }) => (
+    content: <>{meaningDiagram}{deep.map(({ title, content }) => (
       <div key={title}><h3>{title}</h3>{content.map((note, index) =>
         <CharacterMarkdown key={index} markdown={note} />)}</div>
-    )),
+    ))}</>,
   });
   const relatedMarkdown = string(object(presentation.related_markdown)[locale]);
   const related = relatedMarkdown ? [] : relations.flatMap((relation, index) => {

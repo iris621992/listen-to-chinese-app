@@ -11,3 +11,12 @@
 .examples em { flex-basis: 100%; font-style: normal; font-size: 14px; color: #5f6259; }
 .examples small { font-size: 13px; color: #737970; }
 .arrow { color: #8d5839; }
+.formula { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 6px 0 12px; padding: 7px 14px; border: 1px solid #dce5d8; border-radius: 9px; background: #f1f5ee; color: #3c553e; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 23px; }
+.formula sub { font-size: 13px; color: #737970; margin-left: 2px; }
+.diagram { margin: 14px 0; padding: 14px 16px; border: 1px solid #e0e6dc; border-radius: 12px; background: #fbfcf9; }
+.center { padding: 10px 14px; border-radius: 10px; background: #eef3ed; line-height: 1.65; }
+.center small { display: block; margin-bottom: 4px; color: #405244; font-weight: 650; }
+.branches { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.branches li { display: grid; grid-template-columns: 1.5rem 1fr; column-gap: 6px; padding: 8px 12px; border: 1px solid #e7e1d7; border-radius: 10px; background: #fff; line-height: 1.65; }
+.branches li small { grid-column: 2; color: #5f6259; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 15px; }
+.diagram figcaption { margin-top: 10px; color: #737970; font-size: 13px; }

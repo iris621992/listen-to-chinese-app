@@ -37,6 +37,7 @@ export default async function CharacterDetailDesignPreviewPage({
       ) : fixture && overview ? (
         <CharacterV2FixturePreview
           character={fixture.character}
+          relations={"relations" in fixture && Array.isArray(fixture.relations) ? fixture.relations : []}
           sources={fixture.sources.map(({ title, url }) => ({ title, url }))}
           overview={overview}
           initialLanguage={initialLanguage}

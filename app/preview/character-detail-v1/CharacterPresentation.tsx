@@ -105,3 +105,94 @@ export function StrokeTable({ code, strokeRows, locale }: { code: string; stroke
 
 export const isYun8 = (writing: Row) =>
   string(writing.stroke_code_system) === "yun8";
+
+const copy2 = {
+  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ tiêu biểu", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },
+  zh: { character: "字", feature: "区别", words: "代表词", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", formula: "构形公式" },
+  en: { character: "Character", feature: "How to tell apart", words: "Representative words", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", formula: "Formula" },
+};
+
+// "清 = 氵(3) + 青(8)" from the components that carry a stroke count.
+export function FormulaLine({ glyph, components, locale }: { glyph: string; components: Row[]; locale: OverviewLocale }) {
+  const parts = components.filter(component => string(component.glyph) && typeof component.stroke_count === "number");
+  if (!glyph || parts.length < 2 || parts.length !== components.length) return null;
+  return (
+    <p className={styles.formula} lang="zh" aria-label={copy2[locale].formula}>
+      <b>{glyph}</b> = {parts.map((part, index) => <span key={index}>
+        {index > 0 && " + "}{string(part.glyph)}<sub>{String(part.stroke_count)}</sub></span>)}
+    </p>
+  );
+}
+
+// A word is a link only when its Vocabulary page is known; otherwise plain text.
+export type VocabularyLinks = Record<string, string>;
+
+function wordOf(relation: Row | undefined) {
+  const ref = object(relation?.target_ref);
+  return string(object(ref.target_descriptor).lookup_text);
+}
+
+function Word({ text, links }: { text: string; links?: VocabularyLinks }) {
+  const href = links?.[text];
+  return href ? <a lang="zh" href={href}>{text}</a> : <span lang="zh">{text}</span>;
+}
+
+export function ConfusableTable({ relations, locale, links }: { relations: Row[]; locale: OverviewLocale; links?: VocabularyLinks }) {
+  const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
+  const lines = relations.filter(relation => relation.contrast).map(relation => {
+    const contrast = object(relation.contrast);
+    return {
+      glyph: wordOf(relation),
+      feature: text(contrast.distinguishing_feature, locale),
+      examples: (Array.isArray(contrast.example_relation_refs) ? contrast.example_relation_refs : [])
+        .map(key => wordOf(byKey.get(string(key)))).filter(Boolean),
+    };
+  }).filter(line => line.glyph && line.feature);
+  if (!lines.length) return null;
+  const ui = copy2[locale];
+  return (
+    <div className="character-content-table">
+      <table>
+        <thead><tr><th scope="col">{ui.character}</th><th scope="col">{ui.feature}</th><th scope="col">{ui.words}</th></tr></thead>
+        <tbody>{lines.map((line, index) => <tr key={index}>
+          <th scope="row" lang="zh">{line.glyph}</th>
+          <td><CharacterMarkdownInline text={line.feature} /></td>
+          <td>{line.examples.map((word, wordIndex) => <span key={wordIndex}>
+            {wordIndex > 0 && "、"}<Word text={word} links={links} /></span>)}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+// Meaning-extension diagram: a centre meaning and its branches, from structured keys only.
+export function MeaningDiagram({ development, orientations, relations, locale, links }: {
+  development: Row[]; orientations: Row[]; relations: Row[]; locale: OverviewLocale; links?: VocabularyLinks;
+}) {
+  const orientationByKey = new Map(orientations.map(item => [string(item.orientation_key), item]));
+  const relationByKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
+  const ui = copy2[locale];
+  const diagrams = development.map(item => {
+    const center = orientationByKey.get(string(item.center_orientation_key));
+    const branches = (Array.isArray(item.branches) ? item.branches : [])
+      .map(key => orientationByKey.get(string(key))).filter((branch): branch is Row => Boolean(branch));
+    return { item, center, branches };
+  }).filter(({ center, branches }) => center && branches.length);
+  if (!diagrams.length) return null;
+  const wordsOf = (orientation: Row) => (Array.isArray(orientation.representative_relation_refs) ? orientation.representative_relation_refs : [])
+    .map(key => wordOf(relationByKey.get(string(key)))).filter(Boolean);
+  return <>{diagrams.map(({ item, center, branches }, index) => (
+    <figure key={index} className={styles.diagram}>
+      <div className={styles.center}><small>{ui.center}</small><CharacterMarkdownInline text={text(center, locale)} /></div>
+      <ul className={styles.branches}>{branches.map((branch, branchIndex) => (
+        <li key={branchIndex}>
+          <span aria-hidden="true" className={styles.arrow}>↓</span>
+          <CharacterMarkdownInline text={text(branch, locale)} />
+          {wordsOf(branch).length > 0 && <small>{wordsOf(branch).map((word, wordIndex) => <span key={wordIndex}>
+            {wordIndex > 0 && "、"}<Word text={word} links={links} /></span>)}</small>}
+        </li>
+      ))}</ul>
+      <figcaption>{string(item.order_basis) === "documented_chronology" ? ui.chronology : ui.memory}</figcaption>
+    </figure>
+  ))}</>;
+}
