@@ -31,12 +31,12 @@
     "test:saved-vocabulary-ui": "node --test scripts/verification/learner-saved-vocabulary-ui-v1.test.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.0",
     "@supabase/supabase-js": "2.108.2",
     "hanzi-writer": "3.7.3",
-    "next": "16.4.3",
+    "next": "16.5.3",
     "react": "19.2.7",
-    "react-dom": "19.2.7",
-    "@supabase/ssr": "0.12.0"
+    "react-dom": "19.2.7"
   },
   "overrides": {
     "cross-spawn": "7.1.2"
