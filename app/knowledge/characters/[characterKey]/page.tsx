@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import VocabularyDetailSearch from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSearch";
 import surface from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSurface.module.css";
 import { readCharacterOverview } from "@/app/preview/character-detail-v1/characterOverview";
+import { loadCharacterVocabularyLinks } from "@/lib/characterVocabularyLinks";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { readPublishedCharacter } from "@/lib/publishedCharacters";
 import PublishedCharacterLesson from "./PublishedCharacterLesson";
@@ -19,10 +20,15 @@ export default async function CharacterPage({ params, searchParams }: {
   if (!publication || !overview) notFound();
   const requested = query.contentLang ?? query.knowledgeLang ?? query.uiLang ?? query.lang;
   const language = requested === "en" || requested === "zh" ? requested : "vi";
-  const catalog = new URLSearchParams({ ...preservedLearnerContextQuery(query), family: "characters" });
+  const learnerContext = preservedLearnerContextQuery(query);
+  const vocabularyLinks = await loadCharacterVocabularyLinks({
+    glyphs: overview.forms.map(form => form.glyph), relations: publication.lesson.relations,
+    locale: language, query: learnerContext,
+  });
+  const catalog = new URLSearchParams({ ...learnerContext, family: "characters" });
   return <div className={surface.surface} data-character-revision={publication.revision}>
     <Suspense fallback={null}><VocabularyDetailSearch /></Suspense>
-    <PublishedCharacterLesson lesson={publication.lesson} overview={overview} initialLanguage={language}
+    <PublishedCharacterLesson lesson={publication.lesson} overview={overview} initialLanguage={language} vocabularyLinks={vocabularyLinks}
       catalogHref={`/knowledge?${catalog}`} />
   </div>;
 }

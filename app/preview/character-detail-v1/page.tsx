@@ -4,6 +4,7 @@ import surfaceStyles from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetai
 import CharacterDesignPreview from "./CharacterDesignPreview";
 import CharacterOverviewDraft from "./CharacterOverviewDraft";
 import CharacterV2FixturePreview from "./CharacterV2FixturePreview";
+import { loadCharacterVocabularyLinks } from "@/lib/characterVocabularyLinks";
 import { readCharacterOverview } from "./characterOverview";
 
 // Owner design review only. No Character DB/RPC, publish or Knowledge mutation.
@@ -28,6 +29,10 @@ export default async function CharacterDetailDesignPreviewPage({
       ? (await import("./qing-demo.character-v2.fixture.json")).default
       : undefined;
   const overview = readCharacterOverview(fixture?.character);
+  const relations = fixture && "relations" in fixture && Array.isArray(fixture.relations) ? fixture.relations : [];
+  const vocabularyLinks = overview
+    ? await loadCharacterVocabularyLinks({ glyphs: overview.forms.map(form => form.glyph), relations, locale: initialLanguage })
+    : undefined;
   return (
     <div className={surfaceStyles.surface}>
       <Suspense fallback={null}>
@@ -39,7 +44,8 @@ export default async function CharacterDetailDesignPreviewPage({
       ) : fixture && overview ? (
         <CharacterV2FixturePreview
           character={fixture.character}
-          relations={"relations" in fixture && Array.isArray(fixture.relations) ? fixture.relations : []}
+          relations={relations}
+          vocabularyLinks={vocabularyLinks}
           sources={fixture.sources.map(({ title, url }) => ({ title, url }))}
           overview={overview}
           initialLanguage={initialLanguage}
