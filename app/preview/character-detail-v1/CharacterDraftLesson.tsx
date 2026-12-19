@@ -10,6 +10,7 @@ import {
   StrokeTable, WordTable, YUN8_STROKES, isYun8, representativeWords, type VocabularyLinks,
 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
+import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
 
 const copy = {
@@ -70,15 +71,14 @@ function externalSource(value: unknown) {
   } catch { return null; }
 }
 
-export default function CharacterDraftLesson({ draft, overview, locale, onLocaleChange, characterCatalogHref, fixturePreview = false, vocabularyLinks }: {
+export default function CharacterDraftLesson({ draft, overview, characterCatalogHref, fixturePreview = false, vocabularyLinks }: {
   vocabularyLinks?: VocabularyLinks;
   draft: Record<string, unknown>;
   overview: CharacterOverview;
-  locale: OverviewLocale;
-  onLocaleChange: (locale: OverviewLocale) => void;
   characterCatalogHref?: string;
   fixturePreview?: boolean;
 }) {
+  const { user: userLanguage, active: locale, select: onLanguageSelect } = useCharacterContentLanguage();
   const ui = copy[locale];
   const character = object(draft.character);
   const presentation = object(draft.draft_presentation);
@@ -286,7 +286,8 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
       cue={!showingReview && cue ? <CharacterMarkdownInline text={cue} /> : undefined}
       review={showingReview ? "Thông số đầu bài từ Character v2" : undefined}
       locale={locale}
-      onLocaleChange={onLocaleChange}
+      userLanguage={userLanguage}
+      onLanguageSelect={onLanguageSelect}
       sections={showingReview ? characterLearnerReviewSections(reviewMarkdown, ui.overview) : sections}
       writingFormLabel={characterScriptLabel(selectedForm.scripts, "vi")}
       facts={[

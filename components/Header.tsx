@@ -340,11 +340,14 @@ function LocalizedHeader() {
     const isVocabularyDraftPreview = pathParts.length === 3
       && pathParts[1] === "preview"
       && pathParts[2] === "vocabulary";
+    const isCharacterDraftPreview = pathParts.length === 3
+      && pathParts[1] === "preview"
+      && pathParts[2] === "character-detail-v1";
     const nextSearchParams = new URLSearchParams(searchParams.toString());
     nextSearchParams.set(INTERFACE_LOCALE_PARAM, nextInterfaceLocaleCode);
     nextSearchParams.set("lang", nextInterfaceLocaleCode);
     if (
-      !(pathname.startsWith("/knowledge") || isVocabularyDraftPreview)
+      !(pathname.startsWith("/knowledge") || isVocabularyDraftPreview || isCharacterDraftPreview)
       || !isKnowledgeLanguageValue(nextSearchParams.get(KNOWLEDGE_LANGUAGE_PARAM))
     ) {
       nextSearchParams.delete(KNOWLEDGE_LANGUAGE_PARAM);
@@ -359,11 +362,16 @@ function LocalizedHeader() {
       && pathParts[1] === "knowledge"
       && pathParts[2] === "vocabulary"
       && /^vocab_[a-f0-9]{64}$/u.test(pathParts[3]);
+    const isCharacterDetail = pathParts.length === 4
+      && pathParts[1] === "knowledge"
+      && pathParts[2] === "characters";
     const isViEnSwitch =
       (interfaceLocale.code === "vi" || interfaceLocale.code === "en")
       && (nextInterfaceLocaleCode === "vi" || nextInterfaceLocaleCode === "en");
     if ((isVocabularyDetail || isVocabularyDraftPreview) && isViEnSwitch) {
       window.dispatchEvent(new Event(VOCABULARY_LOCALE_CHANGE_EVENT));
+      router.push(`${destination}${window.location.hash}`, { scroll: false });
+    } else if ((isCharacterDetail || isCharacterDraftPreview) && isViEnSwitch) {
       router.push(`${destination}${window.location.hash}`, { scroll: false });
     } else {
       router.push(destination);
