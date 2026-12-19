@@ -114,3 +114,11 @@
   }
 }
 .chineseContent:lang(vi),.chineseContent:lang(en),.captionChinese:lang(vi),.captionChinese:lang(en),.recognitionCue p:lang(vi),.recognitionCue p:lang(en){font-family:inherit}
+
+/* Two-way language switch, also in the compact bar; the first fact row keeps its label column. */
+.languageChoice button{font:inherit;font-size:15px;font-weight:620;cursor:pointer}
+.languageChoice button[aria-pressed="true"]{font-weight:720}
+.languageChoice button:focus-visible{outline:3px solid rgba(89,106,78,.24);outline-offset:2px}
+.compactTopRow .languageChoice{flex:0 0 auto;padding:2px}
+.compactTopRow .languageChoice button{min-height:30px;padding:2px 9px}
+.rightRail div.factLine{display:grid}

@@ -5,24 +5,27 @@ import CharacterDesignPreview from "./CharacterDesignPreview";
 import CharacterOverviewDraft from "./CharacterOverviewDraft";
 import CharacterV2FixturePreview from "./CharacterV2FixturePreview";
 import { loadCharacterVocabularyLinks } from "@/lib/characterVocabularyLinks";
+import { resolveCharacterContentLanguage } from "@/lib/characterContentLanguage";
+import { characterFrameLabels } from "./characterFrameLabels";
 import { readCharacterOverview } from "./characterOverview";
 
 // Owner design review only. No Character DB/RPC, publish or Knowledge mutation.
 // Global RootLayout supplies the real YunChinese Header, logo, and shared styles.
-export const metadata = {
-  title: "Xem trước Hán tự | YunChinese",
-  robots: { index: false, follow: false },
+type PageProps = {
+  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string; lang?: string; knowledgeLang?: string; handoff?: string; sourceOrigin?: string }>;
 };
 
-export default async function CharacterDetailDesignPreviewPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string; knowledgeLang?: string; handoff?: string; sourceOrigin?: string }>;
-}) {
-  const { sample, contentLang, uiLang, knowledgeLang, handoff, sourceOrigin } = await searchParams;
-  const initialLanguage = contentLang === "zh" || contentLang === "vi" || contentLang === "en"
-    ? contentLang
-    : knowledgeLang === "zh" ? "zh" : uiLang === "en" ? "en" : "vi";
+export async function generateMetadata({ searchParams }: PageProps) {
+  const { user } = resolveCharacterContentLanguage(await searchParams);
+  return {
+    title: `${characterFrameLabels(user).previewTitle} | YunChinese`,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function CharacterDetailDesignPreviewPage({ searchParams }: PageProps) {
+  const { sample, contentLang, uiLang, lang, knowledgeLang, handoff, sourceOrigin } = await searchParams;
+  const language = resolveCharacterContentLanguage({ uiLang, lang, contentLang, knowledgeLang }).active;
   const fixture = sample === "dong-v2" && !handoff && !sourceOrigin
     ? (await import("./dong-v6.character-v2.fixture.json")).default
     : sample === "qing-v2" && !handoff && !sourceOrigin
@@ -31,7 +34,7 @@ export default async function CharacterDetailDesignPreviewPage({
   const overview = readCharacterOverview(fixture?.character);
   const relations = fixture && "relations" in fixture && Array.isArray(fixture.relations) ? fixture.relations : [];
   const vocabularyLinks = overview
-    ? await loadCharacterVocabularyLinks({ glyphs: overview.forms.map(form => form.glyph), relations, locale: initialLanguage })
+    ? await loadCharacterVocabularyLinks({ glyphs: overview.forms.map(form => form.glyph), relations, locale: language })
     : undefined;
   return (
     <div className={surfaceStyles.surface}>
@@ -40,7 +43,7 @@ export default async function CharacterDetailDesignPreviewPage({
       </Suspense>
       {handoff || sourceOrigin ? (
         <CharacterOverviewDraft handoff={typeof handoff === "string" ? handoff : ""}
-          sourceOrigin={typeof sourceOrigin === "string" ? sourceOrigin : ""} initialLanguage={initialLanguage} />
+          sourceOrigin={typeof sourceOrigin === "string" ? sourceOrigin : ""} />
       ) : fixture && overview ? (
         <CharacterV2FixturePreview
           character={fixture.character}
@@ -48,7 +51,6 @@ export default async function CharacterDetailDesignPreviewPage({
           vocabularyLinks={vocabularyLinks}
           sources={fixture.sources.map(({ title, url }) => ({ title, url }))}
           overview={overview}
-          initialLanguage={initialLanguage}
         />
       ) : (
         <CharacterDesignPreview initialSample={sample === "ma" ? "ma" : "dong"} />

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { readCharacterOverview, type CharacterOverview, type OverviewLocale } from "./characterOverview";
+import { readCharacterOverview, type CharacterOverview } from "./characterOverview";
 import CharacterDraftLesson from "./CharacterDraftLesson";
+import { characterFrameLabels } from "./characterFrameLabels";
+import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
 
 const TIMEOUT_MS = 12000;
@@ -15,14 +17,13 @@ function trustedAdminOrigin(origin: string) {
     || (process.env.NODE_ENV === "development" && origin === "http://127.0.0.1:3087");
 }
 
-export default function CharacterOverviewDraft({ handoff, sourceOrigin, initialLanguage }: {
+export default function CharacterOverviewDraft({ handoff, sourceOrigin }: {
   handoff: string;
   sourceOrigin: string;
-  initialLanguage: OverviewLocale;
 }) {
   const [lesson, setLesson] = useState<{ draft: Record<string, unknown>; overview: CharacterOverview } | null>(null);
   const [failed, setFailed] = useState(false);
-  const [locale, setLocale] = useState<OverviewLocale>(initialLanguage);
+  const frame = characterFrameLabels(useCharacterContentLanguage().user);
   const valid = HANDOFF.test(handoff) && trustedAdminOrigin(sourceOrigin);
 
   useEffect(() => {
@@ -56,14 +57,13 @@ export default function CharacterOverviewDraft({ handoff, sourceOrigin, initialL
   }, [handoff, sourceOrigin, valid]);
 
   if (lesson && !failed) {
-    return <CharacterDraftLesson draft={lesson.draft} overview={lesson.overview} locale={locale} onLocaleChange={setLocale} />;
+    return <CharacterDraftLesson draft={lesson.draft} overview={lesson.overview} />;
   }
 
   return (
     <main className={styles.page}>
       <p className={styles.panel} role={failed || !valid ? "alert" : "status"}>
-        {failed || !valid ? "Không mở được bản xem trước. Hãy mở lại từ Admin Hán tự."
-          : "Đang nhận bản nháp từ Admin…"}
+        {failed || !valid ? frame.previewFailed : frame.previewLoading}
       </p>
     </main>
   );

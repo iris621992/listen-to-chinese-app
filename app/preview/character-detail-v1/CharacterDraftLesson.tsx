@@ -10,6 +10,8 @@ import {
   StrokeTable, WordTable, YUN8_STROKES, isYun8, representativeWords, type VocabularyLinks,
 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
+import { characterFrameLabels } from "./characterFrameLabels";
+import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
 
 const copy = {
@@ -70,15 +72,15 @@ function externalSource(value: unknown) {
   } catch { return null; }
 }
 
-export default function CharacterDraftLesson({ draft, overview, locale, onLocaleChange, characterCatalogHref, fixturePreview = false, vocabularyLinks }: {
+export default function CharacterDraftLesson({ draft, overview, characterCatalogHref, fixturePreview = false, vocabularyLinks }: {
   vocabularyLinks?: VocabularyLinks;
   draft: Record<string, unknown>;
   overview: CharacterOverview;
-  locale: OverviewLocale;
-  onLocaleChange: (locale: OverviewLocale) => void;
   characterCatalogHref?: string;
   fixturePreview?: boolean;
 }) {
+  const { user: userLanguage, active: locale, select: onLanguageSelect, knowledgeHref } = useCharacterContentLanguage();
+  const frame = characterFrameLabels(userLanguage);
   const ui = copy[locale];
   const character = object(draft.character);
   const presentation = object(draft.draft_presentation);
@@ -147,7 +149,6 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
     overview.readings.length > 1 ? `${reading.pinyin}: ${reading.hanViet.join(", ")}` : reading.hanViet.join(", "),
   ).join(" · ");
   const script = characterScriptLabel(selectedForm.scripts, locale);
-  const structureLabel = characterStructureLabel(selectedForm, locale);
   const summary = wideOrientations[0] || overview.readings.flatMap(reading =>
     reading.explanations.flatMap(explanation => explanation[locale] || []),
   )[0];
@@ -264,12 +265,13 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
   return (
     <CharacterLessonLayout
       key={showingReview ? "learner-review" : "knowledge"}
-      banner={fixturePreview ? "Preview · Character JSON v2" : characterCatalogHref ? undefined : showingReview ? "Bản xem trước toàn văn từ Admin" : "Bản xem trước từ Admin"}
+      banner={fixturePreview ? "Preview · Character JSON v2" : characterCatalogHref ? undefined : showingReview ? frame.adminFullTextPreview : frame.adminPreview}
+      knowledgeHref={knowledgeHref}
       characterCatalogHref={characterCatalogHref}
       bannerActions={Object.keys(reviewText).length > 0 && (
-        <div className={styles.switcher} role="group" aria-label="Nguồn nội dung xem trước">
-          <button type="button" aria-pressed={showingReview} onClick={() => setView("review")}>Toàn văn đính kèm</button>
-          <button type="button" aria-pressed={!showingReview} onClick={() => setView("knowledge")}>Dữ liệu Character v2</button>
+        <div className={styles.switcher} role="group" aria-label={frame.previewSource}>
+          <button type="button" aria-pressed={showingReview} onClick={() => setView("review")}>{frame.fullText}</button>
+          <button type="button" aria-pressed={!showingReview} onClick={() => setView("knowledge")}>{frame.structuredData}</button>
         </div>
       )}
       activeGlyph={selectedForm.glyph}
@@ -284,17 +286,18 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
         : script && <span>{script}</span>}
       summary={!showingReview && !wideOrientations.length && summary ? <CharacterMarkdownInline text={summary} /> : undefined}
       cue={!showingReview && cue ? <CharacterMarkdownInline text={cue} /> : undefined}
-      review={showingReview ? "Thông số đầu bài từ Character v2" : undefined}
+      review={showingReview ? frame.reviewNote : undefined}
       locale={locale}
-      onLocaleChange={onLocaleChange}
+      userLanguage={userLanguage}
+      onLanguageSelect={onLanguageSelect}
       sections={showingReview ? characterLearnerReviewSections(reviewMarkdown, ui.overview) : sections}
-      writingFormLabel={characterScriptLabel(selectedForm.scripts, "vi")}
+      writingFormLabel={characterScriptLabel(selectedForm.scripts, userLanguage)}
       facts={[
-        { label: "Pinyin", value: pinyin },
-        { label: "Hán Việt", value: hanViet },
-        { label: "Kết cấu", value: [structureLabel, selectedForm.components].filter(Boolean).join(" · ") },
-        { label: "Bộ thủ", value: selectedForm.radical },
-        { label: "Số nét", value: selectedForm.strokeCount },
+        { label: frame.pinyin, value: pinyin },
+        { label: frame.hanViet, value: hanViet },
+        { label: frame.structure, value: [characterStructureLabel(selectedForm, userLanguage), selectedForm.components].filter(Boolean).join(" · ") },
+        { label: frame.radical, value: selectedForm.radical },
+        { label: frame.strokes, value: selectedForm.strokeCount },
       ]}
     />
   );
