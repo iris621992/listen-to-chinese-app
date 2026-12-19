@@ -24,7 +24,9 @@ export default async function CharacterDetailDesignPreviewPage({
     : knowledgeLang === "zh" ? "zh" : uiLang === "en" ? "en" : "vi";
   const fixture = sample === "dong-v2" && !handoff && !sourceOrigin
     ? (await import("./dong-v6.character-v2.fixture.json")).default
-    : undefined;
+    : sample === "qing-v2" && !handoff && !sourceOrigin
+      ? (await import("./qing-demo.character-v2.fixture.json")).default
+      : undefined;
   const overview = readCharacterOverview(fixture?.character);
   return (
     <div className={surfaceStyles.surface}>

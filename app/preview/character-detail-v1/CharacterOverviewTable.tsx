@@ -15,6 +15,17 @@ const structures: Record<string, readonly [string, string, string]> = {
   semi_enclosure: ["Bao quanh một phần", "半包围结构", "Partial enclosure"],
 };
 
+const outsideLabel = { vi: "Số nét ngoài bộ", zh: "部外笔画", en: "Strokes outside the radical" };
+
+const toneCopy = {
+  vi: { label: "Thanh điệu", names: ["Thanh nhẹ", "Thanh 1", "Thanh 2", "Thanh 3", "Thanh 4"] },
+  zh: { label: "声调", names: ["轻声", "第一声", "第二声", "第三声", "第四声"] },
+  en: { label: "Tone", names: ["Neutral tone", "First tone", "Second tone", "Third tone", "Fourth tone"] },
+};
+// The tone mark is a combining accent once the pinyin is decomposed.
+const toneOf = (pinyin: string) => "\u0304\u0301\u030c\u0300".indexOf(
+  pinyin.normalize("NFD").match(/[\u0304\u0301\u030c\u0300]/u)?.[0] ?? "x") + 1;
+
 type OverviewForm = CharacterOverview["forms"][number];
 
 export function characterScriptLabel(scripts: string[], locale: OverviewLocale) {
@@ -28,7 +39,8 @@ export function characterStructureLabel(form: OverviewForm, locale: OverviewLoca
   return (form.structureCode ? structures[form.structureCode]?.[index] : undefined) ?? form.structureLabel;
 }
 
-export default function CharacterOverviewTable({ overview, locale, words, strokeNote, showHanViet = true }: {
+export default function CharacterOverviewTable({ overview, locale, words, strokeNote, showHanViet = true, outsideRadical = null }: {
+  outsideRadical?: number | null;
   overview: CharacterOverview;
   locale: OverviewLocale;
   words?: readonly string[];
@@ -44,6 +56,7 @@ export default function CharacterOverviewTable({ overview, locale, words, stroke
   }).join(" · ");
   const sharedRows = [
     { label: ui.pinyin, value: [...new Set(readings.map(reading => reading.pinyin))].join(", ") },
+    { label: toneCopy[locale].label, value: [...new Set(readings.map(reading => toneCopy[locale].names[toneOf(reading.pinyin)]))].join(", ") },
     { label: ui.hanViet, value: showHanViet ? hanViet : "" },
   ];
   const formRows = [
@@ -81,6 +94,9 @@ export default function CharacterOverviewTable({ overview, locale, words, stroke
           {sharedRows.filter(row => row.value).map(({ label, value }) => (
             <tr key={label}><th scope="row">{label}</th><td colSpan={forms.length}>{value}</td></tr>
           ))}
+          {outsideRadical !== null && (
+            <tr><th scope="row">{outsideLabel[locale]}</th><td colSpan={forms.length}>{outsideRadical}</td></tr>
+          )}
           {words && words.length > 0 && (
             <tr><th scope="row">{ui.words}</th><td colSpan={forms.length} lang="zh">{words.join(" · ")}</td></tr>
           )}

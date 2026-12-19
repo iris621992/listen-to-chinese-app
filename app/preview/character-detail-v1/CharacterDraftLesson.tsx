@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import CharacterOverviewTable, { characterScriptLabel, characterStructureLabel } from "./CharacterOverviewTable";
 import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterLessonLayout";
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
-import { ComponentCards, ConfusableTable, FormulaLine, MeaningDiagram, StrokeTable, YUN8_STROKES, isYun8, type VocabularyLinks } from "./CharacterPresentation";
+import {
+  ComponentCards, ConfusableTable, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview,
+  StrokeTable, WordTable, YUN8_STROKES, isYun8, representativeWords, type VocabularyLinks,
+} from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
 import styles from "./CharacterDesignPreview.module.css";
 
@@ -16,10 +19,10 @@ const copy = {
 };
 
 const deepNames: Record<string, Record<OverviewLocale, string>> = {
-  historical_forms: { vi:"Dạng chữ lịch sử", zh:"历史字形", en:"Historical forms" },
-  original_meaning: { vi:"Nghĩa gốc", zh:"本义", en:"Original meaning" },
-  semantic_development: { vi:"Diễn biến nghĩa", zh:"意义演变", en:"Semantic development" },
-  historical_readings: { vi:"Âm đọc lịch sử", zh:"历史读音", en:"Historical readings" },
+  historical_forms: { vi:"Sự thay đổi của hình chữ qua các thời kỳ", zh:"字形演变", en:"How the Written Form Changed" },
+  original_meaning: { vi:"Nguồn gốc chữ và nghĩa ban đầu", zh:"造字方式与本义", en:"Character Formation and Original Meaning" },
+  semantic_development: { vi:"Sự mở rộng ý nghĩa", zh:"字义的引申", en:"How the Meanings Are Connected" },
+  historical_readings: { vi:"Cách đọc cổ", zh:"历史读音", en:"Historical Pronunciation" },
   phonetic_series: { vi:"Hệ thanh phù", zh:"声系", en:"Phonetic series" },
   character_family: { vi:"Họ chữ", zh:"字族", en:"Character family" },
   component_family: { vi:"Nhóm thành phần", zh:"部件家族", en:"Component family" },
@@ -35,6 +38,18 @@ const tableCopy = {
   zh: { group: "笔画分组", description: "笔形说明" },
   en: { group: "Stroke group", description: "Stroke description" },
 };
+
+const partHeadings = {
+  vi: { overview: "Tổng quan về chữ", meaning: "Ý nghĩa khái quát", facts: "Thông tin cơ bản", structure: "Hiểu cấu tạo chữ", form: "Cấu tạo hình thể", role: "Chức năng của từng thành phần", confusables: "Phân biệt chữ dễ nhầm", writing: "Thứ tự nét và cách viết", more: "Mở rộng kiến thức", words: "Từ tiêu biểu" },
+  zh: { overview: "认识汉字", meaning: "字义概览", facts: "基本信息", structure: "理解汉字", form: "字形结构", role: "部件及其功能", confusables: "形近字辨析", writing: "笔顺与书写", more: "拓展汉字知识", words: "代表词语" },
+  en: { overview: "Character Overview", meaning: "Meaning Overview", facts: "Character Information", structure: "Understanding the Character", form: "Character Structure", role: "Components and Their Functions", confusables: "Telling Similar Characters Apart", writing: "Stroke Order and Writing", more: "Related Words and Character History", words: "Representative Words" },
+};
+
+// Numbered blocks inside one part; a block without content takes no number.
+function NumberedBlocks({ blocks }: { blocks: { title: string; content: ReactNode }[] }) {
+  return <>{blocks.map(({ title, content }, index) =>
+    <div key={title}><h3>{index + 1}. {title}</h3>{content}</div>)}</>;
+}
 
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -107,11 +122,22 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
     .flatMap(item => localized(item, locale) || []);
   const relations = rows(draft.relations);
   const history = object(character.deep_knowledge);
+  const development = rows(present(history.semantic_development).items);
+  const orientations = rows(present(character.semantic_orientations).items);
   const deep = Object.entries(deepNames).flatMap(([key, titles]) => {
     const content = texts(history[key], locale);
-    return content.length ? [{ title: titles[locale], content }] : [];
+    const diagram = key === "semantic_development" && development.some(item => item.center_orientation_key);
+    if (!content.length && !diagram) return [];
+    return [{ title: titles[locale], content: <>
+      {diagram && <MeaningDiagram development={development} orientations={orientations} relations={relations}
+        locale={locale} links={vocabularyLinks} />}
+      {key === "historical_forms" ? <HistoricalForms items={rows(present(history[key]).items)} locale={locale} />
+        : content.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+    </> }];
   });
-  const notes = texts(writing.guidance, locale);
+  const guidance = rows(present(writing.guidance).items);
+  const notes = guidance.filter(item => item.guidance_kind !== "tip" && item.guidance_kind !== "mistake")
+    .flatMap(item => localized(item, locale) || []);
   const authoredStrokeTable = notes.some(note => parseVocabularyRichTextBlocks(note).some(block =>
     block.kind === "table" && block.headers.length === 3 && block.rows.every(row => /^\d+$/u.test(row[0]))));
   const wideOrientations = texts(character.semantic_orientations, locale);
@@ -127,56 +153,69 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
   )[0];
   const [cue, ...recognitionNotes] = formRecognition;
 
+  const titles = partHeadings[locale];
+  const words = representativeWords(relations, locale);
+  const shownComponents = components.filter(component => string(component.glyph));
+  const readingNotes = overview.readings.map(({ pinyin, explanations }) =>
+    ({ pinyin, paragraphs: explanations.flatMap(item => item[locale] ?? []) })).filter(item => item.paragraphs.length);
+  const radicalPart = shownComponents.find(component => component.glyph === object(present(profile?.radical).data).display_form);
+  const outsideRadical = selectedForm.strokeCount !== null && typeof radicalPart?.stroke_count === "number"
+    ? selectedForm.strokeCount - radicalPart.stroke_count : null;
+  const relatedMarkdown = string(object(presentation.related_markdown)[locale]);
+  const related = relatedMarkdown ? [] : relations.flatMap((relation, index) => {
+    if (object(relation.target_ref).resolution_state !== "resolved"
+      || relation.contrast || relation.relation_type === "representative_vocabulary") return [];
+    const note = localized(relation.relation_note, locale);
+    return note ? [<CharacterMarkdown key={index} markdown={note} />] : [];
+  });
+
   const sections: CharacterLessonSection[] = [{
     id: "recognition",
-    label: ui.overview,
+    label: `I. ${titles.overview}`,
     overview: true,
     content: (
       <>
-        <CharacterOverviewTable overview={overview} locale={locale} showHanViet={locale === "vi"} />
-        {wideOrientations.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
-        {overview.readings.map(({ pinyin, explanations }, index) => {
-          const paragraphs = explanations.flatMap(item => item[locale] ?? []);
-          return paragraphs.length > 0 && (
-            <div key={index}>
-              {overview.readings.length > 1 && <h3>{pinyin}</h3>}
-              {paragraphs.map((paragraph, localeIndex) =>
-                <CharacterMarkdown key={localeIndex} markdown={paragraph} />)}
-            </div>
-          );
-        })}
+        {(wideOrientations.length > 0 || readingNotes.length > 0) && <h3>{titles.meaning}</h3>}
+        <MeaningOverview orientations={orientations} relations={relations} locale={locale} links={vocabularyLinks} />
+        {readingNotes.map(({ pinyin, paragraphs }, index) => <div key={index}>
+          {overview.readings.length > 1 && <h4>{pinyin}</h4>}
+          {paragraphs.map((paragraph, line) => <CharacterMarkdown key={line} markdown={paragraph} />)}
+        </div>)}
         {recognitionNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+        <h3>{titles.facts}</h3>
+        <CharacterOverviewTable overview={overview} locale={locale} showHanViet={locale === "vi"} outsideRadical={outsideRadical} />
       </>
     ),
   }];
-  if (selectedForm.components || structureNotes.length || components.length) sections.push({
-    id: "construction", label: ui.structure,
-    content: (
-      <>
-        {selectedForm.components && <p className={styles.structureFormula} lang="zh">{selectedForm.components}</p>}
-        <FormulaLine glyph={selectedForm.glyph} components={components} locale={locale} />
-        {structureNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
-        <ComponentCards components={components} locale={locale} />
-      </>
-    ),
-  });
-  if (distinctions.length || relations.some(relation => relation.contrast)) sections.push({
-    id: "confusables", label: ui.confusables,
-    content: <>
-      <ConfusableTable relations={relations} locale={locale} links={vocabularyLinks} />
-      {distinctions.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+  const structureBlocks: { title: string; content: ReactNode }[] = [];
+  if (selectedForm.components || structureNotes.length || shownComponents.length) structureBlocks.push({
+    title: titles.form, content: <>
+      {shownComponents.length < 2 && selectedForm.components
+        && <p className={styles.structureFormula} lang="zh">{selectedForm.components}</p>}
+      <FormulaCard glyph={selectedForm.glyph} components={shownComponents} locale={locale} />
+      {structureNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
     </>,
   });
-  if (code || source || notes.length || strokeTables.length) sections.push({
-    id: "writing", label: ui.writing,
-    content: (
-      (fixturePreview || authoredStrokeTable) && notes.length > 0 ? (
+  if (shownComponents.length) structureBlocks.push({
+    title: titles.role, content: <ComponentCards components={shownComponents} locale={locale} />,
+  });
+  if (distinctions.length || relations.some(relation => relation.contrast)) structureBlocks.push({
+    title: titles.confusables, content: <>
+      {distinctions.length > 1 && <CharacterMarkdown markdown={distinctions[0]} />}
+      <ConfusableTable glyph={selectedForm.glyph} pinyin={pinyin} components={shownComponents} relations={relations} locale={locale}
+        links={vocabularyLinks} />
+      {distinctions.slice(distinctions.length > 1 ? 1 : 0).map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+    </>,
+  });
+  if (code || source || guidance.length || strokeTables.length || strokeRows.length) structureBlocks.push({
+    title: titles.writing, content: <>
+      {!strokeRows.length && (fixturePreview || authoredStrokeTable) && notes.length > 0 ? (
         notes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)
       ) : <>
-        {selectedForm.strokeCount !== null && <p>{ui.count} · <strong>{selectedForm.strokeCount}</strong></p>}
+        {selectedForm.strokeCount !== null && !notes.length && <p>{ui.count} · <strong>{selectedForm.strokeCount}</strong></p>}
         {source && <p>{ui.standard} · {sourceUrl ? <a href={sourceUrl}>{string(source.title)}</a> : string(source.title)}
           {standard.authority_locator ? ` · ${string(standard.authority_locator)}` : ""}</p>}
-        {code && <p>{ui.code} · <code>{code}</code></p>}
+        {notes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
         {strokeTables.map(({ title, lines }, index) => (
           <div key={index}>
             <h3>{title}</h3>
@@ -196,29 +235,23 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
         {!strokeTables.length && (strokes.length > 0 || strokeRows.length > 0) && (
           <StrokeTable code={strokes.join("")} strokeRows={strokeRows} locale={locale} />
         )}
-        {notes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
-      </>
-    ),
+      </>}
+      <GuidanceLists items={guidance} locale={locale} />
+    </>,
   });
-  const development = rows(present(history.semantic_development).items);
-  const meaningDiagram = <MeaningDiagram development={development} locale={locale} links={vocabularyLinks}
-    orientations={rows(present(character.semantic_orientations).items)} relations={relations} />;
-  if (deep.length || development.length) sections.push({
-    id: "history", label: ui.history, collapsed: true,
-    content: <>{meaningDiagram}{deep.map(({ title, content }) => (
-      <div key={title}><h3>{title}</h3>{content.map((note, index) =>
-        <CharacterMarkdown key={index} markdown={note} />)}</div>
-    ))}</>,
+  if (structureBlocks.length) sections.push({
+    id: "construction", label: `II. ${titles.structure}`, content: <NumberedBlocks blocks={structureBlocks} />,
   });
-  const relatedMarkdown = string(object(presentation.related_markdown)[locale]);
-  const related = relatedMarkdown ? [] : relations.flatMap((relation, index) => {
-    if (object(relation.target_ref).resolution_state !== "resolved") return [];
-    const note = localized(relation.relation_note, locale);
-    return note ? [<CharacterMarkdown key={index} markdown={note} />] : [];
+  const moreBlocks: { title: string; content: ReactNode }[] = [];
+  if (words.length) moreBlocks.push({
+    title: titles.words, content: <WordTable words={words} locale={locale} links={vocabularyLinks} />,
   });
-  if (relatedMarkdown || related.length) sections.push({
-    id: "related", label: ui.related, collapsed: true,
-    content: relatedMarkdown ? <CharacterMarkdown markdown={relatedMarkdown} /> : related,
+  moreBlocks.push(...deep);
+  if (relatedMarkdown || related.length) moreBlocks.push({
+    title: ui.related, content: relatedMarkdown ? <CharacterMarkdown markdown={relatedMarkdown} /> : related,
+  });
+  if (moreBlocks.length) sections.push({
+    id: "history", label: `${structureBlocks.length ? "III" : "II"}. ${titles.more}`, content: <NumberedBlocks blocks={moreBlocks} />,
   });
   if (sources.length) sections.push({
     id: "sources", label: ui.sources, collapsed: true,
@@ -249,7 +282,7 @@ export default function CharacterDraftLesson({ draft, overview, locale, onLocale
           </button>
         ))
         : script && <span>{script}</span>}
-      summary={!showingReview && summary ? <CharacterMarkdownInline text={summary} /> : undefined}
+      summary={!showingReview && !wideOrientations.length && summary ? <CharacterMarkdownInline text={summary} /> : undefined}
       cue={!showingReview && cue ? <CharacterMarkdownInline text={cue} /> : undefined}
       review={showingReview ? "Thông số đầu bài từ Character v2" : undefined}
       locale={locale}

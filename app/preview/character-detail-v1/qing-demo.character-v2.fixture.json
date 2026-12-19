@@ -1,0 +1,1467 @@
+{
+  "character": {
+    "identity": {
+      "character_key": "character_sample_qing",
+      "primary_form_key": "form.qing"
+    },
+    "forms": [
+      {
+        "form_key": "form.qing",
+        "glyph": "清",
+        "script_roles": [
+          "simplified",
+          "traditional"
+        ]
+      }
+    ],
+    "reading_contexts": [
+      {
+        "reading_key": "r",
+        "pinyin": "qīng",
+        "reading_status": "current",
+        "han_viet": {
+          "state": "present",
+          "items": [
+            {
+              "value": "Thanh"
+            }
+          ]
+        }
+      }
+    ],
+    "semantic_orientations": {
+      "state": "present",
+      "items": [
+        {
+          "orientation_key": "ori.0",
+          "canonical_zh": "“清”的本义是水清澈透明、不浑浊。现代汉语中还可以表示纯净、明晰、洁净、安静、廉洁等，也可表示清理、查验、结清等动作。",
+          "localizations": {
+            "vi": "Ban đầu, 清 dùng để tả nước trong, không vẩn đục. Trong tiếng Trung hiện đại, 清 còn gợi các ý như tinh khiết, rõ ràng, sạch sẽ, yên tĩnh và liêm khiết. Chữ này cũng xuất hiện trong các từ chỉ việc dọn dẹp, kiểm tra và thanh toán hết một khoản tiền.",
+            "en": "清 originally described clear, unclouded water. In modern Chinese, it can also convey purity, clarity, cleanliness, quietness or integrity. It also appears in words for tidying up, checking and settling accounts."
+          }
+        },
+        {
+          "orientation_key": "ori.1",
+          "canonical_zh": "清澈、纯净",
+          "localizations": {
+            "vi": "Trong, tinh khiết",
+            "en": "Clear or pure"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清水",
+            "rel.rep.清澈",
+            "rel.rep.清泉"
+          ]
+        },
+        {
+          "orientation_key": "ori.2",
+          "canonical_zh": "单纯、不掺杂",
+          "localizations": {
+            "vi": "Thuần, không pha lẫn",
+            "en": "Plain or unaccompanied"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清茶",
+            "rel.rep.清唱"
+          ]
+        },
+        {
+          "orientation_key": "ori.3",
+          "canonical_zh": "清楚、明白、神志清楚",
+          "localizations": {
+            "vi": "Rõ ràng, dễ hiểu, tỉnh táo",
+            "en": "Clear, easy to understand or clear-headed"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清楚",
+            "rel.rep.清晰",
+            "rel.rep.清醒"
+          ]
+        },
+        {
+          "orientation_key": "ori.4",
+          "canonical_zh": "洁净或使事物洁净",
+          "localizations": {
+            "vi": "Sạch sẽ hoặc làm cho sạch",
+            "en": "Cleanliness or the act of cleaning"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清洁",
+            "rel.rep.清洗"
+          ]
+        },
+        {
+          "orientation_key": "ori.5",
+          "canonical_zh": "整理、查验、去除",
+          "localizations": {
+            "vi": "Dọn dẹp, kiểm tra, loại bỏ",
+            "en": "Clearing, checking or removing"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清理",
+            "rel.rep.清查",
+            "rel.rep.清除"
+          ]
+        },
+        {
+          "orientation_key": "ori.6",
+          "canonical_zh": "完结、没有剩余",
+          "localizations": {
+            "vi": "Đã thanh toán xong, không còn nợ",
+            "en": "Settled, with nothing outstanding"
+          },
+          "representative_relation_refs": [
+            "rel.rep.结清",
+            "rel.rep.两清"
+          ]
+        },
+        {
+          "orientation_key": "ori.7",
+          "canonical_zh": "廉洁、正直、高洁",
+          "localizations": {
+            "vi": "Liêm khiết, chính trực, thanh cao",
+            "en": "Integrity, uprightness or high moral standards"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清廉",
+            "rel.rep.清官",
+            "rel.rep.清高"
+          ]
+        },
+        {
+          "orientation_key": "ori.8",
+          "canonical_zh": "安静、闲适",
+          "localizations": {
+            "vi": "Yên tĩnh, thư thái",
+            "en": "Quiet, peaceful or leisurely"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清静",
+            "rel.rep.清幽",
+            "rel.rep.清闲"
+          ]
+        },
+        {
+          "orientation_key": "ori.9",
+          "canonical_zh": "声音清亮",
+          "localizations": {
+            "vi": "Âm thanh trong trẻo",
+            "en": "Clear, bright sound"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清脆",
+            "rel.rep.清亮"
+          ]
+        },
+        {
+          "orientation_key": "ori.10",
+          "canonical_zh": "清爽、凉快",
+          "localizations": {
+            "vi": "Mát mẻ, dễ chịu",
+            "en": "Cool and refreshing"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清凉",
+            "rel.rep.清爽"
+          ]
+        },
+        {
+          "orientation_key": "ori.11",
+          "canonical_zh": "中国历史上的朝代名称",
+          "localizations": {
+            "vi": "Tên một triều đại trong lịch sử Trung Quốc",
+            "en": "The name of a Chinese dynasty"
+          },
+          "representative_relation_refs": [
+            "rel.rep.清朝",
+            "rel.rep.清代"
+          ]
+        },
+        {
+          "orientation_key": "ori.surname",
+          "canonical_zh": "“清”也可用作姓氏。",
+          "localizations": {
+            "vi": "清 cũng được dùng làm họ.",
+            "en": "清 is also used as a surname."
+          }
+        }
+      ]
+    },
+    "form_profiles": [
+      {
+        "form_key": "form.qing",
+        "radical": {
+          "state": "present",
+          "data": {
+            "radical_character": "水",
+            "display_form": "氵"
+          }
+        },
+        "structure": {
+          "state": "present",
+          "data": {
+            "structure_code": "left_right",
+            "canonical_zh_label": "左右结构",
+            "structure_formula": "清 = 氵 + 青",
+            "explanation": {
+              "canonical_zh": "清是左右结构的汉字，左边是氵，右边是青。\n\n全字归入水部，水部在本字中写作氵。",
+              "localizations": {
+                "vi": "Chữ 清 có cấu trúc trái–phải, với 氵 ở bên trái và 青 ở bên phải.\n\nTrong từ điển sắp xếp theo bộ thủ, 清 thuộc bộ Thủy (水). Trong chữ 清, bộ này viết là 氵.",
+                "en": "清 has two parts arranged side by side, with 氵 on the left and 青 on the right.\n\nDictionaries organised by radical list 清 under 水 (water). In 清, the radical is written as 氵."
+              }
+            }
+          }
+        },
+        "stroke_count": {
+          "state": "present",
+          "value": 11
+        },
+        "components": {
+          "state": "present",
+          "items": [
+            {
+              "component_key": "c.shui",
+              "glyph": "氵",
+              "position": "left",
+              "stroke_count": 3,
+              "display_name": {
+                "canonical_zh": "三点水",
+                "localizations": {
+                  "vi": "Ba chấm thủy",
+                  "en": "Water component"
+                }
+              },
+              "functional_analyses": [
+                {
+                  "analysis_type": "semantic_support",
+                  "canonical_zh": "氵在“清”中提示与水有关的意义，具体指向清澈、不浑浊的水。\n\n这是理解清水、清澈等词语的线索。清的其他引申义并不都直接由氵体现。",
+                  "localizations": {
+                    "vi": "Trong chữ 清, ba chấm thủy (氵) gợi đến nước, cụ thể là nước trong, không vẩn đục.\n\nHình ảnh nước trong giúp giải thích nghĩa của 清 trong 清水 và 清澈. Tuy vậy, chỉ nhìn vào 氵 thì chưa thể suy ra hết các nghĩa mở rộng của 清.",
+                    "en": "In 清, the three strokes of 氵 point to water, specifically water that is clear and free of cloudiness.\n\nThat image helps explain 清 in words such as 清水 and 清澈. The water component alone cannot account for every extended meaning of 清."
+                  },
+                  "examples": [
+                    {
+                      "from": {
+                        "text": "水"
+                      },
+                      "to": {
+                        "text": "清水"
+                      },
+                      "note": {
+                        "canonical_zh": "水 → 清澈的水",
+                        "localizations": {
+                          "vi": "Nước → nước trong",
+                          "en": "Water → clear water"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component_key": "c.qing",
+              "glyph": "青",
+              "position": "right",
+              "stroke_count": 8,
+              "display_name": {
+                "canonical_zh": "qīng",
+                "localizations": {
+                  "vi": "Thanh",
+                  "en": "qīng"
+                }
+              },
+              "functional_analyses": [
+                {
+                  "analysis_type": "phonetic_support",
+                  "canonical_zh": "青在“清”中提供读音线索。青与清在现代普通话中均读 qīng。\n\n《汉字源流大典》还提出，青在本字中兼有提示青色的作用。不能仅凭这一解释把清理解为青色的水，也不能推断其他含青的字都读 qīng 或具有相同的构字作用。",
+                  "localizations": {
+                    "vi": "青 gợi âm cho 清. Cả hai chữ đều đọc là qīng trong tiếng Phổ thông hiện đại.\n\nTheo 《汉字源流大典》, 青 trong chữ 清 còn gợi đến màu xanh. Điều đó không có nghĩa là 清 chỉ nước có màu xanh. Những chữ khác có 青 chưa chắc đã đọc là qīng, và 青 cũng có thể giữ vai trò khác trong các chữ đó.",
+                    "en": "青 hints at how 清 is pronounced. Both characters are pronounced qīng in modern Standard Mandarin.\n\n《汉字源流大典》 suggests that 青 also evokes the colour blue-green in 清. This does not mean that 清 refers specifically to blue-green water. Other characters containing 青 may be pronounced differently, and 青 may play a different role in them."
+                  },
+                  "examples": [
+                    {
+                      "from": {
+                        "text": "青",
+                        "pinyin": "qīng"
+                      },
+                      "to": {
+                        "text": "清",
+                        "pinyin": "qīng"
+                      },
+                      "note": {
+                        "canonical_zh": "现代普通话读音相同",
+                        "localizations": {
+                          "vi": "Cùng cách đọc trong tiếng Phổ thông hiện đại",
+                          "en": "Same pronunciation in modern Standard Mandarin"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "writing": {
+          "state": "present",
+          "data": {
+            "stroke_code_system": "yun8",
+            "stroke_order": {
+              "state": "present",
+              "value": "33411212811"
+            },
+            "stroke_rows": [
+              {
+                "order": 1,
+                "stroke_code": "3",
+                "group_key": "shui",
+                "stroke_name": {
+                  "canonical_zh": "点",
+                  "localizations": {
+                    "vi": "Chấm",
+                    "en": "Dot"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "左部上方一点",
+                  "localizations": {
+                    "vi": "Chấm trên của 氵",
+                    "en": "Upper dot on the left"
+                  }
+                }
+              },
+              {
+                "order": 2,
+                "stroke_code": "3",
+                "group_key": "shui",
+                "stroke_name": {
+                  "canonical_zh": "点",
+                  "localizations": {
+                    "vi": "Chấm",
+                    "en": "Dot"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "左部中间一点",
+                  "localizations": {
+                    "vi": "Chấm giữa của 氵",
+                    "en": "Middle dot on the left"
+                  }
+                }
+              },
+              {
+                "order": 3,
+                "stroke_code": "4",
+                "group_key": "shui",
+                "stroke_name": {
+                  "canonical_zh": "提",
+                  "localizations": {
+                    "vi": "Hất",
+                    "en": "Rising stroke"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "向右上提",
+                  "localizations": {
+                    "vi": "Hất chếch lên bên phải",
+                    "en": "Flick up to the right"
+                  }
+                }
+              },
+              {
+                "order": 4,
+                "stroke_code": "1",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "横",
+                  "localizations": {
+                    "vi": "Ngang",
+                    "en": "Horizontal"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "青上部第一横",
+                  "localizations": {
+                    "vi": "Nét ngang thứ nhất ở phần trên của 青",
+                    "en": "First horizontal stroke at the top of 青"
+                  }
+                }
+              },
+              {
+                "order": 5,
+                "stroke_code": "1",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "横",
+                  "localizations": {
+                    "vi": "Ngang",
+                    "en": "Horizontal"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "青上部第二横",
+                  "localizations": {
+                    "vi": "Nét ngang thứ hai ở phần trên của 青",
+                    "en": "Second horizontal stroke at the top of 青"
+                  }
+                }
+              },
+              {
+                "order": 6,
+                "stroke_code": "2",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "竖",
+                  "localizations": {
+                    "vi": "Sổ",
+                    "en": "Vertical"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "竖直向下",
+                  "localizations": {
+                    "vi": "Sổ thẳng xuống",
+                    "en": "Draw straight down"
+                  }
+                }
+              },
+              {
+                "order": 7,
+                "stroke_code": "1",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "横",
+                  "localizations": {
+                    "vi": "Ngang",
+                    "en": "Horizontal"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "青上部第三横",
+                  "localizations": {
+                    "vi": "Nét ngang thứ ba ở phần trên của 青",
+                    "en": "Third horizontal stroke at the top of 青"
+                  }
+                }
+              },
+              {
+                "order": 8,
+                "stroke_code": "2",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "竖",
+                  "localizations": {
+                    "vi": "Sổ",
+                    "en": "Vertical"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "青下部左侧一竖",
+                  "localizations": {
+                    "vi": "Nét sổ bên trái ở phần dưới của 青",
+                    "en": "Vertical stroke on the left of the lower part of 青"
+                  }
+                }
+              },
+              {
+                "order": 9,
+                "stroke_code": "8",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "横折钩",
+                  "localizations": {
+                    "vi": "Ngang gập móc",
+                    "en": "Horizontal-turning hook"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "横向右、折向下，末端钩起",
+                  "localizations": {
+                    "vi": "Viết ngang sang phải, gập xuống rồi móc lên, tất cả trong một nét",
+                    "en": "Move right, turn down, then hook upwards in one stroke"
+                  }
+                }
+              },
+              {
+                "order": 10,
+                "stroke_code": "1",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "横",
+                  "localizations": {
+                    "vi": "Ngang",
+                    "en": "Horizontal"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "青下部第一条内横",
+                  "localizations": {
+                    "vi": "Nét ngang thứ nhất bên trong phần dưới của 青",
+                    "en": "First inner horizontal stroke in the lower part of 青"
+                  }
+                }
+              },
+              {
+                "order": 11,
+                "stroke_code": "1",
+                "group_key": "qing",
+                "stroke_name": {
+                  "canonical_zh": "横",
+                  "localizations": {
+                    "vi": "Ngang",
+                    "en": "Horizontal"
+                  }
+                },
+                "description": {
+                  "canonical_zh": "青下部第二条内横",
+                  "localizations": {
+                    "vi": "Nét ngang thứ hai bên trong phần dưới của 青",
+                    "en": "Second inner horizontal stroke in the lower part of 青"
+                  }
+                }
+              }
+            ],
+            "guidance": {
+              "state": "present",
+              "items": [
+                {
+                  "guidance_kind": "overview",
+                  "canonical_zh": "清共11画，先写氵，再写青。",
+                  "localizations": {
+                    "vi": "Chữ 清 có 11 nét. Phần 氵 bên trái được viết trước, tiếp đến là 青 bên phải.",
+                    "en": "清 has 11 strokes. The three strokes of 氵 on the left come first, followed by the eight strokes of 青 on the right."
+                  }
+                },
+                {
+                  "guidance_kind": "tip",
+                  "canonical_zh": "左窄右宽，左右两部分紧凑协调。",
+                  "localizations": {
+                    "vi": "Viết phần bên trái hẹp hơn phần bên phải. Giữ hai phần sát nhau vừa phải để chữ cân đối.",
+                    "en": "Keep the left side narrower than the right. Leave just enough space between the two parts for the character to look balanced."
+                  }
+                },
+                {
+                  "guidance_kind": "tip",
+                  "canonical_zh": "氵的第三笔为提，向右上方写出。",
+                  "localizations": {
+                    "vi": "Nét thứ ba của 氵 là nét hất, hướng chếch lên bên phải.",
+                    "en": "The third stroke of 氵 rises towards the upper right."
+                  }
+                },
+                {
+                  "guidance_kind": "tip",
+                  "canonical_zh": "青上部三横的间距宜均匀，第三横略长于前两横。",
+                  "localizations": {
+                    "vi": "Viết ba nét ngang ở phần trên của 青 cách đều nhau. Nét ngang thứ ba (nét thứ 7 của 清) dài hơn hai nét đầu một chút.",
+                    "en": "Space the three horizontal strokes at the top of 青 evenly. Make the third one (stroke 7 of 清) slightly longer than the first two."
+                  }
+                },
+                {
+                  "guidance_kind": "tip",
+                  "canonical_zh": "青下部的横折钩完整书写，两条内横间距均匀。",
+                  "localizations": {
+                    "vi": "Ở phần dưới của 青, viết nét ngang gập móc trong một lần đưa bút. Hai nét ngang bên trong cần được viết cách đều nhau.",
+                    "en": "In the lower part of 青, draw the horizontal stroke, turn and hook in one continuous movement. Space the two inner horizontal strokes evenly."
+                  }
+                },
+                {
+                  "guidance_kind": "mistake",
+                  "canonical_zh": "不要把氵的第三笔写成点。",
+                  "localizations": {
+                    "vi": "Không viết nét thứ ba của 氵 thành nét chấm.",
+                    "en": "Do not write the third stroke of 氵 as a dot."
+                  }
+                },
+                {
+                  "guidance_kind": "mistake",
+                  "canonical_zh": "不要先写完青上部三横再写竖；应先写两横，再写竖和第三横。",
+                  "localizations": {
+                    "vi": "Không viết cả ba nét ngang ở phần trên của 青 rồi mới viết nét sổ. Sau hai nét ngang đầu, viết nét sổ rồi mới viết nét ngang thứ ba.",
+                    "en": "Do not write all three horizontal strokes at the top of 青 before the vertical stroke. After the first two, draw the vertical stroke, then the third horizontal."
+                  }
+                },
+                {
+                  "guidance_kind": "mistake",
+                  "canonical_zh": "不要漏写青下部的横画。",
+                  "localizations": {
+                    "vi": "Không bỏ sót nét ngang ở phần dưới của 青.",
+                    "en": "Do not omit a horizontal stroke in the lower part of 青."
+                  }
+                },
+                {
+                  "guidance_kind": "mistake",
+                  "canonical_zh": "避免氵写得过宽，以免左右比例失衡。",
+                  "localizations": {
+                    "vi": "Tránh viết 氵 quá rộng khiến chữ mất cân đối.",
+                    "en": "Avoid making 氵 too wide, as this can make the character look unbalanced."
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "recognition_guidance": {
+      "state": "present",
+      "items": [
+        {
+          "guidance_type": "distinction",
+          "canonical_zh": "辨认下列汉字时，可先看左部；青本身左侧没有附加偏旁。",
+          "localizations": {
+            "vi": "Các chữ dưới đây khác nhau ở thành phần bên trái 青. Riêng chữ 青 đứng một mình thì không có thành phần nào bên trái.",
+            "en": "These characters differ in the component to the left of 青. The character 青 itself has no additional component on the left."
+          }
+        },
+        {
+          "guidance_type": "distinction",
+          "canonical_zh": "这些字字形相近，部分读音也相近，但读音和字义并不完全相同。",
+          "localizations": {
+            "vi": "Các chữ này có hình dạng tương tự nhau, một số còn có âm đọc gần nhau, nhưng cách đọc và nghĩa không hoàn toàn trùng nhau.",
+            "en": "These characters look similar, and some sound similar too, but their pronunciations and meanings are not all the same."
+          }
+        }
+      ]
+    },
+    "deep_knowledge": {
+      "historical_forms": {
+        "state": "present",
+        "items": [
+          {
+            "canonical_zh": "《汉字源流大典》记录了清的篆书和隶书形体。篆书从水、青声；隶变使“清”的字形逐渐笔画化，更接近现代楷书。现代常用字形为清，左氵右青。",
+            "localizations": {
+              "vi": "《汉字源流大典》 ghi lại cách viết 清 ở dạng chữ triện và chữ lệ. Trong chữ triện, 水 gợi nghĩa và 青 gợi âm. Khi chuyển từ chữ triện sang chữ lệ, các đường nét của chữ triện dần tách thành từng nét bút riêng, khiến hình chữ gần hơn với chữ khải ngày nay. Dạng chữ thông dụng hiện nay là 清, với 氵 bên trái và 青 bên phải.",
+              "en": "《汉字源流大典》 records both the seal script and clerical script forms of 清. In seal script, 水 indicated meaning and 青 indicated sound. In the transition to clerical script, the lines of the character gradually became distinct strokes. The resulting shape was closer to the regular script used today. The common modern form, 清, has 氵 on the left and 青 on the right."
+            }
+          },
+          {
+            "historical_form_role": "seal",
+            "canonical_zh": "**篆书**\n\n水与青的构形",
+            "localizations": {
+              "vi": "**Chữ triện**\n\nCấu tạo từ 水 và 青",
+              "en": "**Seal script**\n\nConstruction with 水 and 青"
+            }
+          },
+          {
+            "historical_form_role": "clerical",
+            "canonical_zh": "**隶书**\n\n笔画化",
+            "localizations": {
+              "vi": "**Chữ lệ**\n\nCác nét bút dần định hình",
+              "en": "**Clerical script**\n\nMore distinct strokes"
+            }
+          },
+          {
+            "historical_form_role": "regular",
+            "canonical_zh": "**楷书**\n\n清 · 现代通行字形",
+            "localizations": {
+              "vi": "**Chữ khải**\n\n清 · Dạng thông dụng hiện nay",
+              "en": "**Regular script**\n\n清 · Common modern form"
+            }
+          }
+        ]
+      },
+      "original_meaning": {
+        "state": "present",
+        "items": [
+          {
+            "canonical_zh": "形声：水提供意义线索，青提供读音线索。《说文解字》将清分析为“从水，青声”。",
+            "localizations": {
+              "vi": "《说文解字》 phân tích 清 là chữ hình thanh (形声). Trong cách giải thích “从水，青声”, 水 gợi nghĩa về nước, còn 青 gợi âm đọc.",
+              "en": "《说文解字》 describes 清 as a phono-semantic compound (形声). 水 links the character to water, while 青 gives a clue to its pronunciation."
+            }
+          },
+          {
+            "canonical_zh": "形声兼会意：《汉字源流大典》进一步认为青在清中兼有提示青色的作用。这是对青功能的另一层解释。",
+            "localizations": {
+              "vi": "《汉字源流大典》 còn đưa ra cách giải thích hình thanh kiêm hội ý (形声兼会意). Theo cách hiểu này, ngoài việc gợi âm, 青 còn góp phần gợi nghĩa qua sự liên tưởng đến màu xanh.",
+              "en": "《汉字源流大典》 offers a further interpretation (形声兼会意). In this view, 青 gives a clue to the sound of 清 and also suggests the colour blue-green."
+            }
+          },
+          {
+            "canonical_zh": "本义：水清澈透明、不浑浊。",
+            "localizations": {
+              "vi": "Nghĩa gốc của 清 là nước trong suốt, không vẩn đục.",
+              "en": "清 originally described clear, transparent water."
+            }
+          }
+        ]
+      },
+      "semantic_development": {
+        "state": "present",
+        "items": [
+          {
+            "center_orientation_key": "ori.1",
+            "branches": [
+              "ori.4",
+              "ori.3",
+              "ori.9",
+              "ori.5",
+              "ori.6",
+              "ori.7",
+              "ori.8",
+              "ori.10"
+            ],
+            "order_basis": "memory_aid",
+            "canonical_zh": "这些联系有助于理解现代字义，不表示各意义出现的确切历史先后顺序。",
+            "localizations": {
+              "vi": "Những liên hệ này giúp làm rõ các nghĩa của 清 trong tiếng Trung hiện đại. Thứ tự trình bày không phản ánh trình tự xuất hiện của các nghĩa trong lịch sử.",
+              "en": "These connections help explain the modern meanings of 清. The order shown here does not indicate which meanings came first."
+            }
+          }
+        ]
+      },
+      "historical_readings": {
+        "state": "present",
+        "items": [
+          {
+            "canonical_zh": "**qìng**\n\n除现代常用读音 qīng 外，《汉语大字典》还记录了清的历史读音 qìng，与凊相通，表示寒凉。该读音用于理解古代文献，并非现代普通话的常用读音。",
+            "localizations": {
+              "vi": "**qìng**\n\nNgày nay, 清 thường đọc là qīng. 《汉语大字典》 còn ghi nhận cách đọc qìng trong văn bản cổ, khi 清 được dùng thay cho 凊 với nghĩa “lạnh, mát lạnh”. Cách đọc qìng ít gặp trong tiếng Phổ thông hiện đại.",
+              "en": "**qìng**\n\nThe usual modern reading of 清 is qīng. 《汉语大字典》 also records the reading qìng in classical texts, where 清 stands for 凊 and means “cold” or “cool”. This reading is uncommon in modern Standard Mandarin."
+            }
+          }
+        ]
+      }
+    }
+  },
+  "relations": [
+    {
+      "relation_key": "rel.rep.清水",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清水",
+          "pinyin": "qīngshuǐ"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "清洁、没有明显杂质的水",
+        "localizations": {
+          "vi": "Nước trong, không lẫn tạp chất nhìn thấy được",
+          "en": "Clear water without visible impurities"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清澈",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清澈",
+          "pinyin": "qīngchè"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "水等液体清而透明",
+        "localizations": {
+          "vi": "Trong veo, trong suốt (nói về nước hoặc chất lỏng khác)",
+          "en": "Clear and transparent (of water or other liquids)"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清楚",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清楚",
+          "pinyin": "qīngchu"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "明白，容易辨认或理解",
+        "localizations": {
+          "vi": "Rõ ràng, dễ nhận ra hoặc dễ hiểu",
+          "en": "Clear, easy to recognise or understand"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清晰",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清晰",
+          "pinyin": "qīngxī"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "清楚而分明",
+        "localizations": {
+          "vi": "Rõ nét, rõ ràng",
+          "en": "Clear and distinct"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清洁",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清洁",
+          "pinyin": "qīngjié"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "干净、卫生",
+        "localizations": {
+          "vi": "Sạch sẽ, hợp vệ sinh",
+          "en": "Clean and hygienic"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清理",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清理",
+          "pinyin": "qīnglǐ"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "整理或处理需要去除的事物",
+        "localizations": {
+          "vi": "Dọn dẹp, xử lý những thứ cần loại bỏ",
+          "en": "To tidy up or clear away unwanted items"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清查",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清查",
+          "pinyin": "qīngchá"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "核查、检查",
+        "localizations": {
+          "vi": "Kiểm tra, rà soát",
+          "en": "To check or inspect thoroughly"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清除",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清除",
+          "pinyin": "qīngchú"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "去掉不需要的事物",
+        "localizations": {
+          "vi": "Loại bỏ",
+          "en": "To remove something unwanted"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清醒",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清醒",
+          "pinyin": "qīngxǐng"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "神志清楚",
+        "localizations": {
+          "vi": "Tỉnh táo",
+          "en": "Alert and clear-headed"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清静",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清静",
+          "pinyin": "qīngjìng"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "安静、不受打扰",
+        "localizations": {
+          "vi": "Yên tĩnh, không bị làm phiền",
+          "en": "Quiet and undisturbed"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清廉",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清廉",
+          "pinyin": "qīnglián"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "廉洁、不贪取财物",
+        "localizations": {
+          "vi": "Liêm khiết, không tham của cải",
+          "en": "Honest and free from corruption"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.结清",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "结清",
+          "pinyin": "jiéqīng"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "全部付清或结算完毕",
+        "localizations": {
+          "vi": "Thanh toán hết, quyết toán xong",
+          "en": "To pay in full or settle an account"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清脆",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清脆",
+          "pinyin": "qīngcuì"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "声音清亮悦耳",
+        "localizations": {
+          "vi": "Âm thanh trong trẻo, dễ nghe",
+          "en": "A clear, crisp, pleasant sound"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清凉",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清凉",
+          "pinyin": "qīngliáng"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "凉爽",
+        "localizations": {
+          "vi": "Mát mẻ",
+          "en": "Pleasantly cool"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清朝",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清朝",
+          "pinyin": "Qīngcháo"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "中国历史上的一个朝代",
+        "localizations": {
+          "vi": "Nhà Thanh, một triều đại trong lịch sử Trung Quốc",
+          "en": "The Qing dynasty of China"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清唱",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清唱",
+          "pinyin": "qīngchàng"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "不加伴奏地演唱",
+        "localizations": {
+          "vi": "Hát không có nhạc đệm",
+          "en": "To sing without accompaniment"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清泉",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清泉"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清茶",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清茶"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清洗",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清洗"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.两清",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "两清"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清官",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清官"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清高",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清高"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清幽",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清幽"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清闲",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清闲"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清亮",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清亮"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清爽",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清爽"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.rep.清代",
+      "relation_type": "representative_vocabulary",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "清代"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.lex.青草",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "青草"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "青色",
+        "localizations": {
+          "vi": "cỏ xanh",
+          "en": "green grass"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.vis.青",
+      "relation_type": "visual_confusable",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "character",
+          "target_kind": "entry",
+          "lookup_text": "青",
+          "pinyin": "qīng"
+        }
+      },
+      "contrast": {
+        "distinguishing_feature": {
+          "canonical_zh": "—",
+          "localizations": {
+            "vi": "—",
+            "en": "—"
+          }
+        },
+        "example_relation_refs": [
+          "rel.lex.青草"
+        ]
+      }
+    },
+    {
+      "relation_key": "rel.lex.请求",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "请求"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "",
+        "localizations": {
+          "vi": "yêu cầu, đề nghị",
+          "en": "to request"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.lex.请客",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "请客"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "",
+        "localizations": {
+          "vi": "mời ăn, đãi khách",
+          "en": "to treat someone to a meal"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.vis.请",
+      "relation_type": "visual_confusable",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "character",
+          "target_kind": "entry",
+          "lookup_text": "请",
+          "pinyin": "qǐng"
+        }
+      },
+      "contrast": {
+        "distinguishing_feature": {
+          "canonical_zh": "讠",
+          "localizations": {
+            "vi": "讠 — Ngôn",
+            "en": "讠 — speech"
+          }
+        },
+        "example_relation_refs": [
+          "rel.lex.请求",
+          "rel.lex.请客"
+        ]
+      }
+    },
+    {
+      "relation_key": "rel.lex.感情",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "感情"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "情感",
+        "localizations": {
+          "vi": "tình cảm",
+          "en": "feelings"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.vis.情",
+      "relation_type": "visual_confusable",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "character",
+          "target_kind": "entry",
+          "lookup_text": "情",
+          "pinyin": "qíng"
+        }
+      },
+      "contrast": {
+        "distinguishing_feature": {
+          "canonical_zh": "忄",
+          "localizations": {
+            "vi": "忄 — Tâm đứng",
+            "en": "忄 — heart"
+          }
+        },
+        "example_relation_refs": [
+          "rel.lex.感情"
+        ]
+      }
+    },
+    {
+      "relation_key": "rel.lex.晴天",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "晴天"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "天气晴朗",
+        "localizations": {
+          "vi": "trời quang",
+          "en": "sunny weather"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.vis.晴",
+      "relation_type": "visual_confusable",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "character",
+          "target_kind": "entry",
+          "lookup_text": "晴",
+          "pinyin": "qíng"
+        }
+      },
+      "contrast": {
+        "distinguishing_feature": {
+          "canonical_zh": "日",
+          "localizations": {
+            "vi": "日 — Nhật",
+            "en": "日 — sun"
+          }
+        },
+        "example_relation_refs": [
+          "rel.lex.晴天"
+        ]
+      }
+    },
+    {
+      "relation_key": "rel.lex.眼睛",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "眼睛"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "",
+        "localizations": {
+          "vi": "mắt",
+          "en": "eye"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.vis.睛",
+      "relation_type": "visual_confusable",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "character",
+          "target_kind": "entry",
+          "lookup_text": "睛",
+          "pinyin": "jīng"
+        }
+      },
+      "contrast": {
+        "distinguishing_feature": {
+          "canonical_zh": "目",
+          "localizations": {
+            "vi": "目 — Mục",
+            "en": "目 — eye"
+          }
+        },
+        "example_relation_refs": [
+          "rel.lex.眼睛"
+        ]
+      }
+    },
+    {
+      "relation_key": "rel.lex.精米",
+      "relation_type": "lexical_participation",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "vocabulary",
+          "target_kind": "entry",
+          "lookup_text": "精米"
+        }
+      },
+      "relation_note": {
+        "canonical_zh": "精制的米",
+        "localizations": {
+          "vi": "gạo xát kỹ",
+          "en": "polished rice"
+        }
+      }
+    },
+    {
+      "relation_key": "rel.vis.精",
+      "relation_type": "visual_confusable",
+      "target_ref": {
+        "resolution_state": "pending",
+        "target_descriptor": {
+          "family": "character",
+          "target_kind": "entry",
+          "lookup_text": "精",
+          "pinyin": "jīng"
+        }
+      },
+      "contrast": {
+        "distinguishing_feature": {
+          "canonical_zh": "米",
+          "localizations": {
+            "vi": "米 — Mễ",
+            "en": "米 — rice"
+          }
+        },
+        "example_relation_refs": [
+          "rel.lex.精米"
+        ]
+      }
+    }
+  ],
+  "sources": []
+}

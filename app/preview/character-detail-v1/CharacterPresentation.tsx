@@ -1,4 +1,4 @@
-import { CharacterMarkdownInline } from "./CharacterLearnerReview";
+import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
 import styles from "./CharacterPresentation.module.css";
 
@@ -26,12 +26,13 @@ const text = (value: unknown, locale: OverviewLocale) => {
 };
 
 const copy = {
-  vi: { strokes: "nét", meaningHint: "Gợi nghĩa", soundHint: "Gợi âm", role: "Vai trò", example: "Ví dụ", order: "Thứ tự", name: "Tên nét", description: "Mô tả hình nét" },
-  zh: { strokes: "画", meaningHint: "表意", soundHint: "表音", role: "作用", example: "例", order: "顺序", name: "笔画名称", description: "笔形说明" },
-  en: { strokes: "strokes", meaningHint: "Meaning cue", soundHint: "Sound cue", role: "Role", example: "Example", order: "Order", name: "Stroke name", description: "Stroke description" },
+  vi: { strokes: "nét", meaningHint: "Gợi nghĩa", soundHint: "Gợi âm", role: "Vai trò", example: "Ví dụ", order: "Thứ tự", shape: "Nét", name: "Tên nét", description: "Vị trí và hướng viết" },
+  zh: { strokes: "画", meaningHint: "表意", soundHint: "表音", role: "作用", example: "例", order: "顺序", shape: "笔画", name: "笔画名称", description: "书写位置与方向" },
+  en: { strokes: "strokes", meaningHint: "Meaning cue", soundHint: "Sound cue", role: "Role", example: "Example", order: "Order", shape: "Stroke", name: "Stroke name", description: "Position and direction" },
 };
 const roleLabel = (type: string, locale: OverviewLocale) =>
-  type === "semantic_support" ? copy[locale].meaningHint : type === "phonetic_support" ? copy[locale].soundHint : "";
+  type === "semantic_support" ? copy[locale].meaningHint : type === "phonetic_support" ? copy[locale].soundHint
+    : type === "semantic_phonetic_combined" ? `${copy[locale].meaningHint} · ${copy[locale].soundHint}` : "";
 
 export function ComponentCards({ components, locale }: { components: Row[]; locale: OverviewLocale }) {
   const cards = components.filter(component => string(component.glyph));
@@ -41,37 +42,39 @@ export function ComponentCards({ components, locale }: { components: Row[]; loca
     <div className={styles.cards}>
       {cards.map((component, index) => {
         const name = text(component.display_name, locale);
-        const count = typeof component.stroke_count === "number" ? component.stroke_count : null;
+        const tone = index % 2 ? styles.tone2 : styles.tone1;
         return (
           <section key={index} className={styles.card}>
-            <header className={styles.cardHead}>
-              <strong lang="zh" className={styles.glyph}>{string(component.glyph)}</strong>
-              <span>{name && <b>{name}</b>}{count !== null && <small>{count} {ui.strokes}</small>}</span>
-            </header>
+              <strong lang="zh" className={`${styles.glyph} ${tone}`}>{string(component.glyph)}</strong>
+            <div className={styles.cardBody}><b><span lang="zh">{string(component.glyph)}</span>{name ? ` — ${name}` : ""}</b>
             {rows(component.functional_analyses).map((analysis, analysisIndex) => {
               const label = roleLabel(string(analysis.analysis_type), locale);
-              const body = text(analysis, locale);
+              const [lead, ...rest] = text(analysis, locale).split(/\n\s*\n/u);
               const examples = rows(analysis.examples);
               return (
                 <div key={analysisIndex} className={styles.analysis}>
-                  {label && <span className={styles.badge}>{label}</span>}
-                  {body && <p><CharacterMarkdownInline text={body} /></p>}
+                  {label && <span className={`${styles.badge} ${tone}`}>{label}</span>}
+                  {lead && <p><CharacterMarkdownInline text={lead} /></p>}
                   {examples.length > 0 && <ul className={styles.examples} aria-label={ui.example}>
                     {examples.map((example, exampleIndex) => {
                       const from = object(example.from);
                       const to = object(example.to);
                       const note = text(example.note, locale);
                       return <li key={exampleIndex}>
-                        <span lang="zh">{string(from.text)}</span>
-                        <span aria-hidden="true" className={styles.arrow}>→</span>
-                        <span lang="zh"><b>{string(to.text)}</b>{string(to.pinyin) && <small> {string(to.pinyin)}</small>}</span>
+                        <span className={styles.examplePair}>
+                          <b lang="zh">{string(from.text)}{string(from.pinyin) && <small>{string(from.pinyin)}</small>}</b>
+                          <span aria-hidden="true" className={styles.arrow}>→</span>
+                          <span lang="zh" className={styles.exampleTo}>{string(to.text)}{string(to.pinyin) && <small>{string(to.pinyin)}</small>}</span>
+                        </span>
                         {note && <em><CharacterMarkdownInline text={note} /></em>}
                       </li>;
                     })}
                   </ul>}
+                  {rest.map((paragraph, index) => <p key={index}><CharacterMarkdownInline text={paragraph} /></p>)}
                 </div>
               );
             })}
+            </div>
           </section>
         );
       })}
@@ -79,24 +82,38 @@ export function ComponentCards({ components, locale }: { components: Row[]; loca
   );
 }
 
+const STROKE_SHAPES: Record<string, string> = { "1": "一", "2": "丨", "3": "丶", "4": "㇀", "5": "丿", "6": "㇏", "7": "亅" };
+const NAMED_SHAPES: Record<string, string> = {
+  横: "一", 竖: "丨", 点: "丶", 提: "㇀", 撇: "丿", 捺: "㇏", 竖钩: "亅", 横折: "𠃍", 横折钩: "𠃌", 横撇: "㇇", 竖折: "𠃊", 横钩: "乛",
+};
+// A turning stroke has many shapes, so it is drawn only when its exact name is known.
+const strokeShape = (zhName: string, code: string) => zhName ? NAMED_SHAPES[zhName] ?? "" : STROKE_SHAPES[code] ?? "";
+const strokeName = (name: string, zhName: string, locale: OverviewLocale) =>
+  locale === "zh" || !zhName || name.includes(zhName) ? name : `${name} (${zhName})`;
+
 export function StrokeTable({ code, strokeRows, locale }: { code: string; strokeRows: Row[]; locale: OverviewLocale }) {
   const ui = copy[locale];
   const lines = strokeRows.length
     ? strokeRows.map((row, index) => ({
       order: typeof row.order === "number" ? row.order : index + 1,
-      name: text(row.stroke_name, locale) || YUN8_STROKES[string(row.stroke_code)]?.[locale] || "",
+      shape: strokeShape(text(row.stroke_name, "zh"), string(row.stroke_code)),
+      name: strokeName(text(row.stroke_name, locale) || YUN8_STROKES[string(row.stroke_code)]?.[locale] || "",
+        text(row.stroke_name, "zh") || YUN8_STROKES[string(row.stroke_code)]?.zh || "", locale),
       description: text(row.description, locale),
     }))
-    : [...code].map((stroke, index) => ({ order: index + 1, name: YUN8_STROKES[stroke]?.[locale] ?? "", description: "" }));
+    : [...code].map((stroke, index) => ({
+      order: index + 1, shape: strokeShape("", stroke), description: "",
+      name: strokeName(YUN8_STROKES[stroke]?.[locale] ?? "", YUN8_STROKES[stroke]?.zh ?? "", locale),
+    }));
   if (!lines.length) return null;
   const withDescription = lines.some(line => line.description);
   return (
-    <div className="character-content-table character-stroke-table">
+    <div className="character-content-table">
       <table>
-        <thead><tr><th scope="col">{ui.order}</th><th scope="col">{ui.name}</th>
+        <thead><tr><th scope="col">{ui.order}</th><th scope="col">{ui.shape}</th><th scope="col">{ui.name}</th>
           {withDescription && <th scope="col">{ui.description}</th>}</tr></thead>
         <tbody>{lines.map(line => <tr key={line.order}>
-          <td>{line.order}</td><td>{line.name}</td>
+          <td>{line.order}</td><td lang="zh">{line.shape}</td><td>{line.name}</td>
           {withDescription && <td><CharacterMarkdownInline text={line.description} /></td>}</tr>)}</tbody>
       </table>
     </div>
@@ -107,20 +124,53 @@ export const isYun8 = (writing: Row) =>
   string(writing.stroke_code_system) === "yun8";
 
 const copy2 = {
-  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ tiêu biểu", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },
-  zh: { character: "字", feature: "区别", words: "代表词", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", formula: "构形公式" },
-  en: { character: "Character", feature: "How to tell apart", words: "Representative words", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", formula: "Formula" },
+  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },
+  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义方向", representative: "代表词语", gloss: "简明说明", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", formula: "构形公式" },
+  en: { character: "Character", feature: "How to tell apart", words: "Example words", meaning: "What it conveys", representative: "Representative words", gloss: "Brief meaning", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", formula: "Formula" },
 };
 
-// "清 = 氵(3) + 青(8)" from the components that carry a stroke count.
-export function FormulaLine({ glyph, components, locale }: { glyph: string; components: Row[]; locale: OverviewLocale }) {
-  const parts = components.filter(component => string(component.glyph) && typeof component.stroke_count === "number");
-  if (!glyph || parts.length < 2 || parts.length !== components.length) return null;
+const positionLabel: Record<string, Record<OverviewLocale, string>> = {
+  left: { vi: "Thành phần bên trái", zh: "左侧部件", en: "Left component" },
+  right: { vi: "Thành phần bên phải", zh: "右侧部件", en: "Right component" },
+  top: { vi: "Thành phần phía trên", zh: "上方部件", en: "Top component" },
+  bottom: { vi: "Thành phần phía dưới", zh: "下方部件", en: "Bottom component" },
+  inside: { vi: "Thành phần bên trong", zh: "内部部件", en: "Inner component" },
+  outside: { vi: "Thành phần bên ngoài", zh: "外部部件", en: "Outer component" },
+};
+
+// Formula card: the character, "=", then one tile per component with its stroke count and name.
+export function FormulaCard({ glyph, components, locale }: { glyph: string; components: Row[]; locale: OverviewLocale }) {
+  const parts = components.filter(component => string(component.glyph));
+  if (!glyph || parts.length < 2) return null;
+  const ui = copy[locale];
   return (
-    <p className={styles.formula} lang="zh" aria-label={copy2[locale].formula}>
-      <b>{glyph}</b> = {parts.map((part, index) => <span key={index}>
-        {index > 0 && " + "}{string(part.glyph)}<sub>{String(part.stroke_count)}</sub></span>)}
-    </p>
+    <div className={styles.formulaCard} lang="zh" role="group" aria-label={copy2[locale].formula}>
+      <div className={styles.formulaRow}>
+        <div className={styles.resultTile}>
+          <small>{parts.map(part => string(part.glyph)).join("")}</small>
+          <b>{glyph}</b>
+        </div>
+        {parts.map((part, index) => (
+          <span key={index} className={styles.formulaPart}>
+            <span aria-hidden="true" className={styles.operator}>{index === 0 ? "=" : "+"}</span>
+            <span className={`${styles.partTile} ${index % 2 ? styles.tone2 : styles.tone1}`}>
+              <b>{string(part.glyph)}</b>
+              {typeof part.stroke_count === "number" && <small lang={locale}>{part.stroke_count} {ui.strokes}</small>}
+            </span>
+          </span>
+        ))}
+      </div>
+      <div className={styles.formulaNames} lang={locale}>
+        {parts.map((part, index) => {
+          const name = text(part.display_name, locale);
+          const caption = positionLabel[string(part.position)]?.[locale];
+          return <span key={index}>
+            <strong><span lang="zh">{string(part.glyph)}</span>{name ? ` — ${name}` : ""}</strong>
+            {caption && <small>{caption}</small>}
+          </span>;
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -137,28 +187,37 @@ function Word({ text, links }: { text: string; links?: VocabularyLinks }) {
   return href ? <a lang="zh" href={href}>{text}</a> : <span lang="zh">{text}</span>;
 }
 
-export function ConfusableTable({ relations, locale, links }: { relations: Row[]; locale: OverviewLocale; links?: VocabularyLinks }) {
+export function ConfusableTable({ glyph, pinyin, components, relations, locale, links }: {
+  glyph: string; pinyin: string; components: Row[]; relations: Row[]; locale: OverviewLocale; links?: VocabularyLinks;
+}) {
   const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
   const lines = relations.filter(relation => relation.contrast).map(relation => {
     const contrast = object(relation.contrast);
     return {
-      glyph: wordOf(relation),
+      glyph: wordOf(relation), pinyin: pinyinOf(relation),
       feature: text(contrast.distinguishing_feature, locale),
       examples: (Array.isArray(contrast.example_relation_refs) ? contrast.example_relation_refs : [])
-        .map(key => wordOf(byKey.get(string(key)))).filter(Boolean),
+        .map(key => byKey.get(string(key))).filter((example): example is Row => Boolean(example && wordOf(example))),
     };
   }).filter(line => line.glyph && line.feature);
   if (!lines.length) return null;
   const ui = copy2[locale];
+  const showPinyin = lines.some(line => line.pinyin);
+  const ownWord = wordOf(relations.find(relation => relation.relation_type === "representative_vocabulary"));
   return (
     <div className="character-content-table">
       <table>
-        <thead><tr><th scope="col">{ui.character}</th><th scope="col">{ui.feature}</th><th scope="col">{ui.words}</th></tr></thead>
-        <tbody>{lines.map((line, index) => <tr key={index}>
-          <th scope="row" lang="zh">{line.glyph}</th>
+        <thead><tr><th scope="col">{ui.character}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.feature}</th><th scope="col">{ui.words}</th></tr></thead>
+        <tbody>
+          {components.length > 1 && <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td>{pinyin}</td>}
+            <td lang="zh">{components.map(component => string(component.glyph)).join(" + ")}</td>
+            <td>{ownWord && <Word text={ownWord} links={links} />}</td></tr>}
+          {lines.map((line, index) => <tr key={index}>
+          <th scope="row" lang="zh">{line.glyph}</th>{showPinyin && <td>{line.pinyin}</td>}
           <td><CharacterMarkdownInline text={line.feature} /></td>
-          <td>{line.examples.map((word, wordIndex) => <span key={wordIndex}>
-            {wordIndex > 0 && "、"}<Word text={word} links={links} /></span>)}</td>
+          <td>{line.examples.map((example, wordIndex) => <span key={wordIndex}>
+            {wordIndex > 0 && " · "}<Word text={wordOf(example)} links={links} />
+            {text(example.relation_note, locale) && <> — {text(example.relation_note, locale)}</>}</span>)}</td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -183,16 +242,86 @@ export function MeaningDiagram({ development, orientations, relations, locale, l
     .map(key => wordOf(relationByKey.get(string(key)))).filter(Boolean);
   return <>{diagrams.map(({ item, center, branches }, index) => (
     <figure key={index} className={styles.diagram}>
-      <div className={styles.center}><small>{ui.center}</small><CharacterMarkdownInline text={text(center, locale)} /></div>
+      <div className={styles.center}><strong><CharacterMarkdownInline text={text(center, locale)} /></strong>
+        <Words words={wordsOf(center!)} links={links} separator=" · " /></div>
+      <div aria-hidden="true" className={styles.down}>↓</div>
       <ul className={styles.branches}>{branches.map((branch, branchIndex) => (
-        <li key={branchIndex}>
-          <span aria-hidden="true" className={styles.arrow}>↓</span>
-          <CharacterMarkdownInline text={text(branch, locale)} />
-          {wordsOf(branch).length > 0 && <small>{wordsOf(branch).map((word, wordIndex) => <span key={wordIndex}>
-            {wordIndex > 0 && "、"}<Word text={word} links={links} /></span>)}</small>}
-        </li>
+        <li key={branchIndex}><strong><CharacterMarkdownInline text={text(branch, locale)} /></strong>
+          <Words words={wordsOf(branch)} links={links} separator=" · " /></li>
       ))}</ul>
-      <figcaption>{string(item.order_basis) === "documented_chronology" ? ui.chronology : ui.memory}</figcaption>
+      {!text(item, locale) && <figcaption>{string(item.order_basis) === "documented_chronology" ? ui.chronology : ui.memory}</figcaption>}
     </figure>
   ))}</>;
+}
+
+function Words({ words, links, separator }: { words: string[]; links?: VocabularyLinks; separator: string }) {
+  return words.length > 0 && <small lang="zh">{words.map((word, index) => <span key={index}>
+    {index > 0 && separator}<Word text={word} links={links} /></span>)}</small>;
+}
+
+const pinyinOf = (relation: Row) => string(object(object(relation.target_ref).target_descriptor).pinyin);
+const refsOf = (orientation: Row) => Array.isArray(orientation.representative_relation_refs)
+  ? orientation.representative_relation_refs : [];
+
+// Meaning overview: plain paragraphs, with the directions that have words gathered in one table.
+export function MeaningOverview({ orientations, relations, locale, links }: {
+  orientations: Row[]; relations: Row[]; locale: OverviewLocale; links?: VocabularyLinks;
+}) {
+  const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
+  const items = orientations.map(item => ({
+    body: text(item, locale), words: refsOf(item).map(key => wordOf(byKey.get(string(key)))).filter(Boolean),
+  })).filter(item => item.body);
+  const first = items.findIndex(item => item.words.length);
+  const ui = copy2[locale];
+  return <>{items.map((item, index) => !item.words.length ? <CharacterMarkdown key={index} markdown={item.body} />
+    : index === first && <div key={index} className="character-content-table"><table>
+      <thead><tr><th scope="col">{ui.meaning}</th><th scope="col">{ui.representative}</th></tr></thead>
+      <tbody>{items.filter(row => row.words.length).map((row, rowIndex) => <tr key={rowIndex}>
+        <td><CharacterMarkdownInline text={row.body} /></td>
+        <td lang="zh">{row.words.map((word, wordIndex) => <span key={wordIndex}>
+          {wordIndex > 0 && "、"}<Word text={word} links={links} /></span>)}</td></tr>)}</tbody>
+    </table></div>)}</>;
+}
+
+export const representativeWords = (relations: Row[], locale: OverviewLocale) => relations
+  .filter(relation => relation.relation_type === "representative_vocabulary" && wordOf(relation))
+  .map(relation => ({ word: wordOf(relation), pinyin: pinyinOf(relation), gloss: text(relation.relation_note, locale) }))
+  .filter(item => item.gloss);
+
+export function WordTable({ words, locale, links }: {
+  words: { word: string; pinyin: string; gloss: string }[]; locale: OverviewLocale; links?: VocabularyLinks;
+}) {
+  const ui = copy2[locale];
+  return <div className="character-content-table"><table>
+    <thead><tr><th scope="col">{ui.representative}</th>{words.some(item => item.pinyin) && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
+    <tbody>{words.map(({ word, pinyin, gloss }) => <tr key={word}><td><Word text={word} links={links} /></td>
+      {words.some(item => item.pinyin) && <td>{pinyin}</td>}
+      <td><CharacterMarkdownInline text={gloss} /></td></tr>)}</tbody>
+  </table></div>;
+}
+
+// Stages in the order they were authored; items without a form role are ordinary paragraphs.
+export function HistoricalForms({ items, locale }: { items: Row[]; locale: OverviewLocale }) {
+  const entries = items.map(item => ({ body: text(item, locale), stage: Boolean(string(item.historical_form_role)) }))
+    .filter(entry => entry.body);
+  const stages = entries.filter(entry => entry.stage);
+  const asStages = stages.length > 1;
+  return <>
+    {entries.filter(entry => !asStages || !entry.stage).map((entry, index) => <CharacterMarkdown key={index} markdown={entry.body} />)}
+    {asStages && <ol className={styles.stages}>{stages.map((entry, index) => <li key={index}>
+      <CharacterMarkdown markdown={entry.body} /></li>)}</ol>}
+  </>;
+}
+
+const guidanceCopy = {
+  vi: { tip: "Lưu ý khi viết", mistake: "Lỗi cần tránh" },
+  zh: { tip: "书写要点", mistake: "易错点" },
+  en: { tip: "Writing tips", mistake: "Mistakes to avoid" },
+};
+export function GuidanceLists({ items, locale }: { items: Row[]; locale: OverviewLocale }) {
+  return <>{(["tip", "mistake"] as const).map(kind => {
+    const notes = items.filter(item => item.guidance_kind === kind).map(item => text(item, locale)).filter(Boolean);
+    return notes.length > 0 && <div key={kind}><h4>{guidanceCopy[locale][kind]}</h4>
+      <ul>{notes.map((note, index) => <li key={index}><CharacterMarkdownInline text={note} /></li>)}</ul></div>;
+  })}</>;
 }

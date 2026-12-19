@@ -135,7 +135,7 @@
               "display_name": {
                 "canonical_zh": "竖心旁",
                 "localizations": {
-                  "vi": "Bộ tâm đứng",
+                  "vi": "Tâm đứng",
                   "en": "Heart radical (vertical)"
                 }
               }
@@ -168,8 +168,8 @@
               "display_name": {
                 "canonical_zh": "董",
                 "localizations": {
-                  "vi": "Chữ 董 (gợi âm)",
-                  "en": "董 (sound cue)"
+                  "vi": "Đổng",
+                  "en": "dǒng"
                 }
               }
             }
