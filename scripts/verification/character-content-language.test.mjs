@@ -30,3 +30,15 @@ test("older contentLang links keep working but never override the site language 
   assert.deepEqual(resolve({ uiLang: "vi", contentLang: "zh" }), { user: "vi", active: "zh" });
   assert.deepEqual(resolve({ uiLang: "vi", contentLang: "zh", knowledgeLang: "user" }), { user: "vi", active: "vi" });
 });
+
+test("no fixed Vietnamese text is left around the lesson when the site is in English", () => {
+  const vietnamese = /[ăâđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]|Thanh /iu;
+  const folder = "app/preview/character-detail-v1";
+  const { characterFrameLabels } = load(`${folder}/characterFrameLabels.ts`);
+  for (const [key, label] of Object.entries(characterFrameLabels("en"))) assert.doesNotMatch(label, vietnamese, key);
+  for (const file of ["CharacterLessonLayout", "CharacterDraftLesson", "CharacterOverviewDraft"]) {
+    const source = readFileSync(`${folder}/${file}.tsx`, "utf8")
+      .replace(/^  vi: \{.*$/gmu, "").replace(/vi:"[^"]*"/gu, "").replace(/\/iu\.test.*$/gmu, "");
+    assert.doesNotMatch(source, vietnamese, file);
+  }
+});

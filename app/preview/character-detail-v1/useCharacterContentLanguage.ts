@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { resolveCharacterContentLanguage } from "@/lib/characterContentLanguage";
+import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { KNOWLEDGE_LANGUAGE_PARAM, type KnowledgeLanguage } from "@/lib/knowledgeLanguage";
 
 // Every language is already in the lesson, so switching only rewrites the address.
@@ -17,5 +18,6 @@ export function useCharacterContentLanguage() {
     url.searchParams.set(KNOWLEDGE_LANGUAGE_PARAM, value);
     window.history.replaceState(null, "", url);
   };
-  return { ...language, select };
+  const context = new URLSearchParams(preservedLearnerContextQuery(Object.fromEntries(params))).toString();
+  return { ...language, select, knowledgeHref: context ? `/knowledge?${context}` : "/knowledge" };
 }

@@ -8,6 +8,7 @@ import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
 import { knowledgeLanguageUserLabel } from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailLabels";
 import type { CharacterUserLanguage } from "@/lib/characterContentLanguage";
 import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
+import { characterFrameLabels } from "./characterFrameLabels";
 import type { OverviewLocale } from "./characterOverview";
 import styles from "./CharacterDesignPreview.module.css";
 
@@ -24,7 +25,7 @@ function LanguageToggle({ user, active, onSelect }: {
   active: OverviewLocale;
   onSelect: (value: KnowledgeLanguage) => void;
 }) {
-  return <div className={styles.languageChoice} role="group" aria-label="Ngôn ngữ giải thích" lang="vi">
+  return <div className={styles.languageChoice} role="group" aria-label={characterFrameLabels(user).languageChoice}>
     <button type="button" lang={user} aria-pressed={active !== "zh"} onClick={() => onSelect("user")}>
       {knowledgeLanguageUserLabel(user)}
     </button>
@@ -40,7 +41,7 @@ const headings = {
 
 export default function CharacterLessonLayout({
   banner, bannerActions, activeGlyph, pinyin, hanViet, formLinks, summary, cue, review,
-  locale, userLanguage, onLanguageSelect, sections, writingFormLabel, sourceStrokeIndices, facts, contentTestId, characterCatalogHref,
+  locale, userLanguage, onLanguageSelect, sections, writingFormLabel, sourceStrokeIndices, facts, contentTestId, knowledgeHref, characterCatalogHref,
 }: {
   banner?: string;
   bannerActions?: ReactNode;
@@ -59,6 +60,7 @@ export default function CharacterLessonLayout({
   sourceStrokeIndices?: readonly number[];
   facts: { label: string; value: string | number | null }[];
   contentTestId?: string;
+  knowledgeHref: string;
   characterCatalogHref?: string;
 }) {
   const [activeSection, setActiveSection] = useState<string | undefined>(sections[0]?.id);
@@ -67,6 +69,7 @@ export default function CharacterLessonLayout({
   const lang = locale === "zh" ? "zh-Hans" : locale;
   const languageToggle = <LanguageToggle user={userLanguage} active={locale} onSelect={onLanguageSelect} />;
   const copy = headings[locale];
+  const labels = characterFrameLabels(userLanguage);
   const writing = buildCharacterWritingAsset(activeGlyph);
 
   useEffect(() => {
@@ -186,9 +189,9 @@ export default function CharacterLessonLayout({
         {banner && <div className={styles.reviewInfo}><strong>{banner}</strong></div>}
         {bannerActions}
       </div>}
-      <nav className={styles.breadcrumb} aria-label="Đường dẫn">
-        <Link href="/knowledge">Kiến thức</Link><span>/</span>
-        {characterCatalogHref ? <Link href={characterCatalogHref}>Hán tự</Link> : <span>Hán tự</span>}
+      <nav className={styles.breadcrumb} aria-label={labels.breadcrumb}>
+        <Link href={knowledgeHref}>{labels.knowledge}</Link><span>/</span>
+        {characterCatalogHref ? <Link href={characterCatalogHref}>{labels.characters}</Link> : <span>{labels.characters}</span>}
         <span>/</span><strong lang="zh">{activeGlyph}</strong>
       </nav>
       <div className={styles.workspace}>
@@ -205,7 +208,7 @@ export default function CharacterLessonLayout({
               <span className={styles.compactIdentity}><strong lang="zh">{activeGlyph}</strong>{pinyin && <span>{pinyin}</span>}</span>
               {languageToggle}
             </div>
-            <nav className={styles.compactNav} aria-label="Điều hướng cố định các phần Hán tự">
+            <nav className={styles.compactNav} aria-label={labels.compactNav}>
               {sections.map(({ id, label }) => (
                 <a key={id} href={`#${id}`} tabIndex={compactActive ? 0 : -1}
                   aria-current={activeSection === id ? "location" : undefined}
@@ -215,8 +218,8 @@ export default function CharacterLessonLayout({
           </div>
           <header className={styles.entryHeader} id="character-entry-header">
             <div className={styles.headerTop}>
-              <span className={styles.eyebrow}>THƯ VIỆN HÁN TỰ</span>
-              {review && <span className={styles.reviewState} lang={lang}>{review}</span>}
+              <span className={styles.eyebrow}>{labels.eyebrow}</span>
+              {review && <span className={styles.reviewState}>{review}</span>}
               {languageToggle}
             </div>
             <div className={styles.identity}>
@@ -232,7 +235,7 @@ export default function CharacterLessonLayout({
           {cue && <aside className={styles.recognitionCue}>
             <b lang={lang}>{copy.cue}</b><p lang={lang}>{cue}</p>
           </aside>}
-          <nav className={styles.sectionNav} aria-label="Các phần của bài Hán tự">
+          <nav className={styles.sectionNav} aria-label={labels.sectionNav}>
             {sections.map(({ id, label }) => (
               <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined}
                 onClick={event => selectSection(event, id)}>{label}</a>
@@ -258,23 +261,23 @@ export default function CharacterLessonLayout({
             ))}
           </div>
         </div>
-        <aside className={styles.rightRail} aria-label="Khung Hán tự và cách viết">
+        <aside className={styles.rightRail} aria-label={labels.rail}>
           <div className={rail.characterRailInner}>
-            <h2 className={styles.railHeading}>Hán tự trong mục này</h2>
-            <p className={rail.railSubtitle}>Xem nhanh đúng hình chữ và cách đọc trong ngữ cảnh đang chọn.</p>
-            <div className={rail.characterSelector} aria-label="Hình chữ đang xem">
+            <h2 className={styles.railHeading}>{labels.railTitle}</h2>
+            <p className={rail.railSubtitle}>{labels.railSubtitle}</p>
+            <div className={rail.characterSelector} aria-label={labels.selectedGlyph}>
               <span className={rail.characterSelectorButton} aria-current="true"><span className={rail.selectorGlyph} lang="zh">{activeGlyph}</span></span>
             </div>
-            <p className={rail.writingLabel}>Cách viết{writingFormLabel && ` · ${writingFormLabel}`}</p>
+            <p className={rail.writingLabel}>{labels.writing}{writingFormLabel && ` · ${writingFormLabel}`}</p>
             <CharacterWritingPreview key={activeGlyph} glyph={activeGlyph} writing={writing}
               sourceStrokeIndices={sourceStrokeIndices}
-              labels={{ replay: "Phát lại thứ tự nét", unavailable: "Không tải được hoạt họa nét viết." }} />
+              labels={{ replay: labels.replay, unavailable: labels.writingUnavailable }} />
             <div className={rail.characterFacts}>
               {facts.filter(({ value }) => value !== null && value !== "").map(({ label, value }) => (
                 <div key={label} className={`${rail.characterFactLine} ${styles.factLine}`}><span>{label}</span><strong>{value}</strong></div>
               ))}
             </div>
-            <p className={rail.attribution}>Nguồn hoạt họa: Hanzi Writer Data · {writing.licenseCode}</p>
+            <p className={rail.attribution}>{labels.writingSource}: Hanzi Writer Data · {writing.licenseCode}</p>
           </div>
         </aside>
       </div>

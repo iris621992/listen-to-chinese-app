@@ -6,20 +6,24 @@ import CharacterOverviewDraft from "./CharacterOverviewDraft";
 import CharacterV2FixturePreview from "./CharacterV2FixturePreview";
 import { loadCharacterVocabularyLinks } from "@/lib/characterVocabularyLinks";
 import { resolveCharacterContentLanguage } from "@/lib/characterContentLanguage";
+import { characterFrameLabels } from "./characterFrameLabels";
 import { readCharacterOverview } from "./characterOverview";
 
 // Owner design review only. No Character DB/RPC, publish or Knowledge mutation.
 // Global RootLayout supplies the real YunChinese Header, logo, and shared styles.
-export const metadata = {
-  title: "Xem trước Hán tự | YunChinese",
-  robots: { index: false, follow: false },
+type PageProps = {
+  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string; lang?: string; knowledgeLang?: string; handoff?: string; sourceOrigin?: string }>;
 };
 
-export default async function CharacterDetailDesignPreviewPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ sample?: string; contentLang?: string; uiLang?: string; lang?: string; knowledgeLang?: string; handoff?: string; sourceOrigin?: string }>;
-}) {
+export async function generateMetadata({ searchParams }: PageProps) {
+  const { user } = resolveCharacterContentLanguage(await searchParams);
+  return {
+    title: `${characterFrameLabels(user).previewTitle} | YunChinese`,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function CharacterDetailDesignPreviewPage({ searchParams }: PageProps) {
   const { sample, contentLang, uiLang, lang, knowledgeLang, handoff, sourceOrigin } = await searchParams;
   const language = resolveCharacterContentLanguage({ uiLang, lang, contentLang, knowledgeLang }).active;
   const fixture = sample === "dong-v2" && !handoff && !sourceOrigin

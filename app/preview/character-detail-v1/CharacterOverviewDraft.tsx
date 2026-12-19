@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { readCharacterOverview, type CharacterOverview } from "./characterOverview";
 import CharacterDraftLesson from "./CharacterDraftLesson";
+import { characterFrameLabels } from "./characterFrameLabels";
+import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
 
 const TIMEOUT_MS = 12000;
@@ -21,6 +23,7 @@ export default function CharacterOverviewDraft({ handoff, sourceOrigin }: {
 }) {
   const [lesson, setLesson] = useState<{ draft: Record<string, unknown>; overview: CharacterOverview } | null>(null);
   const [failed, setFailed] = useState(false);
+  const frame = characterFrameLabels(useCharacterContentLanguage().user);
   const valid = HANDOFF.test(handoff) && trustedAdminOrigin(sourceOrigin);
 
   useEffect(() => {
@@ -60,8 +63,7 @@ export default function CharacterOverviewDraft({ handoff, sourceOrigin }: {
   return (
     <main className={styles.page}>
       <p className={styles.panel} role={failed || !valid ? "alert" : "status"}>
-        {failed || !valid ? "Không mở được bản xem trước. Hãy mở lại từ Admin Hán tự."
-          : "Đang nhận bản nháp từ Admin…"}
+        {failed || !valid ? frame.previewFailed : frame.previewLoading}
       </p>
     </main>
   );
