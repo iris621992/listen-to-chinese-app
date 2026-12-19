@@ -8,17 +8,26 @@ const object = (value: unknown): Row =>
 const rows = (value: unknown) => Array.isArray(value) ? value.map(object) : [];
 const string = (value: unknown) => typeof value === "string" ? value.trim() : "";
 
-// The yun8 eight basic strokes. Codes are fixed by the Knowledge contract.
-export const YUN8_STROKES: Record<string, { zh: string; vi: string; en: string }> = {
+// The five main stroke features of GF 0023-2020 (通用规范汉字笔顺规范), code system "gf0023".
+// Codes are fixed by the Knowledge contract. Specific names (提, 横折钩...) come from stroke_name.
+export const GF0023_STROKES: Record<string, { zh: string; vi: string; en: string }> = {
   "1": { zh: "横", vi: "Ngang", en: "Horizontal" },
   "2": { zh: "竖", vi: "Sổ", en: "Vertical" },
-  "3": { zh: "点", vi: "Chấm", en: "Dot" },
-  "4": { zh: "提", vi: "Hất", en: "Rising" },
-  "5": { zh: "撇", vi: "Phẩy", en: "Left-falling" },
-  "6": { zh: "捺", vi: "Mác", en: "Right-falling" },
-  "7": { zh: "竖钩", vi: "Sổ móc", en: "Vertical hook" },
-  "8": { zh: "折", vi: "Gập", en: "Turning" },
+  "3": { zh: "撇", vi: "Phẩy", en: "Left-falling" },
+  "4": { zh: "点", vi: "Chấm", en: "Dot" },
+  "5": { zh: "折", vi: "Gập", en: "Turning" },
 };
+// Superseded eight-code table, still read so lessons published before the switch display correctly.
+const YUN8_TO_GF0023: Record<string, string> = { "1": "1", "2": "2", "3": "4", "4": "1", "5": "3", "6": "4", "7": "2", "8": "5" };
+const strokeSystem = (writing: Row) => string(writing.stroke_code_system);
+const toGf0023 = (code: string, system: string) =>
+  system === "gf0023" && /^[1-5]+$/u.test(code) ? code
+    : system === "yun8" && /^[1-8]+$/u.test(code) ? [...code].map(stroke => YUN8_TO_GF0023[stroke]).join("") : "";
+/** The form's stroke order as GF 0023-2020 codes, or "" when it is missing or not in a known code system. */
+export const gf0023StrokeOrder = (writing: Row, code: string) => toGf0023(code, strokeSystem(writing));
+/** Structured stroke rows with stroke_code expressed as GF 0023-2020 codes. */
+export const gf0023StrokeRows = (writing: Row, strokeRows: Row[]) =>
+  strokeRows.map(row => ({ ...row, stroke_code: toGf0023(string(row.stroke_code), strokeSystem(writing)) }));
 
 const text = (value: unknown, locale: OverviewLocale) => {
   const row = object(value);
@@ -82,7 +91,7 @@ export function ComponentCards({ components, locale }: { components: Row[]; loca
   );
 }
 
-const STROKE_SHAPES: Record<string, string> = { "1": "一", "2": "丨", "3": "丶", "4": "㇀", "5": "丿", "6": "㇏", "7": "亅" };
+const STROKE_SHAPES: Record<string, string> = { "1": "一", "2": "丨", "3": "丿", "4": "丶" };
 const NAMED_SHAPES: Record<string, string> = {
   横: "一", 竖: "丨", 点: "丶", 提: "㇀", 撇: "丿", 捺: "㇏", 竖钩: "亅", 横折: "𠃍", 横折钩: "𠃌", 横撇: "㇇", 竖折: "𠃊", 横钩: "乛",
 };
@@ -97,13 +106,13 @@ export function StrokeTable({ code, strokeRows, locale }: { code: string; stroke
     ? strokeRows.map((row, index) => ({
       order: typeof row.order === "number" ? row.order : index + 1,
       shape: strokeShape(text(row.stroke_name, "zh"), string(row.stroke_code)),
-      name: strokeName(text(row.stroke_name, locale) || YUN8_STROKES[string(row.stroke_code)]?.[locale] || "",
-        text(row.stroke_name, "zh") || YUN8_STROKES[string(row.stroke_code)]?.zh || "", locale),
+      name: strokeName(text(row.stroke_name, locale) || GF0023_STROKES[string(row.stroke_code)]?.[locale] || "",
+        text(row.stroke_name, "zh") || GF0023_STROKES[string(row.stroke_code)]?.zh || "", locale),
       description: text(row.description, locale),
     }))
     : [...code].map((stroke, index) => ({
       order: index + 1, shape: strokeShape("", stroke), description: "",
-      name: strokeName(YUN8_STROKES[stroke]?.[locale] ?? "", YUN8_STROKES[stroke]?.zh ?? "", locale),
+      name: strokeName(GF0023_STROKES[stroke]?.[locale] ?? "", GF0023_STROKES[stroke]?.zh ?? "", locale),
     }));
   if (!lines.length) return null;
   const withDescription = lines.some(line => line.description);
@@ -119,9 +128,6 @@ export function StrokeTable({ code, strokeRows, locale }: { code: string; stroke
     </div>
   );
 }
-
-export const isYun8 = (writing: Row) =>
-  string(writing.stroke_code_system) === "yun8";
 
 const copy2 = {
   vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },

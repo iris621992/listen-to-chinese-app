@@ -7,7 +7,7 @@ import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSecti
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
 import {
   ComponentCards, ConfusableTable, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview,
-  StrokeTable, WordTable, YUN8_STROKES, isYun8, representativeWords, type VocabularyLinks,
+  StrokeTable, WordTable, GF0023_STROKES, gf0023StrokeOrder, gf0023StrokeRows, representativeWords, type VocabularyLinks,
 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
 import { characterFrameLabels } from "./characterFrameLabels";
@@ -95,8 +95,8 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   const writing = object(present(profile?.writing).data);
   const standard = object(present(writing.standard).data);
   const code = string(present(writing.stroke_order).value);
-  const strokes = isYun8(writing) && /^[1-8]+$/u.test(code) ? [...code] : [];
-  const strokeRows = rows(writing.stroke_rows);
+  const strokes = [...gf0023StrokeOrder(writing, code)];
+  const strokeRows = gf0023StrokeRows(writing, rows(writing.stroke_rows));
   const groups = rows(object(presentation.writing_groups)[string(form?.form_key)]);
   const strokeTables = groups.flatMap((group, index) => {
     const lines = rows(group.rows);
@@ -105,7 +105,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
       title: string(object(group.title)[locale]) || `${tableCopy[locale].group} ${index + 1}`,
       lines: lines.map((line, i) => ({
         offset: preceding + i + 1,
-        name: string(object(line.name)[locale]) || YUN8_STROKES[strokes[preceding + i]]?.[locale] || "",
+        name: string(object(line.name)[locale]) || GF0023_STROKES[strokes[preceding + i]]?.[locale] || "",
         description: string(object(line.description)[locale]),
       })),
     }] : [];
