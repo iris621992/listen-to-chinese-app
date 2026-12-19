@@ -1,0 +1,5 @@
+# Reviewed false positives: public Hán tự identifiers ("character_" + UUID) in test data.
+# Each line is one exact gitleaks fingerprint (commit:file:rule:line). Nothing else is exempt.
+142b8a5d01e9708fc665c33b35eaa955977fe4ca:scripts/verification/character-published-reader.test.mjs:generic-api-key:11
+3366325aae85c15ee2fdfe645f26f3e768215d26:app/preview/character-detail-v1/dong-v6.character-v2.fixture.json:generic-api-key:6
+3366325aae85c15ee2fdfe645f26f3e768215d26:app/preview/character-detail-v1/dong-v6.character-v2.fixture.json:generic-api-key:15

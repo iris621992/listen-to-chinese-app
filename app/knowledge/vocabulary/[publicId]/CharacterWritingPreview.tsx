@@ -8,6 +8,7 @@ import styles from "./CharacterWritingPreview.module.css";
 type Props = {
   glyph: string;
   writing: VocabularyCharacterWriting;
+  sourceStrokeIndices?: readonly number[];
   labels: {
     replay: string;
     unavailable: string;
@@ -39,7 +40,7 @@ function writingDataUrl(glyph: string, writing: VocabularyCharacterWriting) {
   return `https://raw.githubusercontent.com/${LOCKED_REPOSITORY}/${LOCKED_COMMIT}/data/${encodeURIComponent(glyph)}.json`;
 }
 
-export default function CharacterWritingPreview({ glyph, writing, labels }: Props) {
+export default function CharacterWritingPreview({ glyph, writing, sourceStrokeIndices, labels }: Props) {
   const sourceUrl = useMemo(() => writingDataUrl(glyph, writing), [glyph, writing]);
   const targetRef = useRef<HTMLDivElement | null>(null);
   const writerRef = useRef<ReturnType<typeof HanziWriter.create> | null>(null);
@@ -143,7 +144,29 @@ export default function CharacterWritingPreview({ glyph, writing, labels }: Prop
               ) {
                 throw new Error("writing-data-invalid");
               }
-              if (active) onLoad(payload);
+              if (!active) return;
+              if (!sourceStrokeIndices) {
+                onLoad(payload);
+                return;
+              }
+
+              // A regional order references the exact glyph's original stroke indices.
+              const count = payload.strokes.length;
+              if (
+                sourceStrokeIndices.length !== count
+                || new Set(sourceStrokeIndices).size !== count
+                || sourceStrokeIndices.some((index) => !Number.isInteger(index) || index < 0 || index >= count)
+              ) {
+                throw new Error("writing-stroke-order-invalid");
+              }
+              onLoad({
+                ...payload,
+                strokes: sourceStrokeIndices.map((index) => payload.strokes[index]),
+                medians: sourceStrokeIndices.map((index) => payload.medians[index]),
+                radStrokes: Array.isArray(payload.radStrokes)
+                  ? sourceStrokeIndices.flatMap((index, resultIndex) => payload.radStrokes.includes(index) ? [resultIndex] : [])
+                  : undefined,
+              });
             })
             .catch((error) => {
               if (active) onError(error);
@@ -185,7 +208,7 @@ export default function CharacterWritingPreview({ glyph, writing, labels }: Prop
       writer = null;
       target.replaceChildren();
     };
-  }, [failed, glyph, reloadNonce, sourceUrl]);
+  }, [failed, glyph, reloadNonce, sourceStrokeIndices, sourceUrl]);
 
   if (!sourceUrl) return null;
 

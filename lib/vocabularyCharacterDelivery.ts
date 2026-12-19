@@ -61,6 +61,16 @@ const LOCKED_WRITING_REPOSITORY = "chanind/hanzi-writer-data";
 const LOCKED_WRITING_COMMIT = "68d10a4b21150cae5e1ebbd223eed289cf32d90c";
 const LOCKED_WRITING_LICENSE = "Arphic Public License";
 
+/** Glyph-exact animation metadata. This does not certify a writing standard. */
+export function buildCharacterWritingAsset(glyph: string): VocabularyCharacterWriting {
+  return {
+    sourceRepository: LOCKED_WRITING_REPOSITORY,
+    sourceCommit: LOCKED_WRITING_COMMIT,
+    sourcePath: `data/${glyph}.json`,
+    licenseCode: LOCKED_WRITING_LICENSE,
+  };
+}
+
 export function buildVocabularyCharacterFallback(
   detail: VocabularyCharacterFallbackInput,
 ): VocabularyCharacterOccurrence[] {
@@ -100,13 +110,7 @@ export function buildVocabularyCharacterFallback(
       structureCode: null,
       structureFormula: null,
       componentNote: null,
-      writing: {
-        // Glyph-exact technical animation asset, not a writing-standard claim.
-        sourceRepository: LOCKED_WRITING_REPOSITORY,
-        sourceCommit: LOCKED_WRITING_COMMIT,
-        sourcePath: `data/${glyph}.json`,
-        licenseCode: LOCKED_WRITING_LICENSE,
-      },
+      writing: buildCharacterWritingAsset(glyph),
     },
   }));
 }

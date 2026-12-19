@@ -1,0 +1,275 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import CharacterWritingPreview from "@/app/knowledge/vocabulary/[publicId]/CharacterWritingPreview";
+import rail from "@/app/knowledge/vocabulary/[publicId]/VocabularyCharacterRail.module.css";
+import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
+import type { OverviewLocale } from "./characterOverview";
+import styles from "./CharacterDesignPreview.module.css";
+
+export type CharacterLessonSection = {
+  id: string;
+  label: string;
+  content: ReactNode;
+  collapsed?: boolean;
+  overview?: boolean;
+};
+
+const contentLanguages = [
+  { key: "vi", label: "VI", name: "Tiếng Việt", tag: "vi" },
+  { key: "zh", label: "中文", name: "中文", tag: "zh-Hans" },
+  { key: "en", label: "EN", name: "English", tag: "en" },
+] as const;
+
+const headings = {
+  vi: { more: "Đọc thêm", hanViet: "Hán Việt", cue: "Manh mối nhận diện" },
+  zh: { more: "展开", hanViet: "汉越音", cue: "认字线索" },
+  en: { more: "Read more", hanViet: "Sino-Vietnamese", cue: "Recognition cue" },
+};
+
+export default function CharacterLessonLayout({
+  banner, bannerActions, activeGlyph, pinyin, hanViet, formLinks, summary, cue, review,
+  locale, onLocaleChange, sections, writingFormLabel, sourceStrokeIndices, facts, contentTestId, characterCatalogHref,
+}: {
+  banner?: string;
+  bannerActions?: ReactNode;
+  activeGlyph: string;
+  pinyin: string;
+  hanViet: string;
+  formLinks?: ReactNode;
+  summary?: ReactNode;
+  cue?: ReactNode;
+  review?: string;
+  locale: OverviewLocale;
+  onLocaleChange: (locale: OverviewLocale) => void;
+  sections: CharacterLessonSection[];
+  writingFormLabel: string;
+  sourceStrokeIndices?: readonly number[];
+  facts: { label: string; value: string | number | null }[];
+  contentTestId?: string;
+  characterCatalogHref?: string;
+}) {
+  const [activeSection, setActiveSection] = useState<string | undefined>(sections[0]?.id);
+  const [compactActive, setCompactActive] = useState(false);
+  const [compactGeometry, setCompactGeometry] = useState<{ left: number; top: number; width: number } | null>(null);
+  const lang = contentLanguages.find(item => item.key === locale)?.tag ?? "vi";
+  const copy = headings[locale];
+  const writing = buildCharacterWritingAsset(activeGlyph);
+
+  useEffect(() => {
+    const entryHeader = document.getElementById("character-entry-header");
+    const column = document.getElementById("character-main-column");
+    const compact = column?.querySelector<HTMLElement>("[data-character-sticky='true']");
+    if (!entryHeader || !column || !compact) return;
+
+    const targets = sections.flatMap(({ id }) => {
+      const element = document.getElementById(id);
+      return element ? [{ id, element }] : [];
+    });
+    let frame: number | null = null;
+    let previousAnchorTop = 0;
+    let siteHeader: HTMLElement | undefined;
+    const refreshCurrent = () => {
+      frame = null;
+      // The localized Learner Header can replace its Suspense fallback after hydration.
+      if (!siteHeader?.isConnected || !siteHeader.offsetHeight) {
+        if (siteHeader) resize.unobserve(siteHeader);
+        siteHeader = Array.from(document.querySelectorAll<HTMLElement>("body > header"))
+          .find(header => header.offsetHeight > 0);
+        if (siteHeader) resize.observe(siteHeader);
+      }
+      const offset = siteHeader?.getBoundingClientRect().bottom ?? 0;
+      const compactBottom = offset + compact.offsetHeight;
+      // Share the same offset between anchor scrolling and the active-link check.
+      const anchorTop = Math.ceil(compactBottom + 20);
+      if (anchorTop !== previousAnchorTop) {
+        column.style.setProperty("--character-anchor-top", `${anchorTop}px`);
+        previousAnchorTop = anchorTop;
+      }
+
+      const columnRect = column.getBoundingClientRect();
+      const shown = entryHeader.getBoundingClientRect().bottom <= offset + 4
+        && columnRect.bottom > compactBottom;
+      setCompactActive(previous => previous === shown ? previous : shown);
+      const nextGeometry = {
+        left: Math.max(0, columnRect.left),
+        top: offset,
+        width: Math.max(0, columnRect.width),
+      };
+      setCompactGeometry(previous => previous
+        && Math.abs(previous.left - nextGeometry.left) < 0.5
+        && Math.abs(previous.top - nextGeometry.top) < 0.5
+        && Math.abs(previous.width - nextGeometry.width) < 0.5
+        ? previous : nextGeometry);
+      let current = targets[0]?.id;
+      for (const { id, element } of targets) {
+        if (element.getBoundingClientRect().top <= anchorTop + 2) current = id;
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        // A short last section can reach the viewport before it reaches the anchor offset.
+        const requested = targets.find(({ id }) => window.location.hash === `#${id}`);
+        const requestedTop = requested?.element.getBoundingClientRect().top ?? -1;
+        current = requested && requestedTop >= compactBottom && requestedTop < window.innerHeight
+          ? requested.id
+          : targets.at(-1)?.id ?? current;
+      }
+      setActiveSection(previous => previous === current ? previous : current);
+    };
+    const onScroll = () => {
+      if (frame === null) frame = window.requestAnimationFrame(refreshCurrent);
+    };
+    const syncHash = () => {
+      const requested = targets.find(({ id }) => window.location.hash === `#${id}`);
+      if (!requested) {
+        onScroll();
+        return;
+      }
+      const disclosure = requested.element.querySelector("details");
+      if (disclosure) disclosure.open = true;
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      refreshCurrent();
+      requested.element.scrollIntoView({ block: "start", behavior: "instant" });
+      onScroll();
+    };
+
+    const resize = new ResizeObserver(onScroll);
+    resize.observe(column);
+    resize.observe(compact);
+    const headerReplacement = new MutationObserver(onScroll);
+    headerReplacement.observe(document.body, { childList: true });
+    const initialFrame = window.requestAnimationFrame(syncHash);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("hashchange", syncHash);
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      resize.disconnect();
+      headerReplacement.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", syncHash);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, [sections]);
+
+  const selectSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    event.preventDefault();
+    const disclosure = element.querySelector("details");
+    if (disclosure && !disclosure.open) disclosure.open = true;
+    setActiveSection(id);
+    window.history.replaceState(null, "", `#${id}`);
+    window.requestAnimationFrame(() => element.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    }));
+  };
+
+
+  return (
+    <main className={styles.page} data-testid={characterCatalogHref ? "published-character-detail" : "character-detail-design-preview"}>
+      {(banner || bannerActions) && <div className={styles.reviewStrip}>
+        {banner && <div className={styles.reviewInfo}><strong>{banner}</strong></div>}
+        {bannerActions}
+      </div>}
+      <nav className={styles.breadcrumb} aria-label="Đường dẫn">
+        <Link href="/knowledge">Kiến thức</Link><span>/</span>
+        {characterCatalogHref ? <Link href={characterCatalogHref}>Hán tự</Link> : <span>Hán tự</span>}
+        <span>/</span><strong lang="zh">{activeGlyph}</strong>
+      </nav>
+      <div className={styles.workspace}>
+        <div className={styles.primary} id="character-main-column">
+          <div
+            className={styles.compactSticky}
+            data-character-sticky="true"
+            data-active={compactActive ? "true" : "false"}
+            data-testid="character-compact-sticky"
+            aria-hidden={!compactActive}
+            style={compactGeometry ?? undefined}
+          >
+            <div className={styles.compactTopRow}>
+              <span className={styles.compactIdentity}><strong lang="zh">{activeGlyph}</strong>{pinyin && <span>{pinyin}</span>}</span>
+            </div>
+            <nav className={styles.compactNav} aria-label="Điều hướng cố định các phần Hán tự">
+              {sections.map(({ id, label }) => (
+                <a key={id} href={`#${id}`} tabIndex={compactActive ? 0 : -1}
+                  aria-current={activeSection === id ? "location" : undefined}
+                  onClick={event => selectSection(event, id)}>{label}</a>
+              ))}
+            </nav>
+          </div>
+          <header className={styles.entryHeader} id="character-entry-header">
+            <div className={styles.headerTop}>
+              <span className={styles.eyebrow}>THƯ VIỆN HÁN TỰ</span>
+              {review && <span className={styles.reviewState} lang={lang}>{review}</span>}
+            </div>
+            <div className={styles.identity}>
+              <h1 data-testid="character-glyph" className={styles.glyph} lang="zh">{activeGlyph}</h1>
+              <div className={styles.identityDetails}>
+                {pinyin && <p className={styles.primaryPinyin}>{pinyin}</p>}
+                {hanViet && <p className={styles.hanViet} lang={lang}>{copy.hanViet}: {hanViet}</p>}
+                {formLinks && <div className={styles.scriptNote}>{formLinks}</div>}
+              </div>
+            </div>
+            {summary && <p className={styles.captionChinese} lang={lang}>{summary}</p>}
+          </header>
+          {cue && <aside className={styles.recognitionCue}>
+            <b lang={lang}>{copy.cue}</b><p lang={lang}>{cue}</p>
+          </aside>}
+          <nav className={styles.sectionNav} aria-label="Các phần của bài Hán tự">
+            {sections.map(({ id, label }) => (
+              <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined}
+                onClick={event => selectSection(event, id)}>{label}</a>
+            ))}
+          </nav>
+          <div className={styles.sections} lang={lang} data-testid={contentTestId}>
+            {sections.map(({ id, label, overview, content, collapsed }) => (
+              <section key={id} id={id} className={styles.panel}>
+                {collapsed ? (
+                  <details className={styles.disclosure}>
+                    <summary>{label}<small>{copy.more}</small></summary>
+                    <div className={styles.chineseContent}>{content}</div>
+                  </details>
+                ) : (
+                  <>
+                    <div className={styles.sectionHeading}>
+                      <h2>{label}{overview && <> <b lang="zh">{activeGlyph}</b></>}</h2>
+                      {overview && <div className={styles.languageChoice} role="group" aria-label="Ngôn ngữ giải thích" lang="vi">
+                        {contentLanguages.map(({ key, tag, label: choice, name }) => (
+                          <button key={key} type="button" lang={tag} aria-label={name}
+                            aria-pressed={locale === key} onClick={() => onLocaleChange(key)}>{choice}</button>
+                        ))}
+                      </div>}
+                    </div>
+                    <div className={styles.chineseContent}>{content}</div>
+                  </>
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
+        <aside className={styles.rightRail} aria-label="Khung Hán tự và cách viết">
+          <div className={rail.characterRailInner}>
+            <h2 className={styles.railHeading}>Hán tự trong mục này</h2>
+            <p className={rail.railSubtitle}>Xem nhanh đúng hình chữ và cách đọc trong ngữ cảnh đang chọn.</p>
+            <div className={rail.characterSelector} aria-label="Hình chữ đang xem">
+              <span className={rail.characterSelectorButton} aria-current="true"><span className={rail.selectorGlyph} lang="zh">{activeGlyph}</span></span>
+            </div>
+            <p className={rail.writingLabel}>Cách viết{writingFormLabel && ` · ${writingFormLabel}`}</p>
+            <CharacterWritingPreview key={activeGlyph} glyph={activeGlyph} writing={writing}
+              sourceStrokeIndices={sourceStrokeIndices}
+              labels={{ replay: "Phát lại thứ tự nét", unavailable: "Không tải được hoạt họa nét viết." }} />
+            <div className={rail.characterFacts}>
+              {facts.filter(({ value }) => value !== null && value !== "").map(({ label, value }) => (
+                <div key={label} className={rail.characterFactLine}><span>{label}</span><strong>{value}</strong></div>
+              ))}
+            </div>
+            <p className={rail.attribution}>Nguồn hoạt họa: Hanzi Writer Data · {writing.licenseCode}</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

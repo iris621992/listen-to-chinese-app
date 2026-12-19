@@ -1,0 +1,451 @@
+{
+  "schema_version": "yunchinese.character.knowledge.v2",
+  "package_meta": {
+    "notes": "Preview fixture for the supplied v6 learner manuscript.",
+    "package_key": "pkg.character.dong.preview.2026-12-16",
+    "character_key": "character_6bf827fb-93ac-4d3a-bd77-c958b321be6a",
+    "learner_locales": [
+      "vi",
+      "en"
+    ],
+    "canonical_language": "zh"
+  },
+  "character": {
+    "identity": {
+      "character_key": "character_6bf827fb-93ac-4d3a-bd77-c958b321be6a",
+      "primary_form_key": "form.dong.standard"
+    },
+    "forms": [
+      {
+        "glyph": "懂",
+        "form_key": "form.dong.standard",
+        "learner_role": "primary",
+        "script_roles": [
+          "simplified",
+          "traditional"
+        ],
+        "form_relations": []
+      }
+    ],
+    "form_profiles": [
+      {
+        "form_profile_key": "profile.dong.standard",
+        "form_key": "form.dong.standard",
+        "radical": {
+          "data": {
+            "display_form": "忄",
+            "radical_character": "心"
+          },
+          "state": "present"
+        },
+        "stroke_count": {
+          "state": "present",
+          "value": 15
+        },
+        "structure": {
+          "state": "present",
+          "data": {
+            "explanation": {
+              "canonical_zh": "“懂”左窄右宽。左边是 **忄**，右边是 **董**；董上方为 **艹**，下方为 **重**。\n\n**⿰忄董**表示忄在左、董在右。整个字归入**心部**；右边的艹是董的一部分。",
+              "localizations": {
+                "vi": "**懂** gồm **忄** bên trái và **董** bên phải. Phần trái hẹp, ít nét; phần phải rộng hơn và có nhiều nét. **董** cũng là một chữ Hán độc lập.\n\nTrong **董**, **艹 (thảo đầu)** nằm ở trên, **重 (chữ Trọng)** nằm ở dưới.\n\nBộ thủ của cả chữ **懂** là **bộ Tâm (心)**. Phần **艹** nằm trong **董**.",
+                "en": "**懂** has two main parts: **忄** on the left and **董** on the right. The left side is narrow, while the more complex right side takes up more space. **董** is also an independent character, with **艹** above **重**."
+              }
+            },
+            "structure_code": "left_right",
+            "structure_formula": "⿰忄董",
+            "canonical_zh_label": "左右结构"
+          }
+        },
+        "graphical_decomposition": {
+          "state": "present",
+          "data": {
+            "nodes": [
+              {
+                "glyph": "忄",
+                "position": "left",
+                "component_key": "component.dong.xin",
+                "occurrence_key": "occ.dong.xin"
+              },
+              {
+                "glyph": "董",
+                "position": "right",
+                "component_key": "component.dong.dong",
+                "occurrence_key": "occ.dong.dong"
+              }
+            ],
+            "expression": "⿰忄董",
+            "explanation": {
+              "canonical_zh": "**董**上面是 **艹**（草字头），下面是 **重**。\n\n在懂中，董作为一个整体提示读音，因此懂的字义并非由艹的“草”义与重的“重量”义组合而成。",
+              "localizations": {
+                "vi": "Trong chữ **董**, **艹** là dạng viết của **bộ Thảo (艸/艹)** khi đặt ở phía trên; bên dưới là **重 (chữ Trọng)**.\n\nTrong **懂**, cả chữ **董** là phần gợi âm, nên nghĩa của 懂 không phải là sự kết hợp giữa “cỏ” (艹) và “nặng” (重).",
+                "en": "In **董**, the grass component **艹** (草字头) sits above **重**. In **懂**, the whole of **董** serves as the phonetic component. The meaning of **懂** is therefore not a combination of “grass” (艹) and “heavy” (重)."
+              }
+            },
+            "notation_system": "IDS"
+          }
+        },
+        "components": {
+          "state": "present",
+          "items": [
+            {
+              "glyph": "忄",
+              "position": "left",
+              "component_key": "component.dong.xin",
+              "occurrence_key": "occ.dong.xin",
+              "classifications": [
+                "部件",
+                "形旁"
+              ],
+              "functional_analyses": [
+                {
+                  "analysis_type": "semantic_support",
+                  "evidence_refs": [
+                    "ev.dong.xin-role"
+                  ],
+                  "analysis_scope": "current_form_construction",
+                  "learner_depth": "expanded",
+                  "canonical_zh": "**忄**是“心”位于字左侧时的常见写法。“心”除了指心脏，在汉字构形中也能联系人的感受、思想和认识。\n\n《汉字源流大典》和香港中文大学《漢語多功能字庫》都将懂分析为**从心、董声**。听懂一句话或明白一件事，都是人的心理活动，这正是**忄**在懂中提供的意义线索。",
+                  "localizations": {
+                    "vi": "**Tâm đứng (忄)** là dạng của **心** (tâm, trái tim) thường gặp ở bên trái chữ Hán. Ngoài nghĩa là trái tim, **心** còn xuất hiện trong nhiều chữ liên quan đến cảm xúc, suy nghĩ và nhận thức.\n\nTheo *Đại điển nguồn gốc và diễn biến chữ Hán* (《汉字源流大典》) và *Cơ sở dữ liệu đa chức năng về chữ Hán* (《漢語多功能字庫》), trong chữ **懂**, **忄** gợi nghĩa, còn **董** gợi âm. Hiểu một lời nói hay một sự việc là hoạt động nhận thức. Vì vậy, tâm đứng (**忄**) gợi được nghĩa “hiểu” của chữ **懂**.",
+                    "en": "**忄** is a left-side form of **心**, meaning **heart**. It is often called the *vertical-heart component*. In Chinese characters, 心 can also be associated with feelings, thinking, and mental activity.\n\nBoth the *Hanzi Yuanliu Dadian* (《汉字源流大典》, a dictionary of character origins) and the Chinese University of Hong Kong's *Multi-function Chinese Character Database* (《漢語多功能字庫》) identify **忄** as the meaning component of **懂** and **董** as the sound component. The heart component points to the meaning of understanding, which is a mental activity."
+                  },
+                  "examples": [
+                    {
+                      "from": {
+                        "text": "心",
+                        "pinyin": "xīn"
+                      },
+                      "to": {
+                        "text": "懂",
+                        "pinyin": "dǒng"
+                      },
+                      "note": {
+                        "canonical_zh": "心→忄",
+                        "localizations": {
+                          "vi": "Tâm → dạng đứng 忄 bên trái",
+                          "en": "心 becomes 忄 on the left"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "stroke_count": 3,
+              "display_name": {
+                "canonical_zh": "竖心旁",
+                "localizations": {
+                  "vi": "Tâm đứng",
+                  "en": "Heart radical (vertical)"
+                }
+              }
+            },
+            {
+              "glyph": "董",
+              "position": "right",
+              "component_key": "component.dong.dong",
+              "occurrence_key": "occ.dong.dong",
+              "classifications": [
+                "部件",
+                "声旁"
+              ],
+              "functional_analyses": [
+                {
+                  "analysis_type": "phonetic_support",
+                  "evidence_refs": [
+                    "ev.dong.dong-role"
+                  ],
+                  "analysis_scope": "current_form_construction",
+                  "learner_depth": "expanded",
+                  "canonical_zh": "右边的**董**读 **dǒng**，整个**懂**也读 **dǒng**。在现代普通话中，两字的声母、韵母和声调相同。\n\n**董 dǒng → 懂 dǒng**\n\n**董是懂的声旁**。其他含董的字不一定也读 dǒng。",
+                  "localizations": {
+                    "vi": "Trong tiếng Phổ thông hiện đại, **董** và **懂** giống nhau cả thanh mẫu, vận mẫu và thanh điệu:\n\n**董 dǒng → 懂 dǒng**\n\n**董 là thanh phù (phần gợi âm)** của chữ **懂**. Những chữ khác có chứa **董** không nhất thiết cũng đọc là **dǒng**.",
+                    "en": "Both **董** and **懂** are pronounced **dǒng** in modern Standard Mandarin. They have the same initial, final, and tone:\n\n**董 dǒng → 懂 dǒng**\n\n**董 is the phonetic component** of 懂. Other characters containing 董 do not necessarily have the same pronunciation."
+                  }
+                }
+              ],
+              "stroke_count": 12,
+              "display_name": {
+                "canonical_zh": "董",
+                "localizations": {
+                  "vi": "Đổng",
+                  "en": "dǒng"
+                }
+              }
+            }
+          ]
+        },
+        "writing": {
+          "state": "present",
+          "data": {
+            "standard": {
+              "state": "pending"
+            },
+            "stroke_code_system": "yun8",
+            "stroke_order": {
+              "state": "present",
+              "value": "332122512811211"
+            },
+            "guidance": {
+              "state": "present",
+              "items": [
+                {
+                  "guidance_key": "writing.dong.mainland.v6",
+                  "learner_depth": "core",
+                  "evidence_refs": [],
+                  "canonical_zh": "按中国大陆通行写法，**懂共15画**，笔顺从左部到右部：**忄 → 艹 → 重**。\n\n**第一部分 — 忄（3画）**\n\n| 顺序 | 笔画 | 笔形说明 |\n|---|---|---|\n| 1 | 点 | 左侧一点 |\n| 2 | 点 | 右侧一点 |\n| 3 | 竖 | 由上向下写，完成忄 |\n\n**第二部分 — 艹（3画）**\n\n| 顺序 | 笔画 | 笔形说明 |\n|---|---|---|\n| 4 | 横 | 先写上方的一横 |\n| 5 | 竖 | 左侧一竖 |\n| 6 | 竖 | 右侧一竖 |\n\n**第三部分 — 重（9画）**\n\n| 顺序 | 笔画 | 笔形说明 |\n|---|---|---|\n| 7 | 撇 | 向左下撇出 |\n| 8 | 横 | 上方一横 |\n| 9 | 竖 | 由上向下写 |\n| 10 | 横折 | 先横后折向下，一笔完成 |\n| 11 | 横 | 内部第一横 |\n| 12 | 横 | 内部第二横 |\n| 13 | 竖 | 向下竖写 |\n| 14 | 横 | 下方一横 |\n| 15 | 横 | 最后一横，完成全字 |\n\n**笔顺编码：** `442122312511211`（**1＝横、2＝竖、3＝撇、4＝点、5＝折**）。\n\n**书写布局：** 左边的**忄**较窄，右边的**董**较宽。**艹**位于右部上方，**重**的横画间距分明。\n\n**笔画数参考：** 上表采用中国大陆通行的15画写法。台湾教育部[《異體字字典》](https://dict.variants.moe.edu.tw/dictView.jsp?ID=16006&la=0)将“懂”归入心部，记为部外13画、共16画；字左的忄按3画计。\n\n[《國字標準字體筆順學習網》](https://stroke-order.learningweb.moe.edu.tw/dictMean.jsp?ID=25026)的进阶学习页标为17画，但同站[笔顺图解](https://stroke-order.learningweb.moe.edu.tw/dictView.jsp?ID=25026)分为16步：忄3画、艹4画、重9画。两份笔顺表的差别在于艹：大陆写法为3画，台湾图解为4画。",
+                  "localizations": {
+                    "vi": "Theo cách viết thông dụng tại Trung Quốc đại lục, **懂** có **15 nét**. Thứ tự các phần là **忄 (tâm đứng) → 艹 (thảo đầu) → 重 (chữ Trọng)**.\n\n**Phần 1 — 忄 (3 nét)**\n\n| Thứ tự | Tên nét | Mô tả hình nét |\n|---|---|---|\n| 1 | Chấm (点) | Nét chấm bên trái |\n| 2 | Chấm (点) | Nét chấm bên phải |\n| 3 | Sổ (竖) | Sổ thẳng xuống, hoàn tất 忄 |\n\n**Phần 2 — 艹 (3 nét)**\n\n| Thứ tự | Tên nét | Mô tả hình nét |\n|---|---|---|\n| 4 | Ngang (横) | Nét ngang phía trên |\n| 5 | Sổ (竖) | Sổ xuống bên trái |\n| 6 | Sổ (竖) | Sổ xuống bên phải |\n\n**Phần 3 — 重 (9 nét)**\n\n| Thứ tự | Tên nét | Mô tả hình nét |\n|---|---|---|\n| 7 | Phẩy (撇) | Phẩy xuống trái |\n| 8 | Ngang (横) | Nét ngang phía trên |\n| 9 | Sổ (竖) | Sổ thẳng xuống |\n| 10 | Ngang gập (横折) | Ngang rồi gập xuống trong cùng một nét |\n| 11 | Ngang (横) | Nét ngang bên trong |\n| 12 | Ngang (横) | Nét ngang tiếp theo |\n| 13 | Sổ (竖) | Sổ xuống ở phần dưới |\n| 14 | Ngang (横) | Nét ngang gần cuối |\n| 15 | Ngang (横) | Nét ngang cuối cùng |\n\n**Mã nét:** `442122312511211`. Trong mã này, **1 = ngang; 2 = sổ; 3 = phẩy; 4 = chấm; 5 = nét gập**.\n\n**Bố cục chữ:** Phần **忄** bên trái hẹp hơn phần **董** bên phải. **艹** nằm phía trên; các nét ngang của **重** bên dưới có khoảng cách rõ ràng.\n\n**Đối chiếu số nét:** Bảng trên theo cách viết 15 nét thông dụng tại Trung Quốc đại lục. [Từ điển dị thể chữ Hán](https://dict.variants.moe.edu.tw/dictView.jsp?ID=16006&la=0) của Bộ Giáo dục Đài Loan xếp **懂** vào bộ **心**: 13 nét ngoài bộ. Phần **忄** được tính 3 nét, nên cả chữ có 16 nét.\n\n[Trang học thứ tự nét viết](https://stroke-order.learningweb.moe.edu.tw/dictMean.jsp?ID=25026) của cùng bộ ghi 17 nét ở trang thông tin, nhưng [bảng minh họa](https://stroke-order.learningweb.moe.edu.tw/dictView.jsp?ID=25026) có 16 bước: **忄** 3 nét, **艹** 4 nét và **重** 9 nét. Hai bảng khác nhau ở **艹**: bảng đại lục (15 nét) viết phần này bằng 3 nét, còn bảng Đài Loan (16 nét) viết bằng 4 nét.",
+                    "en": "In standard Mainland Chinese writing, **懂 has 15 strokes**. The stroke order runs from the left component to the right: **忄 → 艹 → 重**.\n\n**Part 1 — Left-side heart form 忄 (3 strokes)**\n\n| Order | Stroke name | Stroke description |\n|---|---|---|\n| 1 | Dot | Dot on the left |\n| 2 | Dot | Dot on the right |\n| 3 | Vertical | Draw straight down to finish 忄 |\n\n**Part 2 — Grass component 艹 (3 strokes)**\n\n| Order | Stroke name | Stroke description |\n|---|---|---|\n| 4 | Horizontal | Horizontal stroke across the top |\n| 5 | Vertical | Draw downward on the left |\n| 6 | Vertical | Draw downward on the right |\n\n**Part 3 — 重 (9 strokes)**\n\n| Order | Stroke name | Stroke description |\n|---|---|---|\n| 7 | Left-falling | Slant down to the left |\n| 8 | Horizontal | Upper horizontal stroke |\n| 9 | Vertical | Draw straight down |\n| 10 | Horizontal turn | Write across, then turn down in one stroke |\n| 11 | Horizontal | First inner horizontal stroke |\n| 12 | Horizontal | Second inner horizontal stroke |\n| 13 | Vertical | Draw straight down |\n| 14 | Horizontal | Lower horizontal stroke |\n| 15 | Horizontal | Final horizontal stroke |\n\n**Stroke code:** `442122312511211` (**1 = horizontal, 2 = vertical, 3 = left-falling, 4 = dot, 5 = turning stroke**).\n\n**Proportions:** The left-hand **忄** is narrower than **董** on the right. **艹** sits above **重**, whose horizontal strokes are clearly spaced.\n\n**Stroke counts by source:** The table above follows the 15-stroke Mainland form. Taiwan’s Ministry of Education [Dictionary of Chinese Character Variants](https://dict.variants.moe.edu.tw/dictView.jsp?ID=16006&la=0) lists **懂** under **心**, with 13 strokes outside the radical and 16 in total. It counts the left-hand form **忄** as three strokes.\n\nThe ministry’s [stroke-order site](https://stroke-order.learningweb.moe.edu.tw/dictMean.jsp?ID=25026) lists 17 strokes on its information page, but the [chart](https://stroke-order.learningweb.moe.edu.tw/dictView.jsp?ID=25026) shows 16 steps: **忄** (3), **艹** (4), and **重** (9). The 15- and 16-stroke charts differ in **艹**: the Mainland chart uses three strokes and the Taiwan chart uses four."
+                  }
+                }
+              ]
+            },
+            "technical_assets": {
+              "state": "pending"
+            }
+          }
+        }
+      }
+    ],
+    "reading_contexts": [
+      {
+        "reading_key": "reading.dong.dong",
+        "pinyin": "dǒng",
+        "han_viet": {
+          "items": [
+            {
+              "value": "đổng",
+              "locale_scope": "vi"
+            }
+          ],
+          "state": "present"
+        },
+        "reading_status": "current",
+        "semantic_orientations": {
+          "state": "n_a"
+        },
+        "representative_vocabulary": {
+          "state": "pending"
+        }
+      }
+    ],
+    "semantic_orientations": {
+      "state": "present",
+      "items": [
+        {
+          "orientation_key": "ori.dong.v6",
+          "evidence_refs": [],
+          "canonical_zh": "**核心含义：** 明白、了解；也可表示对某件事或某个领域有所认识、较为熟悉。",
+          "localizations": {
+            "vi": "**懂** diễn tả việc hiểu lời nói, nội dung hoặc một sự việc; cũng có thể gắn với sự am hiểu một vấn đề hay lĩnh vực.",
+            "en": "**懂** means to understand something — a statement, an explanation, or what is happening. It can also express familiarity with or knowledge of a subject."
+          }
+        }
+      ]
+    },
+    "recognition_guidance": {
+      "state": "present",
+      "items": [
+        {
+          "target": {
+            "scope": "character_form",
+            "local_key": "form.dong.standard"
+          },
+          "canonical_zh": "“懂”左边的 **忄** 与思考、理解等心理活动有关，右边的 **董** 是声旁：**董 dǒng → 懂 dǒng**。",
+          "guidance_key": "recognition.dong.quick.cue",
+          "evidence_refs": [],
+          "guidance_type": "component_recognition",
+          "learner_depth": "core",
+          "localizations": {
+            "vi": "Bên trái là **tâm đứng (忄)**, gợi nghĩa liên quan đến suy nghĩ, nhận thức; bên phải là **董**, gợi âm đọc: **董 dǒng → 懂 dǒng**.",
+            "en": "The left-hand **忄** is associated with thought and understanding. The right-hand **董** is the sound component: **董 dǒng → 懂 dǒng**."
+          }
+        },
+        {
+          "target": {
+            "scope": "character_form",
+            "local_key": "form.dong.standard"
+          },
+          "canonical_zh": "| 对照位置 | **懂 dǒng** | **憧 chōng** |\n|---|---|---|\n| 左部 | 忄 | 忄 |\n| 右部 | **董** | **童** |\n| 右上 | **艹** | **立** |\n| 右下 | **重** | **里** |\n\n**懂**的右上是**艹**，右下是**重**；**憧**的右上是**立**，右下是**里**。两字的左边都是忄，区别在右部。",
+          "guidance_key": "recognition.dong.visual",
+          "evidence_refs": [],
+          "guidance_type": "visual_confusable",
+          "learner_depth": "expanded",
+          "localizations": {
+            "vi": "| Vị trí so sánh | **懂 (dǒng)** | **憧 (chōng)** |\n|---|---|---|\n| Bên trái | 忄 | 忄 |\n| Phần bên phải | **董** | **童** |\n| Góc trên bên phải | **艹 (thảo đầu)** | **立 (chữ Lập)** |\n| Phía dưới bên phải | **重 (chữ Trọng)** | **里 (chữ Lý)** |\n\nHai chữ đều có **忄** bên trái, nhưng khác nhau ở bên phải. **懂** có **艹** ở trên và **重** ở dưới; **憧** có **立** ở trên và **里** ở dưới.",
+            "en": "| Position | **懂 (dǒng)** | **憧 (chōng)** |\n|---|---|---|\n| Left component | 忄 | 忄 |\n| Right component | **董** | **童** |\n| Upper right | **艹** | **立** |\n| Lower right | **重** | **里** |\n\nBoth characters have **忄** on the left. The difference is on the right: **懂** has **艹** above **重**, while **憧** has **立** above **里**."
+          }
+        },
+        {
+          "target": {
+            "scope": "character_form",
+            "local_key": "form.dong.standard"
+          },
+          "canonical_zh": "**“懂”与“董”：**“董”左边没有忄。“懂”和“董”都读 dǒng，但字义和用法不同。",
+          "guidance_key": "recognition.dong.vs.dong",
+          "evidence_refs": [],
+          "guidance_type": "visual_distinction",
+          "learner_depth": "core",
+          "localizations": {
+            "vi": "**So với 董:** Chữ **董** không có **忄** bên trái. **懂** và **董** đều đọc **dǒng**, nhưng nghĩa và cách dùng khác nhau.",
+            "en": "**Compared with 董:** The character **董** does not have **忄** on the left. **懂** and **董** are both pronounced **dǒng**, but they differ in meaning and usage."
+          }
+        }
+      ]
+    },
+    "deep_knowledge": {
+      "alternative_analyses": {
+        "state": "present",
+        "items": [
+          {
+            "canonical_zh": "《汉字源流大典》将**懂**称为**后起字**。\n\n**形声：** 忄与理解、认识等心理活动有关，董提示读音。\n\n**形声兼会意：** 该书还提出，董的“督察、细察”之义可以和“经过细察而明白”联系起来。在这种解释中，董不仅表音，也参与表义。现代汉语的懂表示理解，并不一定包含仔细察看的过程。",
+            "evidence_refs": [],
+            "knowledge_key": "deep.dong.alternative",
+            "learner_depth": "reference",
+            "localizations": {
+              "vi": "Theo *Đại điển nguồn gốc và diễn biến chữ Hán*, **懂** là chữ xuất hiện muộn trong lịch sử chữ viết.\n\n**Hình thanh:** Phần **忄** gợi nghĩa liên quan đến suy nghĩ và nhận thức; **董** gợi âm **dǒng**.\n\n**Hình thanh kiêm hội ý:** Đại điển này còn liên hệ 董 với nghĩa “giám sát, xem xét kỹ”, từ đó gợi thêm ý **xem xét kỹ rồi hiểu rõ**. Theo cách giải thích này, 董 vừa gợi âm vừa góp phần biểu đạt ý nghĩa. Trong tiếng Trung hiện nay, 懂 diễn tả sự hiểu biết, không nhất thiết bao hàm việc xem xét kỹ.",
+              "en": "The *Hanzi Yuanliu Dadian* describes **懂** as a character formed relatively late in the history of Chinese writing.\n\n**Phono-semantic compound (形声):** 忄 points toward thought and understanding, while 董 provides the sound clue.\n\n**Possible added meaning link (形声兼会意):** The same dictionary connects 董 with the idea of supervising or examining closely, suggesting **understanding through close examination**. In this interpretation, 董 contributes to both sound and meaning. In modern Chinese, 懂 expresses understanding without necessarily implying careful examination."
+            },
+            "analysis_scope": "analysis_specific"
+          }
+        ]
+      },
+      "original_meaning": {
+        "state": "present",
+        "items": [
+          {
+            "canonical_zh": "《汉字源流大典》所记的**本义**是“了解、明白”，引申为**通晓**，即对某件事或某个领域有较充分的认识。该书还记载了懂用作姓氏的用法。",
+            "evidence_refs": [],
+            "knowledge_key": "deep.dong.original",
+            "learner_depth": "reference",
+            "localizations": {
+              "vi": "Theo *Đại điển nguồn gốc và diễn biến chữ Hán*, nghĩa gốc của **懂** là **hiểu, hiểu rõ**, sau đó mở rộng thành **thông hiểu, am hiểu** một vấn đề hoặc lĩnh vực.\n\nĐại điển này cũng ghi nhận **懂** được dùng làm họ.",
+              "en": "According to the *Hanzi Yuanliu Dadian*, **懂** originally meant **to understand or comprehend**. Its meaning extended to being **thoroughly familiar with a subject**. The dictionary also records its use as a surname."
+            },
+            "original_meaning_key": "original.dong.01"
+          }
+        ]
+      },
+      "historical_forms": {
+        "state": "present",
+        "items": [
+          {
+            "glyph": "𢤦",
+            "canonical_zh": "现代简体、繁体的常用字形均为**懂**。台湾教育部《異體字字典》另收**𢤦**为历史异体。",
+            "evidence_refs": [],
+            "knowledge_key": "deep.dong.variant",
+            "learner_depth": "reference",
+            "localizations": {
+              "vi": "Cả giản thể và phồn thể thông dụng đều viết **懂**. Từ điển dị thể của Bộ Giáo dục Đài Loan còn ghi nhận **𢤦** là một dạng chữ từng được dùng trong lịch sử.",
+              "en": "The common Simplified and Traditional forms are both **懂**. Taiwan's Ministry of Education *Dictionary of Chinese Character Variants* also records **𢤦** as a historical variant."
+            },
+            "historical_form_role": "variant"
+          }
+        ]
+      }
+    },
+    "relationship_modules": {
+      "state": "n_a"
+    }
+  },
+  "relations": [],
+  "sources": [
+    {
+      "source_key": "src.dong.hanzisource",
+      "source_type": "book",
+      "authority_role": "primary_authority",
+      "title": "《汉字源流大典》",
+      "bibliographic": {
+        "authors": [
+          "钱中立"
+        ]
+      },
+      "locator": "第533页，“懂”字条",
+      "usage_scope": "构形、后起字、本义及引申。"
+    },
+    {
+      "source_key": "src.dong.hanyudazidian",
+      "source_type": "dictionary",
+      "authority_role": "primary_authority",
+      "title": "《汉语大字典》",
+      "locator": "“懂”字条",
+      "usage_scope": "字音及“明白、了解”的释义。"
+    },
+    {
+      "source_key": "src.dong.cuhk",
+      "source_type": "journal_or_scholarly_reference",
+      "authority_role": "secondary_reference",
+      "title": "《漢語多功能字庫》",
+      "bibliographic": {
+        "publisher": "香港中文大学"
+      },
+      "locator": "“懂”字条",
+      "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%87%82",
+      "usage_scope": "懂的构形及部件分析。"
+    },
+    {
+      "source_key": "src.dong.taiwanvariants",
+      "source_type": "dictionary",
+      "authority_role": "primary_authority",
+      "title": "《異體字字典》",
+      "bibliographic": {
+        "publisher": "台湾教育部"
+      },
+      "locator": "A01449 “懂”",
+      "url": "https://dict.variants.moe.edu.tw/dictView.jsp?educode=A01449",
+      "usage_scope": "异体和地区笔画参考。"
+    },
+    {
+      "source_key": "src.dong.zdic",
+      "source_type": "web_app_reference",
+      "authority_role": "secondary_reference",
+      "title": "汉典",
+      "locator": "“懂”字条",
+      "url": "https://zdic.net/hans/%E6%87%82",
+      "usage_scope": "笔画、笔顺及字形参考。"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_key": "ev.dong.xin-role",
+      "profile": "material",
+      "target": {
+        "local_key": "occ.dong.xin",
+        "field_path": "/functional_analyses"
+      },
+      "claim_class": "material",
+      "support_policy": "Owner主权来源先定功能；CUHK仅作学术对照。",
+      "support": [
+        {
+          "source_ref": "src.dong.hanzisource",
+          "locator": "印刷第533页，「懂」条"
+        },
+        {
+          "source_ref": "src.dong.cuhk",
+          "locator": "「懂」字头“略说”；https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%87%82"
+        }
+      ]
+    },
+    {
+      "evidence_key": "ev.dong.dong-role",
+      "profile": "material",
+      "target": {
+        "local_key": "occ.dong.dong",
+        "field_path": "/functional_analyses"
+      },
+      "claim_class": "material",
+      "support_policy": "Owner主权来源支持精确声旁；现代同音作学习线索，不代替历史音系研究。",
+      "support": [
+        {
+          "source_ref": "src.dong.hanzisource",
+          "locator": "印刷第533页，「懂」条"
+        },
+        {
+          "source_ref": "src.dong.cuhk",
+          "locator": "「懂」字头“略说”；https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%87%82"
+        }
+      ]
+    }
+  ]
+}
