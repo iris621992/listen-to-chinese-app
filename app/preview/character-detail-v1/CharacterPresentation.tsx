@@ -183,9 +183,13 @@ export function FormulaCard({ glyph, components, locale }: { glyph: string; comp
 // A word is a link only when its Vocabulary page is known; otherwise plain text.
 export type VocabularyLinks = Record<string, string>;
 
+// lookup_text holds the written form only (Extension v2.1). Older drafts wrote "懂得 dǒngde": keep the
+// Chinese part as the word and read the rest as pinyin.
+const LEGACY_LOOKUP = /^(\S+)\s+(\S*[A-Za-zÀ-ɏ]\S*)$/u;
+
 function wordOf(relation: Row | undefined) {
-  const ref = object(relation?.target_ref);
-  return string(object(ref.target_descriptor).lookup_text);
+  const lookup = string(object(object(relation?.target_ref).target_descriptor).lookup_text);
+  return lookup.match(LEGACY_LOOKUP)?.[1] ?? lookup;
 }
 
 function Word({ text, links }: { text: string; links?: VocabularyLinks }) {
@@ -193,23 +197,37 @@ function Word({ text, links }: { text: string; links?: VocabularyLinks }) {
   return href ? <a lang="zh" href={href}>{text}</a> : <span lang="zh">{text}</span>;
 }
 
-export function ConfusableTable({ glyph, pinyin, components, relations, locale, links }: {
-  glyph: string; pinyin: string; components: Row[]; relations: Row[]; locale: OverviewLocale; links?: VocabularyLinks;
+type Example = { word: string; gloss: string };
+
+// Look-alike rows show contrast.example_words as plain text (Extension v2.1). example_relation_refs is
+// still read for older drafts. The target row shows target_example_relation_refs, else the first
+// representative word.
+export function ConfusableTable({ glyph, pinyin, components, relations, targetExampleRefs = [], locale, links }: {
+  glyph: string; pinyin: string; components: Row[]; relations: Row[]; targetExampleRefs?: unknown[];
+  locale: OverviewLocale; links?: VocabularyLinks;
 }) {
   const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
   const lines = relations.filter(relation => relation.contrast).map(relation => {
     const contrast = object(relation.contrast);
+    const words: Example[] = (Array.isArray(contrast.example_words) ? contrast.example_words : []).map(object)
+      .map(word => ({ word: string(word.text), gloss: text(word.gloss, locale) }));
+    const linked: Example[] = (Array.isArray(contrast.example_relation_refs) ? contrast.example_relation_refs : [])
+      .map(key => byKey.get(string(key))).filter((example): example is Row => Boolean(example && wordOf(example)))
+      .map(example => ({ word: wordOf(example), gloss: text(example.relation_note, locale) }));
     return {
       glyph: wordOf(relation), pinyin: pinyinOf(relation),
       feature: text(contrast.distinguishing_feature, locale),
-      examples: (Array.isArray(contrast.example_relation_refs) ? contrast.example_relation_refs : [])
-        .map(key => byKey.get(string(key))).filter((example): example is Row => Boolean(example && wordOf(example))),
+      examples: [...words, ...linked].filter(example => example.word),
     };
   }).filter(line => line.glyph && line.feature);
   if (!lines.length) return null;
   const ui = copy2[locale];
   const showPinyin = lines.some(line => line.pinyin);
-  const ownWord = wordOf(relations.find(relation => relation.relation_type === "representative_vocabulary"));
+  // The target row shows the same "word — meaning" shape as the look-alike rows.
+  const asExample = (relation: Row | undefined): Example => ({ word: wordOf(relation), gloss: text(relation?.relation_note, locale) });
+  const chosen = targetExampleRefs.map(key => asExample(byKey.get(string(key)))).filter(example => example.word);
+  const ownWords = (chosen.length ? chosen
+    : [asExample(relations.find(relation => relation.relation_type === "representative_vocabulary"))]).filter(example => example.word);
   return (
     <div className="character-content-table">
       <table>
@@ -217,17 +235,21 @@ export function ConfusableTable({ glyph, pinyin, components, relations, locale, 
         <tbody>
           {components.length > 1 && <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td>{pinyin}</td>}
             <td lang="zh">{components.map(component => string(component.glyph)).join(" + ")}</td>
-            <td>{ownWord && <Word text={ownWord} links={links} />}</td></tr>}
+            <td><Examples examples={ownWords} links={links} /></td></tr>}
           {lines.map((line, index) => <tr key={index}>
           <th scope="row" lang="zh">{line.glyph}</th>{showPinyin && <td>{line.pinyin}</td>}
           <td><CharacterMarkdownInline text={line.feature} /></td>
-          <td>{line.examples.map((example, wordIndex) => <span key={wordIndex}>
-            {wordIndex > 0 && " · "}<Word text={wordOf(example)} links={links} />
-            {text(example.relation_note, locale) && <> — {text(example.relation_note, locale)}</>}</span>)}</td>
+          <td><Examples examples={line.examples} links={links} /></td>
         </tr>)}</tbody>
       </table>
     </div>
   );
+}
+
+function Examples({ examples, links }: { examples: Example[]; links?: VocabularyLinks }) {
+  return <>{examples.map((example, index) => <span key={index}>
+    {index > 0 && " · "}<Word text={example.word} links={links} />
+    {example.gloss && example.gloss !== example.word && <> — {example.gloss}</>}</span>)}</>;
 }
 
 // Meaning-extension diagram: a centre meaning and its branches, from structured keys only.
@@ -265,7 +287,10 @@ function Words({ words, links, separator }: { words: string[]; links?: Vocabular
     {index > 0 && separator}<Word text={word} links={links} /></span>)}</small>;
 }
 
-const pinyinOf = (relation: Row) => string(object(object(relation.target_ref).target_descriptor).pinyin);
+const pinyinOf = (relation: Row) => {
+  const descriptor = object(object(relation.target_ref).target_descriptor);
+  return string(descriptor.pinyin) || string(string(descriptor.lookup_text).match(LEGACY_LOOKUP)?.[2]);
+};
 const refsOf = (orientation: Row) => Array.isArray(orientation.representative_relation_refs)
   ? orientation.representative_relation_refs : [];
 

@@ -56,6 +56,7 @@ function NumberedBlocks({ blocks }: { blocks: { title: string; content: ReactNod
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const rows = (value: unknown) => Array.isArray(value) ? value.map(object) : [];
+const list = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 const string = (value: unknown) => typeof value === "string" ? value.trim() : "";
 const present = (value: unknown) => object(value).state === "present" ? object(value) : {};
 const localized = (value: unknown, locale: OverviewLocale) => {
@@ -126,12 +127,19 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   const history = object(character.deep_knowledge);
   const development = rows(present(history.semantic_development).items);
   const orientations = rows(present(character.semantic_orientations).items);
+  // Reading-bound orientations live under their reading context (Reference v2); the diagram and the
+  // word table look orientations up at both levels.
+  const currentReadings = rows(character.reading_contexts)
+    .filter(reading => !reading.reading_status || reading.reading_status === "current");
+  const readingOrientations = currentReadings.flatMap(reading => rows(present(reading.semantic_orientations).items));
+  const allOrientations = [...orientations, ...readingOrientations];
+  const hasWords = (item: Record<string, unknown>) => Array.isArray(item.representative_relation_refs) && item.representative_relation_refs.length > 0;
   const deep = Object.entries(deepNames).flatMap(([key, titles]) => {
     const content = texts(history[key], locale);
     const diagram = key === "semantic_development" && development.some(item => item.center_orientation_key);
     if (!content.length && !diagram) return [];
     return [{ title: titles[locale], content: <>
-      {diagram && <MeaningDiagram development={development} orientations={orientations} relations={relations}
+      {diagram && <MeaningDiagram development={development} orientations={allOrientations} relations={relations}
         locale={locale} links={vocabularyLinks} />}
       {key === "historical_forms" ? <HistoricalForms items={rows(present(history[key]).items)} locale={locale} />
         : content.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
@@ -157,8 +165,12 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   const titles = partHeadings[locale];
   const words = representativeWords(relations, locale);
   const shownComponents = components.filter(component => string(component.glyph));
-  const readingNotes = overview.readings.map(({ pinyin, explanations }) =>
-    ({ pinyin, paragraphs: explanations.flatMap(item => item[locale] ?? []) })).filter(item => item.paragraphs.length);
+  // Reading orientations with words go to the meaning table; the rest stay paragraphs under their reading.
+  const readingNotes = currentReadings.flatMap(reading => string(reading.pinyin) ? [{
+    pinyin: string(reading.pinyin),
+    paragraphs: rows(present(reading.semantic_orientations).items).filter(item => !hasWords(item))
+      .flatMap(item => localized(item, locale) || []),
+  }] : []).filter(item => item.paragraphs.length);
   const radicalPart = shownComponents.find(component => component.glyph === object(present(profile?.radical).data).display_form);
   const outsideRadical = selectedForm.strokeCount !== null && typeof radicalPart?.stroke_count === "number"
     ? selectedForm.strokeCount - radicalPart.stroke_count : null;
@@ -177,7 +189,8 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     content: (
       <>
         {(wideOrientations.length > 0 || readingNotes.length > 0) && <h3>{titles.meaning}</h3>}
-        <MeaningOverview orientations={orientations} relations={relations} locale={locale} links={vocabularyLinks} />
+        <MeaningOverview orientations={[...orientations, ...readingOrientations.filter(hasWords)]} relations={relations}
+          locale={locale} links={vocabularyLinks} />
         {readingNotes.map(({ pinyin, paragraphs }, index) => <div key={index}>
           {overview.readings.length > 1 && <h4>{pinyin}</h4>}
           {paragraphs.map((paragraph, line) => <CharacterMarkdown key={line} markdown={paragraph} />)}
@@ -204,6 +217,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     title: titles.confusables, content: <>
       {distinctions.length > 1 && <CharacterMarkdown markdown={distinctions[0]} />}
       <ConfusableTable glyph={selectedForm.glyph} pinyin={pinyin} components={shownComponents} relations={relations} locale={locale}
+        targetExampleRefs={list(object(object(character.relationship_modules).confusables).target_example_relation_refs)}
         links={vocabularyLinks} />
       {distinctions.slice(distinctions.length > 1 ? 1 : 0).map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
     </>,
