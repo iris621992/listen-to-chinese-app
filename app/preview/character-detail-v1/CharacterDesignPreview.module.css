@@ -114,6 +114,8 @@
   }
 }
 .chineseContent:lang(vi),.chineseContent:lang(en),.captionChinese:lang(vi),.captionChinese:lang(en),.recognitionCue p:lang(vi),.recognitionCue p:lang(en){font-family:inherit}
+/* Page-language headings and labels inside Chinese content keep the page (body) font: Geist when it is set, else the browser default as on body. */
+.chineseContent :is([lang="vi"],[lang="en"]){font-family:var(--font-geist-sans,initial)}
 
 /* Two-way language switch, also in the compact bar; the first fact row keeps its label column. */
 .languageChoice button{font:inherit;font-size:15px;font-weight:620;cursor:pointer}

@@ -68,7 +68,8 @@ export default function CharacterLessonLayout({
   const [compactGeometry, setCompactGeometry] = useState<{ left: number; top: number; width: number } | null>(null);
   const lang = locale === "zh" ? "zh-Hans" : locale;
   const languageToggle = <LanguageToggle user={userLanguage} active={locale} onSelect={onLanguageSelect} />;
-  const copy = headings[locale];
+  // Frame headings follow the page language even when the content is shown in Chinese.
+  const copy = headings[userLanguage];
   const labels = characterFrameLabels(userLanguage);
   const writing = buildCharacterWritingAsset(activeGlyph);
 
@@ -226,14 +227,14 @@ export default function CharacterLessonLayout({
               <h1 data-testid="character-glyph" className={styles.glyph} lang="zh">{activeGlyph}</h1>
               <div className={styles.identityDetails}>
                 {pinyin && <p className={styles.primaryPinyin}>{pinyin}</p>}
-                {hanViet && <p className={styles.hanViet} lang={lang}>{copy.hanViet}: {hanViet}</p>}
+                {hanViet && <p className={styles.hanViet} lang={userLanguage}>{copy.hanViet}: {hanViet}</p>}
                 {formLinks && <div className={styles.scriptNote}>{formLinks}</div>}
               </div>
             </div>
             {summary && <p className={styles.captionChinese} lang={lang}>{summary}</p>}
           </header>
           {cue && <aside className={styles.recognitionCue}>
-            <b lang={lang}>{copy.cue}</b><p lang={lang}>{cue}</p>
+            <b lang={userLanguage}>{copy.cue}</b><p lang={lang}>{cue}</p>
           </aside>}
           <nav className={styles.sectionNav} aria-label={labels.sectionNav}>
             {sections.map(({ id, label }) => (
@@ -246,13 +247,13 @@ export default function CharacterLessonLayout({
               <section key={id} id={id} className={styles.panel}>
                 {collapsed ? (
                   <details className={styles.disclosure}>
-                    <summary>{label}<small>{copy.more}</small></summary>
+                    <summary lang={userLanguage}>{label}<small>{copy.more}</small></summary>
                     <div className={styles.chineseContent}>{content}</div>
                   </details>
                 ) : (
                   <>
                     <div className={styles.sectionHeading}>
-                      <h2>{label}{overview && <> <b lang="zh">{activeGlyph}</b></>}</h2>
+                      <h2 lang={userLanguage}>{label}{overview && <> <b lang="zh">{activeGlyph}</b></>}</h2>
                     </div>
                     <div className={styles.chineseContent}>{content}</div>
                   </>
