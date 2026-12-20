@@ -223,9 +223,11 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetEx
   if (!lines.length) return null;
   const ui = copy2[locale];
   const showPinyin = lines.some(line => line.pinyin);
-  const chosen = targetExampleRefs.map(key => wordOf(byKey.get(string(key)))).filter(Boolean);
-  const ownWords = chosen.length ? chosen
-    : [wordOf(relations.find(relation => relation.relation_type === "representative_vocabulary"))].filter(Boolean);
+  // The target row shows the same "word — meaning" shape as the look-alike rows.
+  const asExample = (relation: Row | undefined): Example => ({ word: wordOf(relation), gloss: text(relation?.relation_note, locale) });
+  const chosen = targetExampleRefs.map(key => asExample(byKey.get(string(key)))).filter(example => example.word);
+  const ownWords = (chosen.length ? chosen
+    : [asExample(relations.find(relation => relation.relation_type === "representative_vocabulary"))]).filter(example => example.word);
   return (
     <div className="character-content-table">
       <table>
@@ -233,17 +235,21 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetEx
         <tbody>
           {components.length > 1 && <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td>{pinyin}</td>}
             <td lang="zh">{components.map(component => string(component.glyph)).join(" + ")}</td>
-            <td>{ownWords.map((word, index) => <span key={index}>{index > 0 && " · "}<Word text={word} links={links} /></span>)}</td></tr>}
+            <td><Examples examples={ownWords} links={links} /></td></tr>}
           {lines.map((line, index) => <tr key={index}>
           <th scope="row" lang="zh">{line.glyph}</th>{showPinyin && <td>{line.pinyin}</td>}
           <td><CharacterMarkdownInline text={line.feature} /></td>
-          <td>{line.examples.map((example, wordIndex) => <span key={wordIndex}>
-            {wordIndex > 0 && " · "}<Word text={example.word} links={links} />
-            {example.gloss && example.gloss !== example.word && <> — {example.gloss}</>}</span>)}</td>
+          <td><Examples examples={line.examples} links={links} /></td>
         </tr>)}</tbody>
       </table>
     </div>
   );
+}
+
+function Examples({ examples, links }: { examples: Example[]; links?: VocabularyLinks }) {
+  return <>{examples.map((example, index) => <span key={index}>
+    {index > 0 && " · "}<Word text={example.word} links={links} />
+    {example.gloss && example.gloss !== example.word && <> — {example.gloss}</>}</span>)}</>;
 }
 
 // Meaning-extension diagram: a centre meaning and its branches, from structured keys only.
