@@ -74,7 +74,7 @@ export default function CharacterOverviewTable({ overview, locale, words, stroke
   ];
 
   return (
-    <div className={`character-content-table ${styles.overviewTable}`}>
+    <div className={`character-content-table ${styles.overviewTable}`} lang={locale === "zh" ? "zh-Hans" : locale}>
       <table aria-label={ui.title} data-testid="character-overview-table"
         className={forms.length > 2 ? styles.overviewTableWide : undefined}>
         <thead>
