@@ -342,15 +342,53 @@ export function WordTable({ words, locale, links }: {
 }
 
 // Stages in the order they were authored; items without a form role are ordinary paragraphs.
-export function HistoricalForms({ items, locale }: { items: Row[]; locale: OverviewLocale }) {
-  const entries = items.map(item => ({ body: text(item, locale), stage: Boolean(string(item.historical_form_role)) }))
-    .filter(entry => entry.body);
+// A stage picture (Extension v2.1 historical_form_images, CHAR-L4-043) shows only from the registered image host.
+const STAGE_IMAGE_HOSTS = ["upload.wikimedia.org"];
+const stageCopy = {
+  vi: { pictures: "Hình chữ", license: "Giấy phép", PD: "Phạm vi công cộng" },
+  zh: { pictures: "字形图片", license: "许可", PD: "公有领域" },
+  en: { pictures: "Pictures", license: "License", PD: "Public domain" },
+};
+type StageImage = { src: string; alt: string; pageUrl: string; credit: string; license: string };
+
+function stageImage(value: unknown, locale: OverviewLocale): StageImage | null {
+  const image = object(value);
+  const src = string(image.src);
+  let host = "";
+  try { host = new URL(src).hostname; } catch { return null; }
+  if (!src.startsWith("https://") || !STAGE_IMAGE_HOSTS.includes(host)) return null;
+  const pageUrl = string(image.page_url);
+  return { src, alt: text(image.alt, locale), pageUrl: pageUrl.startsWith("https://") ? pageUrl : "",
+    credit: string(image.credit), license: string(image.license) };
+}
+
+export function HistoricalForms({ items, locale, glyph }: { items: Row[]; locale: OverviewLocale; glyph?: string }) {
+  const entries = items.map(item => {
+    const role = string(item.historical_form_role);
+    return { body: text(item, locale), stage: Boolean(role), image: role ? stageImage(item.glyph_image, locale) : null,
+      glyph: role === "regular" ? string(item.glyph) || glyph || "" : "" };
+  }).filter(entry => entry.body);
   const stages = entries.filter(entry => entry.stage);
   const asStages = stages.length > 1;
+  const pictured = asStages && stages.some(entry => entry.image);
+  const credited = stages.flatMap(entry => entry.image ? [entry.image] : []);
+  const ui = stageCopy[locale];
   return <>
     {entries.filter(entry => !asStages || !entry.stage).map((entry, index) => <CharacterMarkdown key={index} markdown={entry.body} />)}
     {asStages && <ol className={styles.stages}>{stages.map((entry, index) => <li key={index}>
+      {pictured && <span className={styles.stagePicture} aria-hidden={entry.image ? undefined : true}>
+        {entry.image
+          ? <img src={entry.image.src} alt={entry.image.alt} loading="lazy" referrerPolicy="no-referrer" />
+          : entry.glyph && <b lang="zh">{entry.glyph}</b>}
+      </span>}
       <CharacterMarkdown markdown={entry.body} /></li>)}</ol>}
+    {pictured && credited.length > 0 && <p className={styles.stageCredits}>
+      {ui.pictures}: {credited.map((image, index) => <span key={index}>
+        {index > 0 && "; "}
+        {image.pageUrl ? <a href={image.pageUrl} target="_blank" rel="noopener noreferrer">{image.alt || image.credit}</a> : image.alt}
+        {` (${[image.credit, image.license === "PD" ? ui.PD : image.license].filter(Boolean).join(", ")})`}
+      </span>)}
+    </p>}
   </>;
 }
 
