@@ -265,10 +265,10 @@
               "position": "right",
               "stroke_count": 8,
               "display_name": {
-                "canonical_zh": "qīng",
+                "canonical_zh": "青 — qīng",
                 "localizations": {
-                  "vi": "Thanh",
-                  "en": "qīng"
+                  "vi": "青 — Thanh",
+                  "en": "青 — qīng"
                 }
               },
               "functional_analyses": [
@@ -1179,25 +1179,6 @@
       }
     },
     {
-      "relation_key": "rel.lex.青草",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "青草"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "青色",
-        "localizations": {
-          "vi": "cỏ xanh",
-          "en": "green grass"
-        }
-      }
-    },
-    {
       "relation_key": "rel.vis.青",
       "relation_type": "visual_confusable",
       "target_ref": {
@@ -1217,47 +1198,18 @@
             "en": "—"
           }
         },
-        "example_relation_refs": [
-          "rel.lex.青草"
+        "example_words": [
+          {
+            "text": "青草",
+            "gloss": {
+              "canonical_zh": "青色",
+              "localizations": {
+                "vi": "cỏ xanh",
+                "en": "green grass"
+              }
+            }
+          }
         ]
-      }
-    },
-    {
-      "relation_key": "rel.lex.请求",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "请求"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "",
-        "localizations": {
-          "vi": "yêu cầu, đề nghị",
-          "en": "to request"
-        }
-      }
-    },
-    {
-      "relation_key": "rel.lex.请客",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "请客"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "",
-        "localizations": {
-          "vi": "mời ăn, đãi khách",
-          "en": "to treat someone to a meal"
-        }
       }
     },
     {
@@ -1280,29 +1232,28 @@
             "en": "讠 — speech"
           }
         },
-        "example_relation_refs": [
-          "rel.lex.请求",
-          "rel.lex.请客"
+        "example_words": [
+          {
+            "text": "请求",
+            "gloss": {
+              "canonical_zh": "",
+              "localizations": {
+                "vi": "yêu cầu, đề nghị",
+                "en": "to request"
+              }
+            }
+          },
+          {
+            "text": "请客",
+            "gloss": {
+              "canonical_zh": "",
+              "localizations": {
+                "vi": "mời ăn, đãi khách",
+                "en": "to treat someone to a meal"
+              }
+            }
+          }
         ]
-      }
-    },
-    {
-      "relation_key": "rel.lex.感情",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "感情"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "情感",
-        "localizations": {
-          "vi": "tình cảm",
-          "en": "feelings"
-        }
       }
     },
     {
@@ -1325,28 +1276,18 @@
             "en": "忄 — heart"
           }
         },
-        "example_relation_refs": [
-          "rel.lex.感情"
+        "example_words": [
+          {
+            "text": "感情",
+            "gloss": {
+              "canonical_zh": "情感",
+              "localizations": {
+                "vi": "tình cảm",
+                "en": "feelings"
+              }
+            }
+          }
         ]
-      }
-    },
-    {
-      "relation_key": "rel.lex.晴天",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "晴天"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "天气晴朗",
-        "localizations": {
-          "vi": "trời quang",
-          "en": "sunny weather"
-        }
       }
     },
     {
@@ -1369,28 +1310,18 @@
             "en": "日 — sun"
           }
         },
-        "example_relation_refs": [
-          "rel.lex.晴天"
+        "example_words": [
+          {
+            "text": "晴天",
+            "gloss": {
+              "canonical_zh": "天气晴朗",
+              "localizations": {
+                "vi": "trời quang",
+                "en": "sunny weather"
+              }
+            }
+          }
         ]
-      }
-    },
-    {
-      "relation_key": "rel.lex.眼睛",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "眼睛"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "",
-        "localizations": {
-          "vi": "mắt",
-          "en": "eye"
-        }
       }
     },
     {
@@ -1413,28 +1344,18 @@
             "en": "目 — eye"
           }
         },
-        "example_relation_refs": [
-          "rel.lex.眼睛"
+        "example_words": [
+          {
+            "text": "眼睛",
+            "gloss": {
+              "canonical_zh": "",
+              "localizations": {
+                "vi": "mắt",
+                "en": "eye"
+              }
+            }
+          }
         ]
-      }
-    },
-    {
-      "relation_key": "rel.lex.精米",
-      "relation_type": "lexical_participation",
-      "target_ref": {
-        "resolution_state": "pending",
-        "target_descriptor": {
-          "family": "vocabulary",
-          "target_kind": "entry",
-          "lookup_text": "精米"
-        }
-      },
-      "relation_note": {
-        "canonical_zh": "精制的米",
-        "localizations": {
-          "vi": "gạo xát kỹ",
-          "en": "polished rice"
-        }
       }
     },
     {
@@ -1457,8 +1378,17 @@
             "en": "米 — rice"
           }
         },
-        "example_relation_refs": [
-          "rel.lex.精米"
+        "example_words": [
+          {
+            "text": "精米",
+            "gloss": {
+              "canonical_zh": "精制的米",
+              "localizations": {
+                "vi": "gạo xát kỹ",
+                "en": "polished rice"
+              }
+            }
+          }
         ]
       }
     }
