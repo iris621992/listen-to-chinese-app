@@ -181,10 +181,10 @@
             "standard": {
               "state": "pending"
             },
-            "stroke_code_system": "yun8",
+            "stroke_code_system": "gf0023",
             "stroke_order": {
               "state": "present",
-              "value": "332122512811211"
+              "value": "442122312511211"
             },
             "guidance": {
               "state": "present",
