@@ -50,7 +50,7 @@ export function ComponentCards({ components, locale }: { components: Row[]; loca
   return (
     <div className={styles.cards}>
       {cards.map((component, index) => {
-        const name = text(component.display_name, locale);
+        const name = componentName(component, locale);
         const tone = index % 2 ? styles.tone2 : styles.tone1;
         return (
           <section key={index} className={styles.card}>
@@ -145,35 +145,45 @@ const positionLabel: Record<string, Record<OverviewLocale, string>> = {
 };
 
 // Formula card: the character, "=", then one tile per component with its stroke count and name.
-export function FormulaCard({ glyph, components, locale }: { glyph: string; components: Row[]; locale: OverviewLocale }) {
+// display_name may already start with the glyph ("董 — Đổng", Extension v2.1); never print the glyph twice.
+function componentName(component: Row, locale: OverviewLocale) {
+  const glyph = string(component.glyph);
+  const name = text(component.display_name, locale);
+  return glyph && name.startsWith(glyph) ? name.slice(glyph.length).replace(/^\s*[—–-]\s*/u, "") : name;
+}
+
+// Every tile has the same size and the same layout: glyph, then stroke count.
+export function FormulaCard({ glyph, components, strokeCount, locale }: {
+  glyph: string; components: Row[]; strokeCount?: number | null; locale: OverviewLocale;
+}) {
   const parts = components.filter(component => string(component.glyph));
   if (!glyph || parts.length < 2) return null;
   const ui = copy[locale];
   return (
     <div className={styles.formulaCard} lang="zh" role="group" aria-label={copy2[locale].formula}>
       <div className={styles.formulaRow}>
-        <div className={styles.resultTile}>
-          <small>{parts.map(part => string(part.glyph)).join("")}</small>
+        <div className={`${styles.tile} ${styles.resultTile}`}>
           <b>{glyph}</b>
+          {typeof strokeCount === "number" && <small lang={locale}>{strokeCount} {ui.strokes}</small>}
         </div>
-        {parts.map((part, index) => (
-          <span key={index} className={styles.formulaPart}>
-            <span aria-hidden="true" className={styles.operator}>{index === 0 ? "=" : "+"}</span>
-            <span className={`${styles.partTile} ${index % 2 ? styles.tone2 : styles.tone1}`}>
-              <b>{string(part.glyph)}</b>
-              {typeof part.stroke_count === "number" && <small lang={locale}>{part.stroke_count} {ui.strokes}</small>}
-            </span>
-          </span>
-        ))}
-      </div>
-      <div className={styles.formulaNames} lang={locale}>
         {parts.map((part, index) => {
-          const name = text(part.display_name, locale);
+          const name = componentName(part, locale);
           const caption = positionLabel[string(part.position)]?.[locale];
-          return <span key={index}>
-            <strong><span lang="zh">{string(part.glyph)}</span>{name ? ` — ${name}` : ""}</strong>
-            {caption && <small>{caption}</small>}
-          </span>;
+          return (
+            <span key={index} className={styles.formulaPart}>
+              <span aria-hidden="true" className={styles.operator}>{index === 0 ? "=" : "+"}</span>
+              <span className={styles.formulaColumn}>
+                <span className={`${styles.tile} ${index % 2 ? styles.tone2 : styles.tone1}`}>
+                  <b>{string(part.glyph)}</b>
+                  {typeof part.stroke_count === "number" && <small lang={locale}>{part.stroke_count} {ui.strokes}</small>}
+                </span>
+                <span className={styles.formulaLabel} lang={locale}>
+                  <strong><span lang="zh">{string(part.glyph)}</span>{name ? ` — ${name}` : ""}</strong>
+                  {caption && <small>{caption}</small>}
+                </span>
+              </span>
+            </span>
+          );
         })}
       </div>
     </div>

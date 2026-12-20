@@ -17,20 +17,19 @@
 .examples small { font-size: 13px; color: #737970; }
 .arrow { color: #8d5839; }
 .formulaCard { margin: 8px 0 14px; padding: 20px 16px 16px; border: 1px solid #e0e6dc; border-radius: 14px; background: #fff; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
-.formulaRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
-.formulaPart { display: inline-flex; align-items: center; gap: 12px; }
-.operator { color: #8a8f86; font-size: 20px; }
-.resultTile { display: grid; justify-items: center; min-width: 86px; padding: 8px 14px; border: 1px solid #e0e0d8; border-radius: 12px; background: #fffefb; }
-.resultTile small { color: #6a8a5a; font-size: 16px; line-height: 1.2; }
-.resultTile b { font-size: 38px; line-height: 1.15; color: #2d302a; }
-.partTile { display: grid; justify-items: center; min-width: 78px; padding: 10px 14px; border-radius: 12px; }
-.partTile b { font-size: 36px; line-height: 1.15; }
-.partTile small { font-size: 13px; color: #5f6259; }
+.formulaRow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 12px; }
+.formulaPart { display: inline-flex; align-items: flex-start; gap: 12px; }
+.formulaColumn { display: grid; justify-items: center; align-content: start; gap: 10px; width: 9rem; }
+.formulaLabel { display: grid; justify-items: center; gap: 2px; text-align: center; line-height: 1.35; }
+.formulaLabel strong { font-size: 15px; }
+.formulaLabel small { color: #8a8f86; font-size: 13px; }
+.operator { display: flex; align-items: center; height: 92px; color: #8a8f86; font-size: 20px; }
+.tile { box-sizing: border-box; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; width: 92px; height: 92px; padding: 8px; border: 1px solid transparent; border-radius: 12px; }
+.tile b { font-size: 38px; line-height: 1.15; }
+.tile small { font-size: 13px; color: #5f6259; }
+.resultTile { border-color: #e0e0d8; background: #fffefb; color: #2d302a; }
 .tone1 { background: #e6f2ef; color: #1f7a6f; }
 .tone2 { background: #f9efdd; color: #a56a1f; }
-.formulaNames { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 12px; margin-top: 14px; }
-.formulaNames > span { display: grid; justify-items: center; gap: 2px; min-width: 9rem; }
-.formulaNames small { color: #8a8f86; font-size: 13px; }
 .diagram { margin: 14px 0; padding: 14px 16px; border: 1px solid #e0e6dc; border-radius: 12px; background: #fbfcf9; }
 .center { padding: 12px; border-radius: 10px; background: #e6f2ef; text-align: center; line-height: 1.6; }
 .down { margin: 8px 0; text-align: center; color: #69736e; font-size: 24px; line-height: 1.2; }
@@ -44,11 +43,14 @@
 .diagram figcaption { margin-top: 10px; color: #737970; font-size: 13px; }
 @media (max-width: 480px) {
   .formulaCard { padding: 16px 8px 14px; }
-  .formulaRow, .formulaPart { gap: 6px; }
-  .resultTile { min-width: 70px; padding: 8px; }
-  .partTile { min-width: 64px; padding: 8px 6px; }
-  .resultTile b, .partTile b { font-size: 30px; }
-  .formulaNames > span { min-width: 0; flex: 1 1 7rem; text-align: center; }
+  .formulaRow { flex-wrap: nowrap; }
+  .formulaRow, .formulaPart { gap: 4px; }
+  .tile { width: 72px; height: 76px; padding: 6px; }
+  .tile b { font-size: 30px; }
+  .formulaColumn { width: 88px; }
+  .operator { height: 76px; }
+  .formulaLabel strong { font-size: 13px; }
+  .formulaLabel small { font-size: 12px; }
 }
 @media (max-width: 640px) {
   .stages { grid-template-columns: 1fr; }

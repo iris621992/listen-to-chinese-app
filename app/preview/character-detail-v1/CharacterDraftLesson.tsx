@@ -206,7 +206,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     title: titles.form, content: <>
       {shownComponents.length < 2 && selectedForm.components
         && <p className={styles.structureFormula} lang="zh">{selectedForm.components}</p>}
-      <FormulaCard glyph={selectedForm.glyph} components={shownComponents} locale={locale} />
+      <FormulaCard glyph={selectedForm.glyph} components={shownComponents} strokeCount={selectedForm.strokeCount} locale={locale} />
       {structureNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
     </>,
   });
