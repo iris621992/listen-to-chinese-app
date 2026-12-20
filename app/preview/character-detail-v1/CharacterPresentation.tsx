@@ -342,8 +342,20 @@ export function WordTable({ words, locale, links }: {
 }
 
 // Stages in the order they were authored; items without a form role are ordinary paragraphs.
-// A stage picture (Extension v2.1 historical_form_images, CHAR-L4-043) shows only from the registered image host.
-const STAGE_IMAGE_HOSTS = ["upload.wikimedia.org"];
+// A stage picture (Extension v2.1 historical_form_images, CHAR-L4-043) is the archived copy kept in the package (a
+// data: image of a registered type, at most 32 KB), or, for older packages, a file on a registered image host.
+const STAGE_IMAGE_HOSTS = ["upload.wikimedia.org", "xiaoxue.iis.sinica.edu.tw"];
+const ARCHIVED_COPY = /^data:(image\/(?:svg\+xml|png|gif|jpeg|webp));base64,[A-Za-z0-9+/]+={0,2}$/;
+const ARCHIVED_COPY_MAX_CHARS = Math.ceil(32768 / 3) * 4 + 64;
+function stageImageSource(src: string) {
+  if (src.startsWith("data:")) return src.length <= ARCHIVED_COPY_MAX_CHARS && ARCHIVED_COPY.test(src);
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" && STAGE_IMAGE_HOSTS.includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
 const stageCopy = {
   vi: { pictures: "Hình chữ", license: "Giấy phép", PD: "Phạm vi công cộng" },
   zh: { pictures: "字形图片", license: "许可", PD: "公有领域" },
@@ -354,9 +366,7 @@ type StageImage = { src: string; alt: string; pageUrl: string; credit: string; l
 function stageImage(value: unknown, locale: OverviewLocale): StageImage | null {
   const image = object(value);
   const src = string(image.src);
-  let host = "";
-  try { host = new URL(src).hostname; } catch { return null; }
-  if (!src.startsWith("https://") || !STAGE_IMAGE_HOSTS.includes(host)) return null;
+  if (!stageImageSource(src)) return null;
   const pageUrl = string(image.page_url);
   return { src, alt: text(image.alt, locale), pageUrl: pageUrl.startsWith("https://") ? pageUrl : "",
     credit: string(image.credit), license: string(image.license) };
