@@ -141,7 +141,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     return [{ title: titles[locale], content: <>
       {diagram && <MeaningDiagram development={development} orientations={allOrientations} relations={relations}
         locale={locale} links={vocabularyLinks} />}
-      {key === "historical_forms" ? <HistoricalForms items={rows(present(history[key]).items)} locale={locale} />
+      {key === "historical_forms" ? <HistoricalForms items={rows(present(history[key]).items)} locale={locale} glyph={selectedForm.glyph} />
         : content.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
     </> }];
   });

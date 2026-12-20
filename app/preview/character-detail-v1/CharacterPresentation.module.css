@@ -40,6 +40,11 @@
 .stages li { position: relative; margin: 0; padding: 12px; border-radius: 10px; background: #f3f6f1; text-align: center; }
 .stages li + li::before { content: "→"; position: absolute; left: -22px; top: 50%; transform: translateY(-50%); color: #69736e; }
 .stages p { margin: 0; }
+.stagePicture { display: grid; place-items: center; width: 88px; height: 88px; margin: 0 auto 10px; border: 1px solid #e0e6dc; border-radius: 10px; background: #fff; }
+.stagePicture img { max-width: 72px; max-height: 72px; }
+.stagePicture b { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 52px; line-height: 1; font-weight: 400; color: #2d302a; }
+.stageCredits { margin: -4px 0 12px; color: #737970; font-size: 13px; }
+.stageCredits a { color: inherit; }
 .diagram figcaption { margin-top: 10px; color: #737970; font-size: 13px; }
 @media (max-width: 480px) {
   .formulaCard { padding: 16px 8px 14px; }
