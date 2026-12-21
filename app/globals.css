@@ -2,7 +2,7 @@
   color-scheme: light;
 
   /* Learner page shell: header, search and page content share one width.
-     Wide desktop screens (>=1500px) get a wider shell and right rail; phones,
+     Wide desktop screens (>=1500px) get a wider shell (up to 1560px) and right rail; phones,
      tablets and ordinary laptops keep 1240px / 285px. */
   --learner-shell-max: 1240px;
   --learner-rail-width: 285px;
@@ -53,8 +53,8 @@
 
 @media (min-width: 1500px) {
   :root {
-    --learner-shell-max: 1360px;
-    --learner-rail-width: 320px;
+    --learner-shell-max: 1560px;
+    --learner-rail-width: 360px;
   }
 }
 
