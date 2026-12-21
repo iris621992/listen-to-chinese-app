@@ -96,6 +96,10 @@ export function ComponentCards({ components, locale, labels = locale }: { compon
 const STROKE_SHAPES: Record<string, string> = { "1": "一", "2": "丨", "3": "丿", "4": "丶" };
 const NAMED_SHAPES: Record<string, string> = {
   横: "一", 竖: "丨", 点: "丶", 提: "㇀", 撇: "丿", 捺: "㇏", 竖钩: "亅", 横折: "𠃍", 横折钩: "𠃌", 横撇: "㇇", 竖折: "𠃊", 横钩: "乛",
+  // Unicode CJK Strokes block (U+31C0–U+31E3), by GF 0023 stroke name.
+  弯钩: "㇁", 斜钩: "㇂", 卧钩: "㇃", 竖弯: "㇄", 横折折: "㇅", 横折弯钩: "㇈", 竖折折钩: "㇉", 横折提: "㇊", 横折折撇: "㇋",
+  横撇弯钩: "㇌", 横折弯: "㇍", 横折折折: "㇎", 竖撇: "㇓", 竖提: "㇙", 撇点: "㇛", 撇折: "㇜", 竖折折: "㇞", 竖弯钩: "㇟",
+  横斜钩: "㇠", 横折折折钩: "㇡", 撇钩: "㇢",
 };
 // A turning stroke has many shapes, so it is drawn only when its exact name is known.
 const strokeShape = (zhName: string, code: string) => zhName ? NAMED_SHAPES[zhName] ?? "" : STROKE_SHAPES[code] ?? "";
