@@ -1,5 +1,5 @@
 .page {
-  width: min(100% - 40px, 1240px);
+  width: min(100% - 40px, var(--learner-shell-max));
   margin: 0 auto;
   padding: 1rem 0 4.5rem;
 }
@@ -50,7 +50,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 285px;
+  grid-template-columns: minmax(0, 1fr) var(--learner-rail-width);
   align-items: start;
   gap: 18px;
   margin-top: 0;
@@ -630,7 +630,7 @@
 
 @media (max-width: 1100px) {
   .page {
-    width: min(100% - 32px, 1240px);
+    width: min(100% - 32px, var(--learner-shell-max));
   }
 
   .workspace {
@@ -689,7 +689,7 @@
 
 @media (max-width: 639px) {
   .page {
-    width: min(100% - 24px, 1240px);
+    width: min(100% - 24px, var(--learner-shell-max));
     padding: 0.75rem 0 3rem;
   }
 

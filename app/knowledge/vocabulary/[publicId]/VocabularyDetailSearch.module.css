@@ -4,6 +4,14 @@
   padding: 0.48rem 1.75rem 0;
 }
 
+/* Desktop: the search card lines up with the header and the page content. */
+@media (min-width: 1180px) {
+  .wrap {
+    width: min(100% - 40px, var(--learner-shell-max));
+    padding-inline: 0;
+  }
+}
+
 .backLink {
   display: inline-flex;
   min-height: 30px;
