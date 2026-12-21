@@ -9,7 +9,7 @@
   --yc-muted: #62685f;
   --yc-line: #ded6c7;
   --yc-shadow: 0 16px 46px rgba(55, 52, 43, 0.08);
-  --yc-font-ui: "Segoe UI", Tahoma, Arial, "Noto Sans", sans-serif;
+  --yc-font-ui: var(--font-ui);
   --yc-font-zh: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
 
   padding: 64px 0 88px;
