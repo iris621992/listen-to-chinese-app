@@ -8,15 +8,17 @@ import styles from "./CharacterGlyphArt.module.css";
 type Props = {
   glyph: string;
   className?: string;
+  /** The page heading by default; "b" for an inline glyph such as the regular-script stage. */
+  as?: "h1" | "b";
 };
 
 /**
- * The large header glyph, drawn from the same Hanzi Writer stroke data as the
+ * A glyph (the large header one, or the regular-script stage) drawn from the same Hanzi Writer stroke data as the
  * stroke-order pad so both boxes share one hand. Until the data loads, or when a
  * glyph has no data, the plain text glyph stays visible. The text always stays
- * in the heading for screen readers, search and copy.
+ * in the element for screen readers, search and copy.
  */
-export default function CharacterGlyphArt({ glyph, className }: Props) {
+export default function CharacterGlyphArt({ glyph, className, as: Tag = "h1" }: Props) {
   const [strokes, setStrokes] = useState<{ glyph: string; paths: string[] } | null>(null);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export default function CharacterGlyphArt({ glyph, className }: Props) {
   const paths = strokes?.glyph === glyph ? strokes.paths : null;
 
   return (
-    <h1 data-testid="character-glyph" className={`${className ?? ""} ${styles.glyph}`} lang="zh">
+    <Tag data-testid={Tag === "h1" ? "character-glyph" : undefined} className={`${className ?? ""} ${styles.glyph}`} lang="zh">
       <span className={paths ? styles.hiddenText : undefined}>{glyph}</span>
       {paths && (
         <svg className={styles.art} viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
@@ -49,6 +51,6 @@ export default function CharacterGlyphArt({ glyph, className }: Props) {
           </g>
         </svg>
       )}
-    </h1>
+    </Tag>
   );
 }
