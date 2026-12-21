@@ -51,6 +51,21 @@
   background: var(--surface-page);
 }
 
+/* Interface font follows the page language (html lang is set from the
+   interface language) and any element that declares its own lang. */
+:root,
+[lang|="en"] {
+  --font-ui: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+}
+:root:lang(vi),
+[lang|="vi"] {
+  --font-ui: var(--font-be-vietnam-pro), "Segoe UI", system-ui, sans-serif;
+}
+:root:lang(ar),
+[lang|="ar"] {
+  --font-ui: var(--font-noto-sans-arabic), "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
 @media (min-width: 1500px) {
   :root {
     --learner-shell-max: 1560px;
@@ -65,7 +80,7 @@ body {
   font-size: 16px;
   background: linear-gradient(180deg, var(--surface-page) 0%, var(--surface-card) 42%, var(--surface-page) 100%);
   color: var(--text-primary);
-  font-family: var(--font-geist-sans), Inter, system-ui, sans-serif;
+  font-family: var(--font-ui);
   line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
@@ -93,7 +108,7 @@ textarea { min-height: 44px; }
 .chinese-text {
   letter-spacing: 0.025em;
   line-height: 1.65;
-  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--font-geist-sans), system-ui, sans-serif;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--font-ui);
 }
 
 @media (prefers-reduced-motion: reduce) {
