@@ -126,6 +126,6 @@
 .rightRail div.factLine{display:grid}
 /* Table cells break between words, not inside them ("Ch/ữ", "Pinyi/n"); column headings stay on one line. Wide tables scroll in their wrapper. */
 .chineseContent table :is(th,td){overflow-wrap:normal}
-.chineseContent table thead th{white-space:nowrap}
+.chineseContent table thead th{white-space:nowrap;text-align:center}
 /* A reading such as "liǎo / le" is short: keep it on one line so the column sizes to it. */
 .chineseContent :global(.character-pinyin){white-space:nowrap}
