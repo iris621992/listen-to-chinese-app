@@ -1,0 +1,4 @@
+.glyph { position: relative; }
+/* Square box matching the text glyph's line box (line-height 1.17), so the header does not shift when the strokes appear. */
+.art { display: block; width: 1.17em; height: 1.17em; fill: currentColor; }
+.hiddenText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

@@ -28,7 +28,7 @@ const GLYPH_PADDING_RATIO = 0.16;
 // Keep the full character hidden before playback even when the OS asks to reduce motion.
 const prefersReducedMotion = false;
 
-function writingDataUrl(glyph: string, writing: VocabularyCharacterWriting) {
+export function writingDataUrl(glyph: string, writing: VocabularyCharacterWriting) {
   if (
     writing.sourceRepository !== LOCKED_REPOSITORY
     || writing.sourceCommit !== LOCKED_COMMIT

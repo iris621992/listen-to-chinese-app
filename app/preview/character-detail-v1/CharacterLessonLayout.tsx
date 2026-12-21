@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import CharacterGlyphArt from "./CharacterGlyphArt";
 import CharacterWritingPreview from "@/app/knowledge/vocabulary/[publicId]/CharacterWritingPreview";
 import rail from "@/app/knowledge/vocabulary/[publicId]/VocabularyCharacterRail.module.css";
 import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
@@ -224,7 +225,7 @@ export default function CharacterLessonLayout({
               {languageToggle}
             </div>
             <div className={styles.identity}>
-              <h1 data-testid="character-glyph" className={styles.glyph} lang="zh">{activeGlyph}</h1>
+              <CharacterGlyphArt glyph={activeGlyph} className={styles.glyph} />
               <div className={styles.identityDetails}>
                 {pinyin && <p className={styles.primaryPinyin}>{pinyin}</p>}
                 {hanViet && <p className={styles.hanViet} lang={userLanguage}>{copy.hanViet}: {hanViet}</p>}
