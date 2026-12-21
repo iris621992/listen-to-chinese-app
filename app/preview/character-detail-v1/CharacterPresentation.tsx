@@ -245,11 +245,11 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetEx
       <table>
         <thead lang={labels}><tr><th scope="col">{ui.character}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.feature}</th><th scope="col">{ui.words}</th></tr></thead>
         <tbody>
-          {components.length > 1 && <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td>{pinyin}</td>}
+          {components.length > 1 && <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td className="character-pinyin">{pinyin}</td>}
             <td lang="zh">{components.map(component => string(component.glyph)).join(" + ")}</td>
             <td><Examples examples={ownWords} links={links} /></td></tr>}
           {lines.map((line, index) => <tr key={index}>
-          <th scope="row" lang="zh">{line.glyph}</th>{showPinyin && <td>{line.pinyin}</td>}
+          <th scope="row" lang="zh">{line.glyph}</th>{showPinyin && <td className="character-pinyin">{line.pinyin}</td>}
           <td><CharacterMarkdownInline text={line.feature} /></td>
           <td><Examples examples={line.examples} links={links} /></td>
         </tr>)}</tbody>
@@ -338,7 +338,7 @@ export function WordTable({ words, locale, labels = locale, links }: {
   return <div className="character-content-table"><table>
     <thead lang={labels}><tr><th scope="col">{ui.representative}</th>{words.some(item => item.pinyin) && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
     <tbody>{words.map(({ word, pinyin, gloss }) => <tr key={word}><td><Word text={word} links={links} /></td>
-      {words.some(item => item.pinyin) && <td>{pinyin}</td>}
+      {words.some(item => item.pinyin) && <td className="character-pinyin">{pinyin}</td>}
       <td><CharacterMarkdownInline text={gloss} /></td></tr>)}</tbody>
   </table></div>;
 }
