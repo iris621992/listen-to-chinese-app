@@ -1,3 +1,4 @@
+import CharacterGlyphArt from "./CharacterGlyphArt";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
 import styles from "./CharacterPresentation.module.css";
@@ -390,7 +391,7 @@ export function HistoricalForms({ items, locale, labels = locale, glyph }: { ite
       {pictured && <span className={styles.stagePicture} aria-hidden={entry.image ? undefined : true}>
         {entry.image
           ? <img src={entry.image.src} alt={entry.image.alt} loading="lazy" referrerPolicy="no-referrer" />
-          : entry.glyph && <b lang="zh">{entry.glyph}</b>}
+          : entry.glyph && <CharacterGlyphArt as="b" glyph={entry.glyph} />}
       </span>}
       <CharacterMarkdown markdown={entry.body} /></li>)}</ol>}
     {pictured && credited.length > 0 && <p className={styles.stageCredits}>

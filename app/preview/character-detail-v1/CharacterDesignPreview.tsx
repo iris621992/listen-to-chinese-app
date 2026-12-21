@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import CharacterGlyphArt from "./CharacterGlyphArt";
 import CharacterWritingPreview from "@/app/knowledge/vocabulary/[publicId]/CharacterWritingPreview";
 import rail from "@/app/knowledge/vocabulary/[publicId]/VocabularyCharacterRail.module.css";
 import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
@@ -243,7 +244,7 @@ export default function CharacterDesignPreview({ initialSample }: { initialSampl
             <span className={styles.reviewState}>{isDong ? "Bài tiếng Trung đang chờ duyệt" : "Bản xem thử nội dung"}</span>
           </div>
           <div className={styles.identity}>
-            <h1 data-testid="character-glyph" className={styles.glyph} lang="zh">{activeGlyph}</h1>
+            <CharacterGlyphArt glyph={activeGlyph} className={styles.glyph} />
             <div className={styles.identityDetails}>
               <p className={styles.primaryPinyin}>{pinyin}</p>
               {isDong && <p className={styles.hanViet}>Hán Việt: {dong.overview.hanViet}</p>}
