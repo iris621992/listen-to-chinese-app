@@ -19,7 +19,7 @@
 }
 
 .shell {
-  width: min(1240px, calc(100% - 96px));
+  width: min(var(--learner-shell-max), calc(100% - 96px));
   margin: 0 auto;
 }
 
