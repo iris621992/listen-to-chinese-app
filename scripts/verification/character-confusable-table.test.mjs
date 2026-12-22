@@ -17,7 +17,7 @@ const stubs = {
   "next/navigation": { useSearchParams: () => new URLSearchParams(query) },
   "./CharacterGlyphArt": { default: () => null },
   "./CharacterLessonLayout": { default: ({ sections }) =>
-    sections.map(section => createElement("section", { key: section.id, id: section.id }, section.content)) },
+    sections.map(section => createElement("section", { key: section.id, id: section.id, "data-label": section.label, "data-glyph": section.overview }, section.content)) },
 };
 function load(path) {
   if (modules.has(path)) return modules.get(path).exports;
@@ -129,4 +129,26 @@ test("a character with components keeps its formula in the row and its notes as 
   const { rows, text } = render(draft, "vi");
   assert.equal(rows[0][2], "忄 + 董");
   assert.ok(text.includes(self.localizations.vi));
+});
+
+test("the Vietnamese titles keep one fixed order, whatever order the data is in", () => {
+  const note = { state: "present", items: [words("说明", "Ghi chú", "Note")] };
+  const draft = sheng();
+  draft.character.form_profiles[0].components = { state: "present", items: [{ glyph: "丿" }, { glyph: "土" }] };
+  draft.character.form_profiles[0].writing = { state: "present", data: { guidance: { state: "present", items: [
+    { guidance_kind: "tip", ...words("说明", "Ghi chú", "Note") }] } } };
+  draft.character.deep_knowledge = Object.fromEntries(["alternative_analyses", "historical_readings", "semantic_development",
+    "original_meaning", "historical_forms"].map(key => [key, note]));
+  draft.draft_presentation = { related_markdown: { vi: "姓", en: "姓" } };
+  const { html } = render(draft, "vi");
+  const parts = html.split(/(?=<section id=)/u).filter(Boolean)
+    .map(part => part.match(/^<section [^>]*data-label="([^"]*)"([^>]*)>(.*)$/su));
+  assert.deepEqual(parts.map(([, label, glyph]) => [label, glyph.includes("true")]), [
+    ["I. Tổng quan về chữ", true], ["II. Cấu tạo và cách viết", false], ["III. Từ liên quan và lịch sử chữ", true],
+  ]);
+  const titles = part => [...part[3].matchAll(/<h3[^>]*>(.*?)<\/h3>/gsu)].map(([, title]) => title);
+  assert.deepEqual(titles(parts[1]), ["1. Cấu tạo chữ", "2. Phân biệt chữ dễ nhầm", "3. Thứ tự nét và cách viết"]);
+  assert.deepEqual(titles(parts[2]), ["1. Từ tiêu biểu", "2. Sự thay đổi của tự hình qua các thời kỳ",
+    "3. Nguồn gốc chữ và nghĩa ban đầu", "4. Sự mở rộng ý nghĩa", "5. Cách đọc cổ", "6. Các chữ Hán liên quan",
+    "7. Cách phân tích khác"]);
 });
