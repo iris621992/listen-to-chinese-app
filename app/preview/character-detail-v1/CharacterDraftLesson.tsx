@@ -6,7 +6,7 @@ import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterL
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
 import {
-  ComponentCards, ConfusableTable, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview,
+  ComponentCards, ConfusableTable, confusableLines, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview,
   StrokeTable, WordTable, GF0023_STROKES, gf0023StrokeOrder, gf0023StrokeRows, representativeWords, type VocabularyLinks,
 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
@@ -123,9 +123,15 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   const recognition = rows(present(character.recognition_guidance).items);
   const formRecognition = recognition.filter(item => item.guidance_type === "component_recognition")
     .flatMap(item => localized(item, locale) || []);
-  const distinctions = recognition.filter(item => item.guidance_type !== "component_recognition")
-    .flatMap(item => localized(item, locale) || []);
   const relations = rows(draft.relations);
+  // A character without parts to list takes its own row of the confusable table from the first
+  // visual_distinction note. That note describes the primary form, and is not repeated as a paragraph.
+  const targetNote = components.filter(component => string(component.glyph)).length < 2
+    && selectedForm === overview.forms[0] && confusableLines(relations, locale).length > 0
+    ? recognition.find(item => item.guidance_type === "visual_distinction") : undefined;
+  const distinctionItems = recognition.filter(item => item.guidance_type !== "component_recognition" && localized(item, locale));
+  const distinctions = distinctionItems.filter(item => item !== targetNote).map(item => localized(item, locale));
+  const distinctionLead = distinctionItems.length > 1 ? distinctions.slice(0, 1) : [];
   const history = object(character.deep_knowledge);
   const development = rows(present(history.semantic_development).items);
   const orientations = rows(present(character.semantic_orientations).items);
@@ -218,11 +224,12 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   });
   if (distinctions.length || relations.some(relation => relation.contrast)) structureBlocks.push({
     title: titles.confusables, content: <>
-      {distinctions.length > 1 && <CharacterMarkdown markdown={distinctions[0]} />}
+      {distinctionLead.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
       <ConfusableTable glyph={selectedForm.glyph} pinyin={pinyin} components={shownComponents} relations={relations} locale={locale} labels={labelLocale}
+        targetFeature={localized(targetNote, locale)}
         targetExampleRefs={list(object(object(character.relationship_modules).confusables).target_example_relation_refs)}
         links={vocabularyLinks} />
-      {distinctions.slice(distinctions.length > 1 ? 1 : 0).map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+      {distinctions.slice(distinctionLead.length).map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
     </>,
   });
   if (code || source || guidance.length || strokeTables.length || strokeRows.length) structureBlocks.push({
