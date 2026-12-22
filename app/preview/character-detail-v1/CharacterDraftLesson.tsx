@@ -15,13 +15,13 @@ import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
 
 const copy = {
-  vi: { overview:"Nhận biết chữ", structure:"Hiểu cấu tạo", writing:"Cách viết", confusables:"Phân biệt", related:"Chữ và từ liên quan", history:"Nguồn gốc và kiến thức mở rộng", sources:"Nguồn tham khảo",  count:"Số nét", standard:"Chuẩn viết", code:"Mã thứ tự nét", order:"Thứ tự", stroke:"Tên nét", horizontal:"Ngang", vertical:"Sổ", left:"Phẩy", dot:"Chấm", turn:"Nét gập" },
-  zh: { overview:"快速认识", structure:"字形与部件", writing:"笔顺与书写", confusables:"形近字辨析", related:"相关字词", history:"字源与扩展知识", sources:"参考资料",  count:"笔画", standard:"书写规范", code:"笔顺编码", order:"顺序", stroke:"笔画名称", horizontal:"横", vertical:"竖", left:"撇", dot:"点", turn:"折" },
-  en: { overview:"Quick orientation", structure:"Form and components", writing:"Stroke order and writing", confusables:"Similar characters", related:"Related characters and words", history:"Character history and further reading", sources:"References",  count:"Stroke count", standard:"Writing standard", code:"Stroke code", order:"Order", stroke:"Stroke name", horizontal:"Horizontal", vertical:"Vertical", left:"Left-falling", dot:"Dot", turn:"Turning stroke" },
+  vi: { overview:"Nhận biết chữ", structure:"Hiểu cấu tạo", writing:"Cách viết", confusables:"Phân biệt", related:"Các chữ Hán liên quan", history:"Nguồn gốc và kiến thức mở rộng", sources:"Nguồn tham khảo",  count:"Số nét", standard:"Chuẩn viết", code:"Mã thứ tự nét", order:"Thứ tự", stroke:"Tên nét", horizontal:"Ngang", vertical:"Sổ", left:"Phẩy", dot:"Chấm", turn:"Nét gập" },
+  zh: { overview:"快速认识", structure:"字形与部件", writing:"笔顺与书写", confusables:"形近字辨析", related:"相关汉字", history:"字源与扩展知识", sources:"参考资料",  count:"笔画", standard:"书写规范", code:"笔顺编码", order:"顺序", stroke:"笔画名称", horizontal:"横", vertical:"竖", left:"撇", dot:"点", turn:"折" },
+  en: { overview:"Quick orientation", structure:"Form and components", writing:"Stroke order and writing", confusables:"Similar characters", related:"Related Characters", history:"Character history and further reading", sources:"References",  count:"Stroke count", standard:"Writing standard", code:"Stroke code", order:"Order", stroke:"Stroke name", horizontal:"Horizontal", vertical:"Vertical", left:"Left-falling", dot:"Dot", turn:"Turning stroke" },
 };
 
 const deepNames: Record<string, Record<OverviewLocale, string>> = {
-  historical_forms: { vi:"Sự thay đổi của hình chữ qua các thời kỳ", zh:"字形演变", en:"How the Written Form Changed" },
+  historical_forms: { vi:"Sự thay đổi của tự hình qua các thời kỳ", zh:"字形演变", en:"How the Written Form Changed" },
   original_meaning: { vi:"Nguồn gốc chữ và nghĩa ban đầu", zh:"造字方式与本义", en:"Character Formation and Original Meaning" },
   semantic_development: { vi:"Sự mở rộng ý nghĩa", zh:"字义的引申", en:"How the Meanings Are Connected" },
   historical_readings: { vi:"Cách đọc cổ", zh:"历史读音", en:"Historical Pronunciation" },
@@ -35,6 +35,10 @@ const deepNames: Record<string, Record<OverviewLocale, string>> = {
   alternative_analyses: { vi:"Cách phân tích khác", zh:"不同解释", en:"Other analyses" },
 };
 
+// The fixed order of part III: these follow the representative words, then related characters, then any other notes.
+const historyKeys = ["historical_forms", "original_meaning", "semantic_development", "historical_readings"];
+const otherDeepKeys = Object.keys(deepNames).filter(key => !historyKeys.includes(key));
+
 const tableCopy = {
   vi: { group: "Nhóm nét", description: "Mô tả hình nét" },
   zh: { group: "笔画分组", description: "笔形说明" },
@@ -42,9 +46,9 @@ const tableCopy = {
 };
 
 const partHeadings = {
-  vi: { overview: "Tổng quan về chữ", meaning: "Ý nghĩa khái quát", facts: "Thông tin cơ bản", structure: "Hiểu cấu tạo chữ", form: "Cấu tạo hình thể", role: "Chức năng của từng thành phần", confusables: "Phân biệt chữ dễ nhầm", writing: "Thứ tự nét và cách viết", more: "Mở rộng kiến thức", words: "Từ tiêu biểu" },
-  zh: { overview: "认识汉字", meaning: "字义概览", facts: "基本信息", structure: "理解汉字", form: "字形结构", role: "部件及其功能", confusables: "形近字辨析", writing: "笔顺与书写", more: "拓展汉字知识", words: "代表词语" },
-  en: { overview: "Character Overview", meaning: "Meaning Overview", facts: "Character Information", structure: "Understanding the Character", form: "Character Structure", role: "Components and Their Functions", confusables: "Telling Similar Characters Apart", writing: "Stroke Order and Writing", more: "Related Words and Character History", words: "Representative Words" },
+  vi: { overview: "Tổng quan về chữ", meaning: "Ý nghĩa khái quát", facts: "Thông tin cơ bản", structure: "Cấu tạo và cách viết", form: "Cấu tạo chữ", confusables: "Phân biệt chữ dễ nhầm", writing: "Thứ tự nét và cách viết", more: "Từ liên quan và lịch sử chữ", words: "Từ tiêu biểu" },
+  zh: { overview: "认识汉字", meaning: "字义概览", facts: "基本信息", structure: "结构与书写", form: "字形结构", confusables: "形近字辨析", writing: "笔顺与书写", more: "相关词语与汉字历史", words: "代表词语" },
+  en: { overview: "Character Overview", meaning: "Meaning Overview", facts: "Character Information", structure: "Structure and Writing", form: "Character Structure", confusables: "Telling Similar Characters Apart", writing: "Stroke Order and Writing", more: "Related Words and Character History", words: "Representative Words" },
 };
 
 // Numbered blocks inside one part; a block without content takes no number.
@@ -142,7 +146,8 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   const readingOrientations = currentReadings.flatMap(reading => rows(present(reading.semantic_orientations).items));
   const allOrientations = [...orientations, ...readingOrientations];
   const hasWords = (item: Record<string, unknown>) => Array.isArray(item.representative_relation_refs) && item.representative_relation_refs.length > 0;
-  const deep = Object.entries(deepNames).flatMap(([key, titles]) => {
+  const deepBlocks = (keys: string[]) => keys.flatMap(key => {
+    const titles = deepNames[key];
     const content = texts(history[key], locale);
     const diagram = key === "semantic_development" && development.some(item => item.center_orientation_key);
     if (!content.length && !diagram) return [];
@@ -217,10 +222,8 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
         && <p className={styles.structureFormula} lang="zh">{selectedForm.components}</p>}
       <FormulaCard glyph={selectedForm.glyph} components={shownComponents} strokeCount={selectedForm.strokeCount} locale={locale} labels={labelLocale} />
       {structureNotes.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
+      {shownComponents.length > 0 && <ComponentCards components={shownComponents} locale={locale} labels={labelLocale} />}
     </>,
-  });
-  if (shownComponents.length) structureBlocks.push({
-    title: titles.role, content: <ComponentCards components={shownComponents} locale={locale} labels={labelLocale} />,
   });
   if (distinctions.length || relations.some(relation => relation.contrast)) structureBlocks.push({
     title: titles.confusables, content: <>
@@ -271,12 +274,15 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   if (words.length) moreBlocks.push({
     title: titles.words, content: <WordTable words={words} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
   });
-  moreBlocks.push(...deep);
+  moreBlocks.push(...deepBlocks(historyKeys));
   if (relatedMarkdown || related.length) moreBlocks.push({
     title: ui.related, content: relatedMarkdown ? <CharacterMarkdown markdown={relatedMarkdown} /> : related,
   });
+  moreBlocks.push(...deepBlocks(otherDeepKeys));
   if (moreBlocks.length) sections.push({
-    id: "history", label: `${structureBlocks.length ? "III" : "II"}. ${titles.more}`, content: <NumberedBlocks blocks={moreBlocks} lang={labelLocale} />,
+    id: "history", label: `${structureBlocks.length ? "III" : "II"}. ${titles.more}`,
+    // Only the Vietnamese title reads on into the character itself.
+    overview: labelLocale === "vi", content: <NumberedBlocks blocks={moreBlocks} lang={labelLocale} />,
   });
   if (sources.length) sections.push({
     id: "sources", label: ui.sources, collapsed: true,
