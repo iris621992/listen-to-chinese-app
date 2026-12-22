@@ -37,16 +37,26 @@ test("a single item stays a centre with branches, and unrelated items stay separ
   assert.deepEqual(outlines([item("grow", "birth"), item("life", "living")]), [{ grow: ["birth"] }, { life: ["living"] }]);
 });
 
-test("a loop or a repeated centre never hangs and never drops an item", () => {
-  for (const development of [
-    [item("grow", "birth"), item("birth", "grow")],
-    [item("grow", "birth"), item("grow", "arise")],
-    [item("grow", "life"), item("arise", "life"), item("life", "living")],
+test("linked items that do not describe one clear tree keep their own diagrams", () => {
+  for (const [reason, development] of [
+    ["loop", [item("grow", "birth"), item("birth", "grow")]],
+    ["loop below a root", [item("grow", "birth"), item("birth", "life"), item("life", "birth")]],
+    ["repeated centre", [item("grow", "birth"), item("birth", "life"), item("birth", "innate")]],
+    ["two parents", [item("grow", "life"), item("arise", "life"), item("life", "living")]],
+    ["shared branch", [item("grow", "birth", "living"), item("birth", "living")]],
+    ["mixed order_basis", [{ ...item("grow", "birth"), order_basis: "memory_aid" },
+      { ...item("birth", "life"), order_basis: "documented_chronology" }]],
   ]) {
-    const drawn = buildMeaningTrees(development, known).flatMap(tree => tree.items);
-    assert.equal(drawn.length, development.length);
-    assert.deepEqual(new Set(drawn), new Set(development));
+    const trees = buildMeaningTrees(development, known);
+    assert.deepEqual(trees.map(tree => tree.items), development.map(entry => [entry]), reason);
+    assert.deepEqual(trees.map(tree => outline(tree.root)),
+      development.map(entry => ({ [entry.center_orientation_key]: entry.branches })), reason);
   }
+});
+
+test("an unclear group does not stop another group from joining", () => {
+  assert.deepEqual(outlines([item("grow", "birth"), item("birth", "grow"), item("arise", "life"), item("life", "living")]),
+    [{ grow: ["birth"] }, { birth: ["grow"] }, { arise: [{ life: ["living"] }] }]);
 });
 
 test("undeclared meanings and items without branches are left out", () => {
