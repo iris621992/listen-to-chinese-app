@@ -16,8 +16,8 @@ import styles from "./CharacterDesignPreview.module.css";
 
 const copy = {
   vi: { overview:"Nhận biết chữ", structure:"Hiểu cấu tạo", writing:"Cách viết", confusables:"Phân biệt", related:"Các chữ Hán liên quan", history:"Nguồn gốc và kiến thức mở rộng", sources:"Nguồn tham khảo",  count:"Số nét", standard:"Chuẩn viết", code:"Mã thứ tự nét", order:"Thứ tự", stroke:"Tên nét", horizontal:"Ngang", vertical:"Sổ", left:"Phẩy", dot:"Chấm", turn:"Nét gập" },
-  zh: { overview:"快速认识", structure:"字形与部件", writing:"笔顺与书写", confusables:"形近字辨析", related:"相关字词", history:"字源与扩展知识", sources:"参考资料",  count:"笔画", standard:"书写规范", code:"笔顺编码", order:"顺序", stroke:"笔画名称", horizontal:"横", vertical:"竖", left:"撇", dot:"点", turn:"折" },
-  en: { overview:"Quick orientation", structure:"Form and components", writing:"Stroke order and writing", confusables:"Similar characters", related:"Related characters and words", history:"Character history and further reading", sources:"References",  count:"Stroke count", standard:"Writing standard", code:"Stroke code", order:"Order", stroke:"Stroke name", horizontal:"Horizontal", vertical:"Vertical", left:"Left-falling", dot:"Dot", turn:"Turning stroke" },
+  zh: { overview:"快速认识", structure:"字形与部件", writing:"笔顺与书写", confusables:"形近字辨析", related:"相关汉字", history:"字源与扩展知识", sources:"参考资料",  count:"笔画", standard:"书写规范", code:"笔顺编码", order:"顺序", stroke:"笔画名称", horizontal:"横", vertical:"竖", left:"撇", dot:"点", turn:"折" },
+  en: { overview:"Quick orientation", structure:"Form and components", writing:"Stroke order and writing", confusables:"Similar characters", related:"Related Characters", history:"Character history and further reading", sources:"References",  count:"Stroke count", standard:"Writing standard", code:"Stroke code", order:"Order", stroke:"Stroke name", horizontal:"Horizontal", vertical:"Vertical", left:"Left-falling", dot:"Dot", turn:"Turning stroke" },
 };
 
 const deepNames: Record<string, Record<OverviewLocale, string>> = {
@@ -47,8 +47,8 @@ const tableCopy = {
 
 const partHeadings = {
   vi: { overview: "Tổng quan về chữ", meaning: "Ý nghĩa khái quát", facts: "Thông tin cơ bản", structure: "Cấu tạo và cách viết", form: "Cấu tạo chữ", confusables: "Phân biệt chữ dễ nhầm", writing: "Thứ tự nét và cách viết", more: "Từ liên quan và lịch sử chữ", words: "Từ tiêu biểu" },
-  zh: { overview: "认识汉字", meaning: "字义概览", facts: "基本信息", structure: "理解汉字", form: "字形结构", confusables: "形近字辨析", writing: "笔顺与书写", more: "拓展汉字知识", words: "代表词语" },
-  en: { overview: "Character Overview", meaning: "Meaning Overview", facts: "Character Information", structure: "Understanding the Character", form: "Character Structure", confusables: "Telling Similar Characters Apart", writing: "Stroke Order and Writing", more: "Related Words and Character History", words: "Representative Words" },
+  zh: { overview: "认识汉字", meaning: "字义概览", facts: "基本信息", structure: "结构与书写", form: "字形结构", confusables: "形近字辨析", writing: "笔顺与书写", more: "相关词语与汉字历史", words: "代表词语" },
+  en: { overview: "Character Overview", meaning: "Meaning Overview", facts: "Character Information", structure: "Structure and Writing", form: "Character Structure", confusables: "Telling Similar Characters Apart", writing: "Stroke Order and Writing", more: "Related Words and Character History", words: "Representative Words" },
 };
 
 // Numbered blocks inside one part; a block without content takes no number.
