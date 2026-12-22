@@ -1,4 +1,5 @@
 import CharacterGlyphArt from "./CharacterGlyphArt";
+import { regularStageGlyph } from "./regularStageGlyph";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
 import styles from "./CharacterPresentation.module.css";
@@ -378,11 +379,13 @@ function stageImage(value: unknown, locale: OverviewLocale): StageImage | null {
     credit: string(image.credit), license: string(image.license) };
 }
 
-export function HistoricalForms({ items, locale, labels = locale, glyph }: { items: Row[]; locale: OverviewLocale; labels?: OverviewLocale; glyph?: string }) {
+export function HistoricalForms({ items, locale, labels = locale, glyph = "", forms = [] }: {
+  items: Row[]; locale: OverviewLocale; labels?: OverviewLocale; glyph?: string; forms?: { glyph: string; scripts: string[] }[];
+}) {
   const entries = items.map(item => {
     const role = string(item.historical_form_role);
     return { body: text(item, locale), stage: Boolean(role), image: role ? stageImage(item.glyph_image, locale) : null,
-      glyph: role === "regular" ? string(item.glyph) || glyph || "" : "" };
+      glyph: role === "regular" ? regularStageGlyph(item, forms, glyph) : "" };
   }).filter(entry => entry.body);
   const stages = entries.filter(entry => entry.stage);
   const asStages = stages.length > 1;
