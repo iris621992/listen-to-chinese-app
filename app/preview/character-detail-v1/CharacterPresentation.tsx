@@ -218,14 +218,10 @@ function Word({ text, links }: { text: string; links?: VocabularyLinks }) {
 type Example = { word: string; gloss: string };
 
 // Look-alike rows show contrast.example_words as plain text (Extension v2.1). example_relation_refs is
-// still read for older drafts. The target row shows target_example_relation_refs, else the first
-// representative word.
-export function ConfusableTable({ glyph, pinyin, components, relations, targetExampleRefs = [], locale, labels = locale, links }: {
-  glyph: string; pinyin: string; components: Row[]; relations: Row[]; targetExampleRefs?: unknown[];
-  locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
-}) {
+// still read for older drafts.
+export function confusableLines(relations: Row[], locale: OverviewLocale) {
   const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
-  const lines = relations.filter(relation => relation.contrast).map(relation => {
+  return relations.filter(relation => relation.contrast).map(relation => {
     const contrast = object(relation.contrast);
     const words: Example[] = (Array.isArray(contrast.example_words) ? contrast.example_words : []).map(object)
       .map(word => ({ word: string(word.text), gloss: text(word.gloss, locale) }));
@@ -238,6 +234,25 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetEx
       examples: [...words, ...linked].filter(example => example.word),
     };
   }).filter(line => line.glyph && line.feature);
+}
+
+// Older drafts wrote the example after the feature ("… · 子女 (con cái)"). The word has its own column,
+// so that ending is dropped, but only when it starts with a word the target row already shows.
+function withoutExample(feature: string, examples: Example[]) {
+  const cut = feature.lastIndexOf(" · ");
+  return cut > 0 && examples.some(example => feature.slice(cut + 3).startsWith(example.word))
+    ? feature.slice(0, cut).trim() : feature;
+}
+
+// The target row comes first. Its feature is the component formula, or the authored recognition note
+// when the character has no parts to list; a formula is never inferred. Its word is
+// target_example_relation_refs, else the first representative word.
+export function ConfusableTable({ glyph, pinyin, components, relations, targetFeature = "", targetExampleRefs = [], locale, labels = locale, links }: {
+  glyph: string; pinyin: string; components: Row[]; relations: Row[]; targetFeature?: string; targetExampleRefs?: unknown[];
+  locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
+}) {
+  const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
+  const lines = confusableLines(relations, locale);
   if (!lines.length) return null;
   const ui = copy2[labels];
   const showPinyin = lines.some(line => line.pinyin);
@@ -251,9 +266,10 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetEx
       <table>
         <thead lang={labels}><tr><th scope="col">{ui.character}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.feature}</th><th scope="col">{ui.words}</th></tr></thead>
         <tbody>
-          {components.length > 1 && <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td className="character-pinyin">{pinyin}</td>}
-            <td lang="zh">{components.map(component => string(component.glyph)).join(" + ")}</td>
-            <td><Examples examples={ownWords} links={links} /></td></tr>}
+          <tr><th scope="row" lang="zh">{glyph}</th>{showPinyin && <td className="character-pinyin">{pinyin}</td>}
+            {components.length > 1 ? <td lang="zh">{components.map(component => string(component.glyph)).join(" + ")}</td>
+              : <td><CharacterMarkdownInline text={withoutExample(targetFeature, ownWords) || "—"} /></td>}
+            <td><Examples examples={ownWords} links={links} /></td></tr>
           {lines.map((line, index) => <tr key={index}>
           <th scope="row" lang="zh">{line.glyph}</th>{showPinyin && <td className="character-pinyin">{line.pinyin}</td>}
           <td><CharacterMarkdownInline text={line.feature} /></td>
