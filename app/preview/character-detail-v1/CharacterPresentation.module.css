@@ -3,7 +3,7 @@
 .cards .card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; }
 .cards .card .glyph { width: 64px; height: 64px; display: grid; place-items: center; }
 .cardBody { min-width: 0; }
-.center small > span, .branches small > span { display: inline-block; }
+.center small > span, .branches small > span, .treeNode small > span { display: inline-block; }
 .cardBody p { margin: 8px 0; }
 .glyph { display: grid; place-items: center; flex: 0 0 72px; height: 72px; border-radius: 12px; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 38px; line-height: 1; }
 .analysis p { margin: 6px 0; line-height: 1.7; }
@@ -35,7 +35,7 @@
 .down { margin: 8px 0; text-align: center; color: #69736e; font-size: 24px; line-height: 1.2; }
 .diagram ul.branches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 10px; }
 .branches li { margin: 0; padding: 10px 12px; border: 1px solid #e0e6dc; border-radius: 10px; background: #fff; text-align: center; line-height: 1.5; }
-.center small, .branches small { display: block; margin-top: 4px; color: #5f6259; font-size: 15px; }
+.center small, .branches small, .treeNode small { display: block; margin-top: 4px; color: #5f6259; font-size: 15px; }
 .stages.stages { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 28px; }
 .stages li { position: relative; margin: 0; padding: 12px; border-radius: 10px; background: #f3f6f1; text-align: center; }
 .stages li + li::before { content: "→"; position: absolute; left: -22px; top: 50%; transform: translateY(-50%); color: #69736e; }
@@ -45,6 +45,28 @@
 .stagePicture b { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 52px; line-height: 1; font-weight: 400; color: #2d302a; }
 .stageCredits { margin: -4px 0 12px; color: #737970; font-size: 13px; }
 .stageCredits a { color: inherit; }
+.diagram:has(> .tree) { container-type: inline-size; }
+.diagram .tree, .diagram .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { position: relative; margin: 0; }
+.treeNode { padding: 8px 12px; border: 1px solid #e0e6dc; border-radius: 10px; background: #fff; line-height: 1.5; }
+.tree > li > .treeNode { background: #e6f2ef; }
+.diagram .tree ul { margin-left: 10px; }
+.tree ul > li { padding: 8px 0 0 14px; }
+.tree ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid #9fb0a6; }
+.tree ul > li:last-child::before { bottom: auto; height: 28px; }
+.tree ul > li::after { content: ""; position: absolute; left: 0; top: 28px; width: 14px; border-top: 1.5px solid #9fb0a6; }
+@container (min-width: 720px) {
+  .treeWide li { text-align: center; }
+  .treeWide .treeNode { display: inline-block; max-width: 11rem; }
+  .diagram .treeWide ul { position: relative; display: flex; margin: 0; padding-top: 12px; }
+  .diagram .treeWide ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 12px; border-left: 1.5px solid #9fb0a6; }
+  .treeWide ul > li { flex: 1 1 auto; min-width: 6.75rem; padding: 12px 4px 0; }
+  .treeWide ul > li::before, .treeWide ul > li:last-child::before { inset: 0 0 auto; height: 0; border-left: 0; border-top: 1.5px solid #9fb0a6; }
+  .treeWide ul > li:first-child::before { left: 50%; }
+  .treeWide ul > li:last-child::before { right: 50%; }
+  .treeWide ul > li:only-child::before { display: none; }
+  .treeWide ul > li::after { left: 50%; top: 0; width: 0; height: 12px; border-top: 0; border-left: 1.5px solid #9fb0a6; }
+}
 .diagram figcaption { margin-top: 10px; color: #737970; font-size: 13px; }
 @media (max-width: 480px) {
   .formulaCard { padding: 16px 8px 14px; }

@@ -2,6 +2,7 @@ import CharacterGlyphArt from "./CharacterGlyphArt";
 import { regularStageGlyph } from "./regularStageGlyph";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
+import { buildMeaningTrees, leafCount, type MeaningNode } from "./meaningTree";
 import styles from "./CharacterPresentation.module.css";
 
 type Row = Record<string, unknown>;
@@ -269,34 +270,44 @@ function Examples({ examples, links }: { examples: Example[]; links?: Vocabulary
     {example.gloss && example.gloss !== example.word && <> — {example.gloss}</>}</span>)}</>;
 }
 
+// More end branches than this do not fit side by side in the lesson column; the tree then stays an indented list.
+const MAX_WIDE_LEAVES = 6;
+
 // Meaning-extension diagram: a centre meaning and its branches, from structured keys only.
+// Items whose centre is a branch of another item are drawn as deeper levels of that item's diagram.
 export function MeaningDiagram({ development, orientations, relations, locale, labels = locale, links }: {
   development: Row[]; orientations: Row[]; relations: Row[]; locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
   const orientationByKey = new Map(orientations.map(item => [string(item.orientation_key), item]));
   const relationByKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
   const ui = copy2[labels];
-  const diagrams = development.map(item => {
-    const center = orientationByKey.get(string(item.center_orientation_key));
-    const branches = (Array.isArray(item.branches) ? item.branches : [])
-      .map(key => orientationByKey.get(string(key))).filter((branch): branch is Row => Boolean(branch));
-    return { item, center, branches };
-  }).filter(({ center, branches }) => center && branches.length);
-  if (!diagrams.length) return null;
+  const trees = buildMeaningTrees(development, new Set(orientationByKey.keys()));
+  if (!trees.length) return null;
   const wordsOf = (orientation: Row) => (Array.isArray(orientation.representative_relation_refs) ? orientation.representative_relation_refs : [])
     .map(key => wordOf(relationByKey.get(string(key)))).filter(Boolean);
-  return <>{diagrams.map(({ item, center, branches }, index) => (
-    <figure key={index} className={styles.diagram}>
-      <div className={styles.center}><strong><CharacterMarkdownInline text={text(center, locale)} /></strong>
-        <Words words={wordsOf(center!)} links={links} separator=" · " /></div>
-      <div aria-hidden="true" className={styles.down}>↓</div>
-      <ul className={styles.branches}>{branches.map((branch, branchIndex) => (
-        <li key={branchIndex}><strong><CharacterMarkdownInline text={text(branch, locale)} /></strong>
-          <Words words={wordsOf(branch)} links={links} separator=" · " /></li>
-      ))}</ul>
-      {!text(item, locale) && <figcaption>{string(item.order_basis) === "documented_chronology" ? ui.chronology : ui.memory}</figcaption>}
-    </figure>
-  ))}</>;
+  const meaning = (key: string) => {
+    const orientation = orientationByKey.get(key)!;
+    return <><strong><CharacterMarkdownInline text={text(orientation, locale)} /></strong>
+      <Words words={wordsOf(orientation)} links={links} separator=" · " /></>;
+  };
+  const treeNode = (node: MeaningNode, index = 0) => <li key={index}>
+    <div className={styles.treeNode}>{meaning(node.key)}</div>
+    {node.children.length > 0 && <ul>{node.children.map(treeNode)}</ul>}
+  </li>;
+  return <>{trees.map(({ root, items }, index) => {
+    const nested = root.children.some(child => child.children.length > 0);
+    return (
+      <figure key={index} className={styles.diagram}>
+        {nested ? <ul className={`${styles.tree} ${leafCount(root) <= MAX_WIDE_LEAVES ? styles.treeWide : ""}`}>{treeNode(root)}</ul> : <>
+          <div className={styles.center}>{meaning(root.key)}</div>
+          <div aria-hidden="true" className={styles.down}>↓</div>
+          <ul className={styles.branches}>{root.children.map((branch, branchIndex) => <li key={branchIndex}>{meaning(branch.key)}</li>)}</ul>
+        </>}
+        {!items.some(item => text(item, locale)) && <figcaption>
+          {items.every(item => string(item.order_basis) === "documented_chronology") ? ui.chronology : ui.memory}</figcaption>}
+      </figure>
+    );
+  })}</>;
 }
 
 function Words({ words, links, separator }: { words: string[]; links?: VocabularyLinks; separator: string }) {
