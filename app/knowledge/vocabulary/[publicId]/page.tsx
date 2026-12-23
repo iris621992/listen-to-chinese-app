@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import PracticeLink from "@/components/PracticeLink";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import {
   resolveKnowledgeContentLocale,
@@ -72,6 +73,8 @@ export default async function VocabularyDetailPage({ params, searchParams }: Pro
       interfaceDirection={interfaceLocale.direction}
       knowledgeLanguage={knowledgeLanguage}
       learnerContextQuery={learnerContextQuery}
+      practiceLink={<PracticeLink id={result.detail.publicId} locale={interfaceLocale.code}
+        context={learnerContextQuery} />}
     />
   );
 }

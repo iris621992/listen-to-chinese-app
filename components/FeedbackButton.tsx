@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { accountHref } from "@/lib/auth/accountLocale";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
@@ -13,6 +13,9 @@ import styles from "./FeedbackButton.module.css";
 
 type Kind = "error" | "suggestion";
 type Picture = Readonly<{ blob: Blob; url: string }>;
+
+/** Dispatched with the text to report as its detail, e.g. by a practice question. */
+export const FEEDBACK_OPEN_EVENT = "yunchinese:report-error";
 
 const EXCERPT_MAX = 500;
 const MESSAGE_MAX = 2000;
@@ -134,6 +137,23 @@ function FeedbackWidget() {
   const [imagesMissing, setImagesMissing] = useState(false);
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<FeedbackOutcome | null>(null);
+
+  useEffect(() => {
+    function report(event: Event) {
+      const text = (event as CustomEvent<unknown>).detail;
+      if (typeof text !== "string") return;
+      setKind("error");
+      setCategory(COPY.en.topics.error[0][0]);
+      setExcerpt(text.slice(0, EXCERPT_MAX));
+      setOutcome((current) => {
+        if (current === "SUBMITTED") setMessage("");
+        return null;
+      });
+      dialogRef.current?.showModal();
+    }
+    window.addEventListener(FEEDBACK_OPEN_EVENT, report);
+    return () => window.removeEventListener(FEEDBACK_OPEN_EVENT, report);
+  }, []);
 
   // Draft previews are shown inside Admin, not to learners.
   if (pathname.startsWith("/preview")) return null;

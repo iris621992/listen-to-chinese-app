@@ -29,7 +29,7 @@ export default async function CharacterPage({ params, searchParams }: {
   const catalog = new URLSearchParams({ ...learnerContext, family: "characters" });
   return <div className={surface.surface} data-character-revision={publication.revision}>
     <Suspense fallback={null}><VocabularyDetailSearch /></Suspense>
-    <PublishedCharacterLesson characterKey={characterKey} locale={resolveInterfaceLocale(query.uiLang, query.lang).code} lesson={publication.lesson} overview={overview} vocabularyLinks={vocabularyLinks}
+    <PublishedCharacterLesson characterKey={characterKey} locale={resolveInterfaceLocale(query.uiLang, query.lang).code} lesson={publication.lesson} overview={overview} vocabularyLinks={vocabularyLinks} learnerContext={learnerContext}
       catalogHref={`/knowledge?${catalog}`} />
   </div>;
 }
