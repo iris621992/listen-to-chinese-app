@@ -6,6 +6,7 @@ import {
   parseSavedItems, savedItemHref, savedItemsCsv,
 } from "../../lib/savedLibrary.ts";
 import { cleanNote, filterNotes, groupNotes, noteMonths, parseNotes } from "../../lib/learnerNotes.ts";
+import { pageCount, pageNumbers } from "../../lib/pages.ts";
 import { parseMyReports } from "../../lib/myFeedback.ts";
 
 const read = (path) => readFile(path, "utf8");
@@ -205,4 +206,14 @@ test("a learner reads the state of their own reports, and only site addresses be
   assert.deepEqual([first.topic, first.status, first.open, first.page], ["Trang hiển thị hoặc hoạt động sai", "Đã xử lý", false, "/knowledge"]);
   assert.deepEqual([second.topic, second.status, second.page], ["Khác", "Đã nhận", null]);
   assert.match(await read("app/account/feedback/page.tsx"), /\.eq\("user_id", identity\.userId\)/);
+});
+
+test("long lists are split into pages with the first, last and nearby numbers", () => {
+  assert.deepEqual([0, 20, 21, 200].map(pageCount), [1, 1, 2, 10]);
+  assert.deepEqual(pageNumbers(1, 3), [1, 2, 3]);
+  assert.deepEqual(pageNumbers(1, 10), [1, 2, null, 10]);
+  assert.deepEqual(pageNumbers(3, 10), [1, 2, 3, 4, null, 10]);
+  assert.deepEqual(pageNumbers(4, 10), [1, 2, 3, 4, 5, null, 10]);
+  assert.deepEqual(pageNumbers(6, 10), [1, null, 5, 6, 7, null, 10]);
+  assert.deepEqual(pageNumbers(10, 10), [1, null, 9, 10]);
 });
