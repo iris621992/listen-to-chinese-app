@@ -10,3 +10,8 @@ export function accountHref(path: string, locale: AccountLocale): string {
   if (!/^\/[a-z-]+(?:\/[a-z-]+)*$/.test(path)) throw new Error("Invalid account path");
   return locale === "vi" ? path + "?uiLang=vi" : path;
 }
+
+export function collectionHref(id: string, locale: AccountLocale): string {
+  const href = accountHref("/account/collections", locale);
+  return href + (href.includes("?") ? "&" : "?") + "id=" + encodeURIComponent(id);
+}

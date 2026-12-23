@@ -133,3 +133,6 @@
 /* Wide desktop (>=1500px): the shell grows to 1560px, so lesson text steps up one size
    to keep long lines comfortable to read. */
 @media(min-width:1500px){.chineseContent,.prose{font-size:17px}.panel{padding:26px 34px 30px}}
+
+/* Save button and language choice stay together on the right. */
+.headerActions{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:flex-end;margin-left:auto}

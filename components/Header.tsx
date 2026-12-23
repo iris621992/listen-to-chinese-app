@@ -49,7 +49,7 @@ const HEADER_LABELS: Record<string, HeaderLabels> = {
   vi: {
     home: "Trang chủ",
     knowledge: "Kiến thức",
-    practice: "Luyện tập",
+    practice: "Bài tập",
     language: "Ngôn ngữ",
     menu: "Menu",
     closeMenu: "Đóng menu",

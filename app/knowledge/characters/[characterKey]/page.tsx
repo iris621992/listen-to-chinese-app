@@ -5,6 +5,7 @@ import surface from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailSurfa
 import { readCharacterOverview } from "@/app/preview/character-detail-v1/characterOverview";
 import { loadCharacterVocabularyLinks } from "@/lib/characterVocabularyLinks";
 import { resolveCharacterContentLanguage } from "@/lib/characterContentLanguage";
+import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { readPublishedCharacter } from "@/lib/publishedCharacters";
 import PublishedCharacterLesson from "./PublishedCharacterLesson";
@@ -28,7 +29,7 @@ export default async function CharacterPage({ params, searchParams }: {
   const catalog = new URLSearchParams({ ...learnerContext, family: "characters" });
   return <div className={surface.surface} data-character-revision={publication.revision}>
     <Suspense fallback={null}><VocabularyDetailSearch /></Suspense>
-    <PublishedCharacterLesson lesson={publication.lesson} overview={overview} vocabularyLinks={vocabularyLinks}
+    <PublishedCharacterLesson characterKey={characterKey} locale={resolveInterfaceLocale(query.uiLang, query.lang).code} lesson={publication.lesson} overview={overview} vocabularyLinks={vocabularyLinks}
       catalogHref={`/knowledge?${catalog}`} />
   </div>;
 }

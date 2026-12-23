@@ -77,7 +77,9 @@ function externalSource(value: unknown) {
   } catch { return null; }
 }
 
-export default function CharacterDraftLesson({ draft, overview, characterCatalogHref, fixturePreview = false, vocabularyLinks }: {
+export default function CharacterDraftLesson({ draft, overview, characterCatalogHref, fixturePreview = false, vocabularyLinks, headerAction }: {
+  /** Shown beside the language choice in the lesson header, e.g. the save button. */
+  headerAction?: ReactNode;
   vocabularyLinks?: VocabularyLinks;
   draft: Record<string, unknown>;
   overview: CharacterOverview;
@@ -298,6 +300,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
       banner={fixturePreview ? "Preview · Character JSON v2" : characterCatalogHref ? undefined : showingReview ? frame.adminFullTextPreview : frame.adminPreview}
       knowledgeHref={knowledgeHref}
       characterCatalogHref={characterCatalogHref}
+      headerAction={headerAction}
       bannerActions={Object.keys(reviewText).length > 0 && (
         <div className={styles.switcher} role="group" aria-label={frame.previewSource}>
           <button type="button" aria-pressed={showingReview} onClick={() => setView("review")}>{frame.fullText}</button>

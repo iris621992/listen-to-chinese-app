@@ -5,14 +5,20 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
-import styles from "./SavedVocabularyButton.module.css";
+import { accountHref } from "@/lib/auth/accountLocale";
+import { COLLECTION_NAME_MAX, SAVED_STORAGE, cleanCollectionName, type SavedKind } from "@/lib/savedLibrary";
+import { createCollection } from "@/lib/savedLibraryWrites";
+import ItemNotes from "./ItemNotes";
+import styles from "./SavedItemButton.module.css";
 
 type SaveState = "loading" | "guest" | "saved" | "unsaved" | "error";
-type Folder = { id: string; folder_name: string; family_code: string };
-type Props = { publicId: string; locale: string; headword?: string };
+type Folder = { id: string; folder_name: string };
+/** publicId is the identifier in the lesson address: a Vocabulary public id or a character key. */
+type Props = { kind: SavedKind; publicId: string; locale: string; headword?: string };
 
-export default function SavedVocabularyButton({ publicId, locale, headword }: Props) {
+export default function SavedItemButton({ kind, publicId, locale, headword }: Props) {
   const vi = locale === "vi";
+  const { saved: savedTable, members: memberTable, key: keyColumn } = SAVED_STORAGE[kind];
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -45,16 +51,16 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
           setUserId(null);
           return;
         }
-        const { data: id, error: resolveError } = await client.rpc(
-          "saved_library_vocabulary_resolve_public_id_v1",
-          { p_public_id: publicId },
-        );
+        // A character key is already permanent; a Vocabulary address is resolved to its permanent entry.
+        const { data: id, error: resolveError } = kind === "character"
+          ? { data: publicId, error: null }
+          : await client.rpc("saved_library_vocabulary_resolve_public_id_v1", { p_public_id: publicId });
         if (resolveError || typeof id !== "string") throw new Error("resolve");
         const { data: saved, error: lookupError } = await client
-          .from("saved_library_vocabulary")
-          .select("lexical_entry_id")
+          .from(savedTable)
+          .select(keyColumn)
           .eq("user_id", auth.user.id)
-          .eq("lexical_entry_id", id)
+          .eq(keyColumn, id)
           .maybeSingle();
         if (lookupError) throw lookupError;
         if (!active) return;
@@ -69,7 +75,7 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
     const onFocus = () => { if (active && !pickerOpen) void load(); };
     window.addEventListener("focus", onFocus);
     return () => { active = false; window.removeEventListener("focus", onFocus); };
-  }, [publicId, refreshKey, pickerOpen]);
+  }, [kind, publicId, refreshKey, pickerOpen, savedTable, keyColumn]);
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -114,19 +120,16 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
     const client = getBrowserAuthClient();
     const [folderResult, memberResult] = await Promise.all([
       client.from("saved_library_folders")
-        .select("id,folder_name,family_code")
+        .select("id,folder_name")
         .eq("user_id", uid)
-        .eq("family_code", "vocabulary")
         .order("created_at", { ascending: true }),
-      client.from("saved_library_vocabulary_folder_items")
+      client.from(memberTable)
         .select("folder_id")
         .eq("user_id", uid)
-        .eq("family_code", "vocabulary")
-        .eq("lexical_entry_id", entryId),
+        .eq(keyColumn, entryId),
     ]);
     if (folderResult.error || memberResult.error) throw new Error("folders");
-    const owned = ((folderResult.data ?? []) as Folder[]).filter((folder: Folder) =>
-      folder.family_code === "vocabulary");
+    const owned = (folderResult.data ?? []) as Folder[];
     const ownedIds = new Set<string>(owned.map((folder: Folder) => folder.id));
     setFolders(owned);
     setSelectedFolderIds(((memberResult.data ?? []) as { folder_id: string }[])
@@ -155,7 +158,7 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
     try {
       await refreshPicker();
     } catch {
-      setPickerError(vi ? "Không thể tải thư mục. Vui lòng thử lại." : "Unable to load folders. Please try again.");
+      setPickerError(vi ? "Không thể tải bộ sưu tập. Vui lòng thử lại." : "Unable to load collections. Please try again.");
     } finally {
       setPickerLoading(false);
     }
@@ -177,26 +180,23 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
   async function createFolder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const name = newFolderName.trim().replace(/\s+/g, " ");
-    if (!name || name.length > 80) {
-      setPickerError(vi ? "Tên thư mục cần từ 1–80 ký tự." : "Folder name must be 1–80 characters.");
+    const name = cleanCollectionName(newFolderName);
+    if (!name) {
+      setPickerError(vi ? "Tên bộ sưu tập cần từ 1–80 ký tự." : "Collection name must be 1–80 characters.");
       return;
     }
     setBusy(true);
     setPickerError(null);
     try {
-      const uid = await requireUser();
-      const { data, error } = await getBrowserAuthClient().from("saved_library_folders")
-        .insert({ user_id: uid, family_code: "vocabulary", folder_name: name })
-        .select("id,folder_name,family_code").single();
-      if (error || !data || data.family_code !== "vocabulary") throw new Error("create");
-      setFolders((before) => [...before, data]);
-      setSelectedFolderIds((before) => [...before, data.id]);
+      await requireUser();
+      const created = await createCollection(name);
+      setFolders((before) => [...before, { id: created.id, folder_name: created.name }]);
+      setSelectedFolderIds((before) => [...before, created.id]);
       setNewFolderName("");
       setCreatingFolder(false);
     } catch {
-      setPickerError(vi ? "Không thể tạo thư mục. Kiểm tra tên và thử lại."
-        : "Unable to create folder. Check the name and try again.");
+      setPickerError(vi ? "Không thể tạo bộ sưu tập. Kiểm tra tên và thử lại."
+        : "Unable to create the collection. Check the name and try again.");
     } finally {
       setBusy(false);
     }
@@ -208,25 +208,24 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
     try {
       const uid = await requireUser();
       const client = getBrowserAuthClient();
-      const validIds = new Set(folders.filter((folder) => folder.family_code === "vocabulary")
-        .map((folder) => folder.id));
+      const validIds = new Set(folders.map((folder) => folder.id));
       if (selectedFolderIds.some((id) => !validIds.has(id))) throw new Error("folder");
 
       const { data: previousSave, error: saveLookupError } = await client
-        .from("saved_library_vocabulary").select("lexical_entry_id")
-        .eq("user_id", uid).eq("lexical_entry_id", entryId).maybeSingle();
+        .from(savedTable).select(keyColumn)
+        .eq("user_id", uid).eq(keyColumn, entryId).maybeSingle();
       if (saveLookupError) throw saveLookupError;
       if (!previousSave) {
-        const { error } = await client.from("saved_library_vocabulary")
-          .insert({ user_id: userId, lexical_entry_id: entryId });
+        const { error } = await client.from(savedTable)
+          .insert({ user_id: userId, [keyColumn]: entryId });
         if (error) throw error;
       }
       // Saving does not depend on folder selection; membership requires an existing save.
       setState("saved");
       const { data: current, error: membershipError } = await client
-        .from("saved_library_vocabulary_folder_items").select("folder_id")
-        .eq("user_id", uid).eq("family_code", "vocabulary")
-        .eq("lexical_entry_id", entryId);
+        .from(memberTable).select("folder_id")
+        .eq("user_id", uid)
+        .eq(keyColumn, entryId);
       if (membershipError) throw membershipError;
       const currentIds = new Set<string>(((current ?? []) as { folder_id: string }[])
         .map((item: { folder_id: string }) => item.folder_id));
@@ -234,16 +233,15 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
       const toAdd = selectedFolderIds.filter((id) => !currentIds.has(id));
       const toRemove = [...currentIds].filter((id) => !selectedSet.has(id));
       if (toAdd.length > 0) {
-        const { error } = await client.from("saved_library_vocabulary_folder_items")
+        const { error } = await client.from(memberTable)
           .insert(toAdd.map((folderId) => ({
-            user_id: uid, folder_id: folderId, family_code: "vocabulary",
-            lexical_entry_id: entryId,
+            user_id: uid, folder_id: folderId, [keyColumn]: entryId,
           })));
         if (error) throw error;
       }
       if (toRemove.length > 0) {
-        const { error } = await client.from("saved_library_vocabulary_folder_items")
-          .delete().eq("user_id", uid).eq("lexical_entry_id", entryId)
+        const { error } = await client.from(memberTable)
+          .delete().eq("user_id", uid).eq(keyColumn, entryId)
           .in("folder_id", toRemove);
         if (error) throw error;
       }
@@ -252,8 +250,8 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
       triggerRef.current?.focus();
     } catch {
       setPickerError(vi
-        ? "Không thể cập nhật đầy đủ. Từ có thể đã được lưu; hãy thử lại để đồng bộ thư mục."
-        : "Unable to update all folders. The word may already be saved; retry to sync folders.");
+        ? "Chưa cập nhật đủ. Mục có thể đã được lưu, vui lòng thử lại."
+        : "Not everything was updated. The item may already be saved; please try again.");
     } finally {
       setBusy(false);
     }
@@ -261,36 +259,36 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
 
   async function unsave() {
     if (!entryId || !userId || busy || !window.confirm(vi
-      ? "Bỏ lưu từ này? Từ cũng sẽ được gỡ khỏi các thư mục của bạn."
-      : "Unsave this word? It will also be removed from your folders.")) return;
+      ? "Bỏ lưu mục này? Mục cũng sẽ rời khỏi mọi bộ sưu tập."
+      : "Unsave this? It will also leave every collection.")) return;
     setBusy(true);
     setPickerError(null);
     try {
       const uid = await requireUser();
-      const { data, error } = await getBrowserAuthClient().from("saved_library_vocabulary")
-        .delete().eq("user_id", uid).eq("lexical_entry_id", entryId)
-        .select("lexical_entry_id");
+      const { data, error } = await getBrowserAuthClient().from(savedTable)
+        .delete().eq("user_id", uid).eq(keyColumn, entryId)
+        .select(keyColumn);
       if (error || data?.length !== 1) throw new Error("unsave");
       setState("unsaved");
       setPickerOpen(false);
       setSelectedFolderIds([]);
       triggerRef.current?.focus();
     } catch {
-      setPickerError(vi ? "Không thể bỏ lưu từ. Vui lòng thử lại." : "Unable to unsave. Please try again.");
+      setPickerError(vi ? "Không thể bỏ lưu. Vui lòng thử lại." : "Unable to unsave. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
   const title = state === "saved"
-    ? (vi ? "Đã lưu · Chọn thư mục" : "Saved · Edit folders")
+    ? (vi ? "Đã lưu · Chọn bộ" : "Saved · Edit collections")
     : state === "guest"
       ? (vi ? "Đăng nhập để lưu" : "Sign in to save")
       : state === "error"
         ? (vi ? "Thử lại" : "Try again")
         : state === "loading"
           ? (vi ? "Đang kiểm tra…" : "Checking…")
-          : (vi ? "Lưu từ" : "Save word");
+          : (vi ? "Lưu" : "Save");
 
   const filteredFolders = folders.filter((folder) => folder.folder_name
     .toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
@@ -310,10 +308,12 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
       <span aria-hidden="true">{state === "saved" ? "♥" : "♡"}</span>
       {title}
     </button>
+    {entryId ? <ItemNotes key={entryId} locale={vi ? "vi" : "en"} item={{ kind, id: entryId }} headword={headword}
+      className={styles.saveButton} /> : null}
     {state === "saved" ? (
       <Link className={styles.libraryLink}
-        href={vi ? "/account/saved/vocabulary?uiLang=vi" : "/account/saved/vocabulary"}>
-        {vi ? "Thư viện đã lưu" : "Saved library"}
+        href={accountHref("/account/saved", vi ? "vi" : "en")}>
+        {vi ? "Xem mục đã lưu" : "See saved items"}
       </Link>
     ) : null}
     {errorMessage ? <span className={styles.error} role="alert">{errorMessage}</span> : null}
@@ -324,7 +324,7 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
           aria-labelledby="saved-folder-dialog-heading" ref={dialogRef}>
           <div className={styles.dialogHeader}>
             <div>
-              <h2 id="saved-folder-dialog-heading">{vi ? "Thêm vào thư viện từ vựng" : "Save to vocabulary library"}</h2>
+              <h2 id="saved-folder-dialog-heading">{vi ? "Lưu vào thư viện" : "Save to your library"}</h2>
               {headword ? <p className={styles.headword}>{headword}</p> : null}
             </div>
             <button type="button" className={styles.closeButton} onClick={closePicker}
@@ -332,15 +332,15 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
           </div>
 
           <label className={styles.searchLabel} htmlFor="saved-folder-search">
-            {vi ? "Tìm thư mục" : "Search folders"}
+            {vi ? "Tìm bộ sưu tập" : "Search collections"}
           </label>
           <input ref={searchRef} className={styles.searchInput}
             id="saved-folder-search" type="search"
-            placeholder={vi ? "Tìm kiếm thư mục..." : "Find a folder..."}
+            placeholder={vi ? "Tìm bộ sưu tập..." : "Find a collection..."}
             value={search} onChange={(event) => setSearch(event.target.value)} />
 
-          <div className={styles.folderList} aria-label={vi ? "Chọn thư mục" : "Choose folders"}>
-            {pickerLoading ? <p className={styles.empty}>{vi ? "Đang tải thư mục…" : "Loading folders…"}</p>
+          <div className={styles.folderList} aria-label={vi ? "Chọn bộ sưu tập" : "Choose collections"}>
+            {pickerLoading ? <p className={styles.empty}>{vi ? "Đang tải bộ sưu tập…" : "Loading collections…"}</p>
               : filteredFolders.length ? filteredFolders.map((folder) => (
                 <label key={folder.id} className={styles.folderOption}>
                   <input type="checkbox" disabled={busy || Boolean(pickerError)}
@@ -349,17 +349,17 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
                   <span>{folder.folder_name}</span>
                 </label>
               )) : <p className={styles.empty}>{search.trim()
-                ? (vi ? "Không tìm thấy thư mục." : "No matching folders.")
-                : (vi ? "Bạn chưa có thư mục nào." : "No folders yet.")}</p>}
+                ? (vi ? "Không tìm thấy bộ sưu tập." : "No matching collections.")
+                : (vi ? "Bạn chưa có bộ sưu tập nào." : "No collections yet.")}</p>}
           </div>
           <p className={styles.hint}>{vi
-            ? "Có thể chọn nhiều thư mục. Nếu không chọn, từ vẫn nằm trong “Tất cả từ đã lưu”."
-            : "Choose multiple folders or none. Without a folder, the word stays in “All saved words”."}</p>
+            ? "Có thể chọn nhiều bộ, hoặc không chọn bộ nào. Mục luôn có trong Đã lưu."
+            : "Choose several collections or none. The item is always in Saved."}</p>
 
           {creatingFolder ? <form className={styles.createForm} onSubmit={(event) => { void createFolder(event); }}>
-            <label htmlFor="saved-new-folder">{vi ? "Tên thư mục mới" : "New folder name"}</label>
+            <label htmlFor="saved-new-folder">{vi ? "Tên bộ sưu tập mới" : "New collection name"}</label>
             <div className={styles.createRow}>
-              <input id="saved-new-folder" value={newFolderName} maxLength={80} required
+              <input id="saved-new-folder" value={newFolderName} maxLength={COLLECTION_NAME_MAX} required
                 onChange={(event) => setNewFolderName(event.target.value)} />
               <button type="submit" disabled={busy || pickerLoading}>{vi ? "Tạo" : "Create"}</button>
               <button type="button" className={styles.cancelCreate} disabled={busy}
@@ -368,14 +368,14 @@ export default function SavedVocabularyButton({ publicId, locale, headword }: Pr
           </form> : <button className={styles.addFolder} type="button"
             disabled={busy || pickerLoading}
             onClick={() => { setCreatingFolder(true); setPickerError(null); }}>
-            + {vi ? "Tạo thư mục mới" : "Create a new folder"}
+            + {vi ? "Tạo bộ sưu tập mới" : "Create a new collection"}
           </button>}
 
           {pickerError ? <p role="alert" className={styles.error}>{pickerError}</p> : null}
           <div className={styles.dialogFooter}>
             {state === "saved" ? <button type="button" className={styles.unsave}
               disabled={busy || pickerLoading} onClick={() => { void unsave(); }}>
-              {vi ? "Bỏ lưu từ" : "Unsave word"}
+              {vi ? "Bỏ lưu" : "Unsave"}
             </button> : null}
             <button type="button" className={styles.cancelButton}
               onClick={closePicker} disabled={busy}>{vi ? "Hủy" : "Cancel"}</button>

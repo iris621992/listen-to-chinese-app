@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import account from "@/app/account/Account.module.css";
 import styles from "@/app/auth/auth.module.css";
 import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
 
@@ -141,125 +142,112 @@ export default function ProfileEditor({ locale, initialName, initialAvatarPath }
   }
 
   return (
-    <section className={styles.profileSection} aria-label={vi ? "Thông tin hồ sơ" : "Profile details"}>
-      <div className={styles.profileRow}>
-        <div className={styles.profileDisplay}>
-          <span className={styles.profileCaption}>{vi ? "Tên hiển thị" : "Display name"}</span>
-          {!editingName ? (
-            <strong className={styles.profileValue}>
-              {savedName || (vi ? "Chưa đặt tên" : "Not set")}
-            </strong>
-          ) : null}
-        </div>
-        {!editingName ? (
+    <>
+      <div className={account.setting}>
+        <h3 className={account.settingName}>{vi ? "Ảnh đại diện" : "Profile picture"}</h3>
+        <div className={account.row}>
           <button
             type="button"
-            className={styles.editButton}
+            className={styles.avatarEditButton}
+            onClick={() => fileInput.current?.click()}
             disabled={busy !== null}
-            onClick={() => { setName(savedName); setEditingName(true); setNotice(null); }}
-            aria-label={vi ? "Chỉnh sửa tên hiển thị" : "Edit display name"}
+            aria-label={vi ? "Chọn ảnh đại diện mới" : "Choose a new profile picture"}
+            title={vi ? "Thay ảnh đại diện" : "Change profile picture"}
           >
-            {savedName ? (vi ? "Chỉnh sửa" : "Edit") : (vi ? "Thêm tên" : "Add name")}
+            {avatarSrc ? (
+              <img className={styles.avatarImage} src={avatarSrc}
+                alt={vi ? "Ảnh đại diện hiện tại" : "Current profile picture"}
+                width={80} height={80} />
+            ) : (
+              <span className={styles.avatarPlaceholder} aria-hidden="true">
+                {savedName.trim().charAt(0).toUpperCase() || "云"}
+              </span>
+            )}
+            <span className={styles.avatarCameraBadge} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 4h-4L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+            </span>
           </button>
-        ) : null}
+          <p className={account.muted}>{vi ? "JPEG, PNG hoặc WebP, tối đa 2 MB" : "JPEG, PNG or WebP, up to 2 MB"}</p>
+        </div>
+        <button type="button" className={account.secondary} disabled={busy !== null} onClick={() => fileInput.current?.click()}>
+          {vi ? "Đổi ảnh" : "Change picture"}
+        </button>
+        <form className={account.settingMore} hidden={!file} onSubmit={uploadAvatar}>
+          <input
+            id="learner-avatar"
+            ref={fileInput}
+            className={styles.hiddenFileInput}
+            type="file"
+            aria-label={vi ? "Chọn ảnh đại diện" : "Choose profile picture"}
+            accept="image/jpeg,image/png,image/webp"
+            onChange={event => {
+              setFile(event.currentTarget.files?.[0] ?? null);
+              setNotice(null);
+            }}
+          />
+          {file ? (
+            <div className={styles.avatarPending}>
+              <p className={styles.avatarFileName}>{file.name}</p>
+              <div className={account.row}>
+                <button type="submit" className={account.primary} disabled={busy !== null}>
+                  {busy === "avatar" ? (vi ? "Đang tải ảnh…" : "Uploading…") : (vi ? "Lưu ảnh" : "Save picture")}
+                </button>
+                <button type="button" className={account.secondary} disabled={busy !== null} onClick={cancelAvatarEdit}>
+                  {vi ? "Hủy" : "Cancel"}
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </form>
       </div>
 
-      {editingName ? (
-        <form className={styles.inlineEditForm} onSubmit={saveName}>
-          <label className={styles.label} htmlFor="learner-display-name">
-            {vi ? "Nhập tên hiển thị" : "Enter display name"}
-          </label>
-          <input
-            id="learner-display-name"
-            className={styles.input}
-            value={name}
-            onChange={event => setName(event.target.value)}
-            maxLength={60}
-            autoComplete="nickname"
-            autoFocus
-            required
-          />
-          <div className={styles.editActions}>
-            <button type="submit" className={styles.smallPrimaryButton} disabled={busy !== null}>
+      <div className={account.setting}>
+        <h3 className={account.settingName}>{vi ? "Tên hiển thị" : "Display name"}</h3>
+        {!editingName ? (
+          <>
+            <div className={account.settingValue}>{savedName || (vi ? "Chưa đặt tên" : "Not set")}</div>
+            <button
+              type="button"
+              className={account.secondary}
+              disabled={busy !== null}
+              onClick={() => { setName(savedName); setEditingName(true); setNotice(null); }}
+              aria-label={vi ? "Chỉnh sửa tên hiển thị" : "Edit display name"}
+            >
+              {savedName ? (vi ? "Chỉnh sửa" : "Edit") : (vi ? "Thêm tên" : "Add name")}
+            </button>
+          </>
+        ) : null}
+        {editingName ? (
+          <form className={`${account.row} ${account.settingEdit}`} onSubmit={saveName}>
+            <input
+              id="learner-display-name"
+              className={account.input}
+              aria-label={vi ? "Nhập tên hiển thị" : "Enter display name"}
+              value={name}
+              onChange={event => setName(event.target.value)}
+              maxLength={60}
+              autoComplete="nickname"
+              autoFocus
+              required
+            />
+            <button type="submit" className={account.primary} disabled={busy !== null}>
               {busy === "name" ? (vi ? "Đang lưu…" : "Saving…") : (vi ? "Lưu tên" : "Save name")}
             </button>
-            <button type="button" className={styles.smallSecondaryButton}
-              disabled={busy !== null} onClick={cancelNameEdit}>
+            <button type="button" className={account.secondary} disabled={busy !== null} onClick={cancelNameEdit}>
               {vi ? "Hủy" : "Cancel"}
             </button>
-          </div>
-        </form>
-      ) : null}
-
-      <div className={styles.avatarRow}>
-        <button
-          type="button"
-          className={styles.avatarEditButton}
-          onClick={() => fileInput.current?.click()}
-          disabled={busy !== null}
-          aria-label={vi ? "Chọn ảnh đại diện mới" : "Choose a new profile picture"}
-          title={vi ? "Thay ảnh đại diện" : "Change profile picture"}
-        >
-          {avatarSrc ? (
-            <img className={styles.avatarImage} src={avatarSrc}
-              alt={vi ? "Ảnh đại diện hiện tại" : "Current profile picture"}
-              width={80} height={80} />
-          ) : (
-            <span className={styles.avatarPlaceholder} aria-hidden="true">
-              {savedName.trim().charAt(0).toUpperCase() || "云"}
-            </span>
-          )}
-          <span className={styles.avatarCameraBadge} aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 4h-4L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/>
-              <circle cx="12" cy="13" r="3"/>
-            </svg>
-          </span>
-        </button>
-        <div className={styles.avatarText}>
-          <p className={styles.profileCaption}>{vi ? "Ảnh đại diện" : "Profile picture"}</p>
-          <p className={styles.avatarHelp}>
-            {vi ? "Bấm vào ảnh để thay đổi." : "Click the picture to change it."}
-          </p>
-          <p className={styles.avatarHelp}>
-            {vi ? "JPEG, PNG hoặc WebP · tối đa 2 MB" : "JPEG, PNG or WebP · max 2 MB"}
-          </p>
-        </div>
-      </div>
-      <form className={styles.avatarEditForm} onSubmit={uploadAvatar}>
-        <input
-          id="learner-avatar"
-          ref={fileInput}
-          className={styles.hiddenFileInput}
-          type="file"
-          aria-label={vi ? "Chọn ảnh đại diện" : "Choose profile picture"}
-          accept="image/jpeg,image/png,image/webp"
-          onChange={event => {
-            setFile(event.currentTarget.files?.[0] ?? null);
-            setNotice(null);
-          }}
-        />
-        {file ? (
-          <div className={styles.avatarPending}>
-            <p className={styles.avatarFileName}>{file.name}</p>
-            <div className={styles.editActions}>
-              <button type="submit" className={styles.smallPrimaryButton} disabled={busy !== null}>
-                {busy === "avatar" ? (vi ? "Đang tải ảnh…" : "Uploading…") : (vi ? "Lưu ảnh" : "Save picture")}
-              </button>
-              <button type="button" className={styles.smallSecondaryButton}
-                disabled={busy !== null} onClick={cancelAvatarEdit}>
-                {vi ? "Hủy" : "Cancel"}
-              </button>
-            </div>
-          </div>
+          </form>
         ) : null}
-      </form>
-      {notice ? (
-        <p role={notice.kind === "error" ? "alert" : "status"}
-          className={notice.kind === "error" ? styles.error : styles.notice}>
-          {notice.message}
-        </p>
-      ) : null}
-    </section>
+        {notice ? (
+          <p role={notice.kind === "error" ? "alert" : "status"}
+            className={`${notice.kind === "error" ? account.error : account.notice} ${account.settingMore}`}>
+            {notice.message}
+          </p>
+        ) : null}
+      </div>
+    </>
   );
 }

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:vocabulary-search && npm run test:knowledge-language && npm run test:home-port && npm run test:learner-account && npm run test:saved-vocabulary-ui && npm run test:learner-profile-avatar && npm run test:feedback-report && npm run test:character-detail && npm run test:architecture-direction && next build && npm run test:vocabulary-detail",
+    "build": "npm run test:vocabulary-search && npm run test:knowledge-language && npm run test:home-port && npm run test:learner-account && npm run test:saved-library && npm run test:learner-profile-avatar && npm run test:feedback-report && npm run test:character-detail && npm run test:architecture-direction && next build && npm run test:vocabulary-detail",
     "start": "next start",
     "lint": "eslint .",
     "test:architecture-direction": "node --test scripts/verification/architecture-direction.test.mjs",
@@ -30,7 +30,7 @@
     "test:learner-account": "node --test scripts/verification/learner-account-integration.test.mjs",
     "test:learner-profile-avatar": "node --test scripts/verification/learner-profile-avatar.test.mjs",
     "test:feedback-report": "node --test scripts/verification/feedback-report.test.mjs",
-    "test:saved-vocabulary-ui": "node --test scripts/verification/learner-saved-vocabulary-ui-v1.test.mjs"
+    "test:saved-library": "node --test scripts/verification/learner-saved-library.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.0",

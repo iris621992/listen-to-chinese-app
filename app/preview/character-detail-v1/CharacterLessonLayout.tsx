@@ -41,11 +41,12 @@ const headings = {
 };
 
 export default function CharacterLessonLayout({
-  banner, bannerActions, activeGlyph, pinyin, hanViet, formLinks, summary, cue, review,
+  banner, bannerActions, headerAction, activeGlyph, pinyin, hanViet, formLinks, summary, cue, review,
   locale, userLanguage, onLanguageSelect, sections, writingFormLabel, sourceStrokeIndices, facts, contentTestId, knowledgeHref, characterCatalogHref,
 }: {
   banner?: string;
   bannerActions?: ReactNode;
+  headerAction?: ReactNode;
   activeGlyph: string;
   pinyin: string;
   hanViet: string;
@@ -222,7 +223,7 @@ export default function CharacterLessonLayout({
             <div className={styles.headerTop}>
               <span className={styles.eyebrow}>{labels.eyebrow}</span>
               {review && <span className={styles.reviewState}>{review}</span>}
-              {languageToggle}
+              {headerAction ? <div className={styles.headerActions}>{headerAction}{languageToggle}</div> : languageToggle}
             </div>
             <div className={styles.identity}>
               <CharacterGlyphArt glyph={activeGlyph} className={styles.glyph} />
