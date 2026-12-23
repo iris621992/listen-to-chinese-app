@@ -6,7 +6,7 @@ type Target = Pick<SavedItem, "kind" | "id">;
 // Keeps each request address well under the server's length limit.
 const BATCH = 50;
 
-async function currentUser() {
+export async function currentUser() {
   const { data, error } = await getBrowserAuthClient().auth.getUser();
   if (error || !data.user) throw new Error("session");
   return data.user.id;

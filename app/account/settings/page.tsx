@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import AccountShell from "@/app/account/AccountShell";
 import DownloadList from "@/app/account/DownloadList";
+import DownloadNotes from "@/app/account/DownloadNotes";
 import ProfileEditor from "@/app/account/ProfileEditor";
 import styles from "@/app/account/Account.module.css";
 import { accountHref, resolveAccountLocale } from "@/lib/auth/accountLocale";
@@ -16,7 +17,7 @@ export default async function SettingsPage({ searchParams }: Props) {
   const params = await searchParams;
   const locale = resolveAccountLocale(params);
   const vi = locale === "vi";
-  const { identity, library, displayName, avatarPath } = await loadAccountPage(locale);
+  const { identity, library, notes, displayName, avatarPath } = await loadAccountPage(locale);
   const deleteError = params.delete_error === "password"
     ? (vi ? "Mật khẩu chưa đúng. Tài khoản của bạn vẫn còn nguyên." : "That password is not correct. Your account is unchanged.")
     : params.delete_error === "staff"
@@ -24,7 +25,7 @@ export default async function SettingsPage({ searchParams }: Props) {
       : params.delete_error
         ? (vi ? "Chưa xóa được tài khoản. Vui lòng thử lại sau." : "The account could not be deleted. Please try again later.") : null;
 
-  return <AccountShell locale={locale} active="settings" library={library}>
+  return <AccountShell locale={locale} active="settings" library={library} notes={notes}>
     <h1 className={styles.title}>{vi ? "Hồ sơ và cài đặt" : "Profile and settings"}</h1>
     <Topic title={vi ? "Hồ sơ" : "Profile"}>
       <ProfileEditor locale={locale} initialName={displayName} initialAvatarPath={avatarPath} />
@@ -57,6 +58,11 @@ export default async function SettingsPage({ searchParams }: Props) {
         <DownloadList chooseCollection locale={locale} items={library.items} collections={library.collections}
           fileName={vi ? "YunChinese đã lưu" : "YunChinese saved"} label={vi ? "Tải về" : "Download"} />
       </div> : null}
+      {notes ? <div className={styles.setting}>
+        <h3 className={styles.settingName}>{vi ? "Ghi chú" : "Notes"}</h3>
+        <div className={styles.settingValue}>{vi ? "Tải bảng ghi chú của bạn. Mở được bằng Excel." : "Download a table of your notes. Opens in Excel."}</div>
+        <DownloadNotes locale={locale} notes={notes} />
+      </div> : null}
       <details id="delete-account" open={Boolean(deleteError)}>
         <summary className={styles.setting}>
           <strong className={styles.settingName}>{vi ? "Xóa tài khoản" : "Delete account"}</strong>
@@ -66,8 +72,8 @@ export default async function SettingsPage({ searchParams }: Props) {
         <form className={styles.form} action={deleteLearnerAccount}>
           <input type="hidden" name="uiLang" value={locale} />
           <p className={styles.muted}>{vi
-            ? "Xóa hẳn tài khoản, ảnh đại diện, mọi mục đã lưu và bộ sưu tập. Không khôi phục được."
-            : "This permanently deletes your account, picture, saved items and collections. It cannot be undone."}</p>
+            ? "Xóa hẳn tài khoản, ảnh đại diện, mọi mục đã lưu, bộ sưu tập và ghi chú. Không khôi phục được."
+            : "This permanently deletes your account, picture, saved items, collections and notes. It cannot be undone."}</p>
           {deleteError ? <p role="alert" className={styles.error}>{deleteError}</p> : null}
           <label className={styles.label} htmlFor="delete-password">{vi ? "Nhập mật khẩu để xác nhận" : "Enter your password to confirm"}</label>
           <input id="delete-password" name="password" type="password" autoComplete="current-password" maxLength={128} required

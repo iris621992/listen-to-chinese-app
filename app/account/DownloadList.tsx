@@ -6,6 +6,7 @@ import {
   DOWNLOAD_COLUMNS, downloadColumnName, filterSavedItems, savedItemsCsv,
   type Collection, type DownloadColumn, type SavedItem, type SavedKind,
 } from "@/lib/savedLibrary";
+import { saveCsv } from "@/lib/saveCsv";
 import styles from "./Account.module.css";
 
 const KINDS = ["all", "vocabulary", "character"] as const;
@@ -26,13 +27,7 @@ export default function DownloadList({ locale, items, collections, fileName, lab
 
   function download() {
     const name = collections.find((collection) => collection.id === collectionId)?.name ?? fileName;
-    const url = URL.createObjectURL(new Blob([savedItemsCsv(chosen, collections, locale, columns)], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "yunchinese"}.csv`;
-    link.click();
-    // The browser still reads the address right after the click.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveCsv(name, savedItemsCsv(chosen, collections, locale, columns));
     dialog.current?.close();
   }
 

@@ -5,6 +5,8 @@ import {
   cleanCollectionName, describeMix, filterSavedItems, groupSavedItems,
   parseSavedItems, savedItemHref, savedItemsCsv,
 } from "../../lib/savedLibrary.ts";
+import { cleanNote, filterNotes, groupNotes, noteMonths, parseNotes } from "../../lib/learnerNotes.ts";
+import { parseMyReports } from "../../lib/myFeedback.ts";
 
 const read = (path) => readFile(path, "utf8");
 const row = (over) => ({
@@ -102,7 +104,7 @@ test("every library change is limited to the signed-in learner and asks before r
     read("lib/savedLibraryWrites.ts"), read("app/account/SavedList.tsx"),
     read("app/account/collections/CollectionForms.tsx"), read("lib/auth/accountPage.ts"),
   ]);
-  const functions = writes.split("export async function ").slice(1);
+  const functions = writes.split("export async function ").slice(1).filter((body) => !body.startsWith("currentUser"));
   assert.equal(functions.length, 6);
   for (const body of functions) {
     assert.match(body, /const userId = await currentUser\(\)/);
@@ -147,4 +149,60 @@ test("settings are aligned rows grouped by topic, with account deletion last", a
   const page = await read("app/account/settings/page.tsx");
   const order = ["<ProfileEditor", "/auth/signout", "<LanguageSelect", "<DownloadList", 'id="delete-account"'].map((part) => page.indexOf(part));
   assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), "expected profile, sign-in, language, data, deletion");
+});
+
+const noteRow = (over) => ({
+  id: "n1", body: "Hay nhầm với 请", item_kind: "character", item_id: "character_1", item_text: "清", item_pinyin: "qīng",
+  item_page: "character_1", to_research: false, pinned: false, created_at: new Date(2026, 11, 23, 9).toISOString(), ...over,
+});
+const free = { item_kind: null, item_id: null, item_text: null, item_pinyin: null, item_page: null };
+
+test("notes keep their lesson, and are found by text, Chinese or pinyin", () => {
+  assert.equal(parseNotes(null), null);
+  const notes = parseNotes([
+    noteRow(), noteRow({ ...free, id: "n2", body: "Gọi món ở quán", to_research: true, created_at: new Date(2026, 11, 22, 9).toISOString() }),
+    noteRow({ id: "n3", body: "Cũ", item_kind: "vocabulary", item_id: "w", item_text: null, item_pinyin: null, item_page: null, pinned: true, created_at: new Date(2026, 9, 5).toISOString() }),
+    noteRow({ id: "n4", body: "  " }), null,
+  ]);
+  assert.deepEqual(notes.map((note) => note.id), ["n1", "n2", "n3"]);
+  assert.equal(savedItemHref(notes[0].item, "vi"), "/knowledge/characters/character_1?uiLang=vi");
+  assert.equal(savedItemHref(notes[2].item, "vi"), null);
+  const none = { query: "", about: "all", month: "all", mark: "all" };
+  const ids = (over) => filterNotes(notes, { ...none, ...over }).map((note) => note.id);
+  assert.deepEqual(ids({}), ["n3", "n1", "n2"], "pinned first, then newest");
+  assert.deepEqual(ids({ query: "goi mon" }), ["n2"]);
+  assert.deepEqual(ids({ query: "QING" }), ["n1"]);
+  assert.deepEqual(ids({ query: "清" }), ["n1"]);
+  assert.deepEqual(ids({ about: "free" }), ["n2"]);
+  assert.deepEqual(ids({ about: "vocabulary" }), ["n3"]);
+  assert.deepEqual(ids({ about: "character:character_1" }), ["n1"]);
+  assert.deepEqual(ids({ mark: "research" }), ["n2"]);
+  assert.deepEqual(ids({ month: "2026-10" }), ["n3"]);
+  assert.deepEqual(noteMonths(notes), ["2026-12", "2026-10"]);
+  assert.deepEqual(groupNotes(filterNotes(notes, none), "vi", new Date(2026, 11, 23, 15)).map((group) => group.label),
+    ["Đã ghim", "Hôm nay", "Hôm qua"]);
+  assert.equal(cleanNote(" \n "), null);
+  assert.equal(cleanNote("a".repeat(2001)), null);
+});
+
+test("every note change is limited to the signed-in learner, and lesson pages offer notes", async () => {
+  const [writes, button, list] = await Promise.all([
+    read("lib/learnerNotesWrites.ts"), read("components/SavedItemButton.tsx"), read("app/account/notes/NotesList.tsx"),
+  ]);
+  assert.equal(writes.match(/await currentUser\(\)/g).length, 4);
+  assert.equal(writes.match(/user_id: userId|\.eq\("user_id", userId\)/g).length, 4);
+  assert.match(button, /<ItemNotes/);
+  assert.match(list, /window\.confirm/);
+  assert.doesNotMatch(writes + list, /service_role|localStorage/);
+});
+
+test("a learner reads the state of their own reports, and only site addresses become links", async () => {
+  assert.equal(parseMyReports(null, "vi"), null);
+  const [first, second] = parseMyReports([
+    { id: "1", category: "ui_bug", status: "fixed", message: "Nút không bấm được", page_url: "/knowledge", created_at: "2026-12-23T03:00:00Z" },
+    { id: "2", category: "new", status: "new", message: "x", page_url: "//evil.example", created_at: "" },
+  ], "vi");
+  assert.deepEqual([first.topic, first.status, first.open, first.page], ["Trang hiển thị hoặc hoạt động sai", "Đã xử lý", false, "/knowledge"]);
+  assert.deepEqual([second.topic, second.status, second.page], ["Khác", "Đã nhận", null]);
+  assert.match(await read("app/account/feedback/page.tsx"), /\.eq\("user_id", identity\.userId\)/);
 });

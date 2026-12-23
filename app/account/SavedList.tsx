@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { type AccountLocale } from "@/lib/auth/accountLocale";
 import {
@@ -8,21 +9,25 @@ import {
   type SavedFilter, type SavedItem, type SavedLibrary,
 } from "@/lib/savedLibrary";
 import { addToCollection, removeFromCollection, unsaveItems } from "@/lib/savedLibraryWrites";
+import ItemNotes from "@/components/ItemNotes";
+import { itemKey, type LearnerNote } from "@/lib/learnerNotes";
 import { useLibraryWrite } from "./useLibraryWrite";
 import styles from "./Account.module.css";
 
 const PAGE = 20;
-const keyOf = (item: SavedItem) => item.kind + ":" + item.id;
+const keyOf: (item: SavedItem) => string = itemKey;
 const neverChanges = () => () => {};
 
-export default function SavedList({ locale, library, initialQuery = "", collectionId }: {
+export default function SavedList({ locale, library, notes, initialQuery = "", collectionId }: {
   locale: AccountLocale;
   library: SavedLibrary;
+  notes: LearnerNote[] | null;
   initialQuery?: string;
   /** Set when the list shows the inside of one collection. */
   collectionId?: string;
 }) {
   const vi = locale === "vi";
+  const router = useRouter();
   const [filter, setFilter] = useState<SavedFilter>({
     query: initialQuery, kind: "all", collection: collectionId ?? "all", sort: "new",
   });
@@ -42,6 +47,8 @@ export default function SavedList({ locale, library, initialQuery = "", collecti
     : [{ key: "all", label: "", items: shown }];
   const picked = found.filter((item) => selected.has(keyOf(item)));
   const filtered = found.length !== scope.length;
+  const noteCounts = new Map<string, number>();
+  for (const note of notes ?? []) if (note.item) noteCounts.set(itemKey(note.item), (noteCounts.get(itemKey(note.item)) ?? 0) + 1);
   const names = new Map(library.collections.map((collection) => [collection.id, collection.name]));
 
   function change(next: Partial<SavedFilter>) {
@@ -148,7 +155,10 @@ export default function SavedList({ locale, library, initialQuery = "", collecti
                     <span className={styles.itemMeaning}>{item.meaning}</span>
                   </span>
                 </> : <span className={`${styles.itemText} ${styles.muted}`}>{label}</span>}
-                <span className={styles.kind} data-kind={item.kind}>{item.kind === "vocabulary" ? (vi ? "Từ vựng" : "Word") : (vi ? "Hán tự" : "Character")}</span>
+                <span className={styles.itemTags}>
+                  {noteCounts.has(key) ? <span className={styles.badge}>{noteCounts.get(key)} {vi ? "ghi chú" : noteCounts.get(key) === 1 ? "note" : "notes"}</span> : null}
+                  <span className={styles.kind} data-kind={item.kind}>{item.kind === "vocabulary" ? (vi ? "Từ vựng" : "Word") : (vi ? "Hán tự" : "Character")}</span>
+                </span>
               </button>
             </div>
             {isOpen ? <div className={styles.itemMore}>
@@ -160,6 +170,8 @@ export default function SavedList({ locale, library, initialQuery = "", collecti
                 : (vi ? "Chưa xếp vào bộ sưu tập nào" : "Not in any collection")}</p>
               <div className={styles.itemActions}>
                 {href ? <Link className={styles.textButton} href={href}>{vi ? "Xem bài" : "Open lesson"}</Link> : null}
+                {notes ? <ItemNotes locale={locale} item={item} headword={item.text ?? undefined} className={styles.textButton}
+                  onSaved={() => router.refresh()} /> : null}
                 {collectionId ? <button type="button" className={styles.textButton} disabled={busy}
                   onClick={() => { void removeHere([item]); }}>{vi ? "Bỏ khỏi bộ này" : "Remove from collection"}</button> : null}
                 <button type="button" className={styles.textButton} disabled={busy}

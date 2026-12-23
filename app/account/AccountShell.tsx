@@ -1,16 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { accountHref, type AccountLocale } from "@/lib/auth/accountLocale";
+import type { LearnerNote } from "@/lib/learnerNotes";
 import type { SavedLibrary } from "@/lib/savedLibrary";
 import styles from "./Account.module.css";
 
-export type AccountSection = "home" | "saved" | "collections" | "settings";
+export type AccountSection = "home" | "saved" | "collections" | "notes" | "feedback" | "settings";
 
-export default function AccountShell({ locale, active, library, children }: {
+export default function AccountShell({ locale, active, library, notes, children }: {
   locale: AccountLocale;
   active: AccountSection;
   /** Null when the library could not be read; the page then explains it instead of looking empty. */
   library: SavedLibrary | null;
+  notes: LearnerNote[] | null;
   children: ReactNode;
 }) {
   const vi = locale === "vi";
@@ -18,6 +20,8 @@ export default function AccountShell({ locale, active, library, children }: {
     { key: "home", path: "/account", label: vi ? "Tổng quan" : "Overview" },
     { key: "saved", path: "/account/saved", label: vi ? "Đã lưu" : "Saved", count: library?.items.length },
     { key: "collections", path: "/account/collections", label: vi ? "Bộ sưu tập" : "Collections", count: library?.collections.length },
+    { key: "notes", path: "/account/notes", label: vi ? "Ghi chú" : "Notes", count: notes?.length },
+    { key: "feedback", path: "/account/feedback", label: vi ? "Góp ý của tôi" : "My feedback" },
     { key: "settings", path: "/account/settings", label: vi ? "Hồ sơ và cài đặt" : "Profile and settings" },
   ];
   return <div className={styles.shell}>

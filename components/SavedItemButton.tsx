@@ -8,6 +8,7 @@ import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
 import { accountHref } from "@/lib/auth/accountLocale";
 import { COLLECTION_NAME_MAX, SAVED_STORAGE, cleanCollectionName, type SavedKind } from "@/lib/savedLibrary";
 import { createCollection } from "@/lib/savedLibraryWrites";
+import ItemNotes from "./ItemNotes";
 import styles from "./SavedItemButton.module.css";
 
 type SaveState = "loading" | "guest" | "saved" | "unsaved" | "error";
@@ -307,6 +308,8 @@ export default function SavedItemButton({ kind, publicId, locale, headword }: Pr
       <span aria-hidden="true">{state === "saved" ? "♥" : "♡"}</span>
       {title}
     </button>
+    {entryId ? <ItemNotes key={entryId} locale={vi ? "vi" : "en"} item={{ kind, id: entryId }} headword={headword}
+      className={styles.saveButton} /> : null}
     {state === "saved" ? (
       <Link className={styles.libraryLink}
         href={accountHref("/account/saved", vi ? "vi" : "en")}>

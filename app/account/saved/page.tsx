@@ -11,15 +11,15 @@ export default async function SavedPage({ searchParams }: Props) {
   const params = await searchParams;
   const locale = resolveAccountLocale(params);
   const vi = locale === "vi";
-  const { library } = await loadAccountPage(locale);
+  const { library, notes } = await loadAccountPage(locale);
   const query = typeof params.q === "string" ? params.q.slice(0, 80) : "";
-  return <AccountShell locale={locale} active="saved" library={library}>
+  return <AccountShell locale={locale} active="saved" library={library} notes={notes}>
     <div>
       <h1 className={styles.title}>{vi ? "Đã lưu" : "Saved"}</h1>
       <p className={styles.lead}>{vi ? "Từ vựng và Hán tự bạn đã lưu nằm chung một nơi." : "The words and characters you saved, in one place."}</p>
     </div>
     {!library ? <LibraryUnavailable locale={locale} />
       : library.items.length === 0 ? <EmptyLibrary locale={locale} />
-        : <SavedList key={query} locale={locale} library={library} initialQuery={query} />}
+        : <SavedList notes={notes} key={query} locale={locale} library={library} initialQuery={query} />}
   </AccountShell>;
 }

@@ -14,11 +14,11 @@ export default async function AccountPage({ searchParams }: Props) {
   const params = await searchParams;
   const locale = resolveAccountLocale(params);
   const vi = locale === "vi";
-  const { identity, library, displayName } = await loadAccountPage(locale);
+  const { identity, library, notes, displayName } = await loadAccountPage(locale);
   const name = displayName || identity.email?.split("@")[0] || "";
   const recent = library?.items.filter((item) => item.available).slice(0, RECENT) ?? [];
 
-  return <AccountShell locale={locale} active="home" library={library}>
+  return <AccountShell locale={locale} active="home" library={library} notes={notes}>
     {params.password_updated === "1" ? <p className={styles.notice} role="status">{vi ? "Đã đổi mật khẩu." : "Your password was updated."}</p> : null}
     {params.error ? <p className={styles.error} role="alert">{vi ? "Không thể đăng xuất. Vui lòng thử lại." : "Unable to sign out. Please try again."}</p> : null}
     <div>

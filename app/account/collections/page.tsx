@@ -15,13 +15,13 @@ export default async function CollectionsPage({ searchParams }: Props) {
   const params = await searchParams;
   const locale = resolveAccountLocale(params);
   const vi = locale === "vi";
-  const { library } = await loadAccountPage(locale);
+  const { library, notes } = await loadAccountPage(locale);
   const back = accountHref("/account/collections", locale);
 
   if (library && typeof params.id === "string") {
     const collection = library.collections.find(({ id }) => id === params.id);
     const items = library.items.filter((item) => collection && item.collections.includes(collection.id));
-    return <AccountShell locale={locale} active="collections" library={library}>
+    return <AccountShell locale={locale} active="collections" library={library} notes={notes}>
       <div>
         <Link className={styles.textButton} href={back}>← {vi ? "Tất cả bộ sưu tập" : "All collections"}</Link>
         <h1 className={styles.title}>{collection?.name ?? (vi ? "Không tìm thấy bộ sưu tập này" : "Collection not found")}</h1>
@@ -33,7 +33,7 @@ export default async function CollectionsPage({ searchParams }: Props) {
             label={vi ? "Tải file mở bằng Excel" : "Download for Excel"} />
           <EditCollection key={collection.name} locale={locale} collection={collection} />
         </div>
-        {items.length ? <SavedList key={collection.id} locale={locale} library={library} collectionId={collection.id} />
+        {items.length ? <SavedList notes={notes} key={collection.id} locale={locale} library={library} collectionId={collection.id} />
           : <section className={styles.card}>
             <strong>{vi ? "Bộ này chưa có mục nào" : "This collection is empty"}</strong>
             <p className={styles.muted}>{vi ? "Vào Đã lưu, chọn các mục rồi thêm vào bộ này." : "In Saved, select items and add them to this collection."}</p>
@@ -43,7 +43,7 @@ export default async function CollectionsPage({ searchParams }: Props) {
     </AccountShell>;
   }
 
-  return <AccountShell locale={locale} active="collections" library={library}>
+  return <AccountShell locale={locale} active="collections" library={library} notes={notes}>
     <div>
       <h1 className={styles.title}>{vi ? "Bộ sưu tập" : "Collections"}</h1>
       <p className={styles.lead}>{vi ? "Gom từ vựng và Hán tự theo công việc hoặc tình huống của bạn." : "Group words and characters by your work or situation."}</p>

@@ -61,7 +61,7 @@ export function parseSavedItems(data: unknown): SavedItem[] | null {
   });
 }
 
-export function savedItemHref(item: SavedItem, locale: AccountLocale): string | null {
+export function savedItemHref(item: Pick<SavedItem, "kind" | "page">, locale: AccountLocale): string | null {
   if (!item.page) return null;
   const family = item.kind === "vocabulary" ? "vocabulary" : "characters";
   return `/knowledge/${family}/${encodeURIComponent(item.page)}${locale === "vi" ? "?uiLang=vi" : ""}`;
@@ -147,16 +147,20 @@ const COLUMN_NAMES: Record<AccountLocale, Record<DownloadColumn, string>> = {
 export const downloadColumnName = (column: DownloadColumn, locale: AccountLocale) => COLUMN_NAMES[locale][column];
 
 /** Spreadsheet file (CSV with a byte order mark, which Excel needs to read Chinese and Vietnamese). */
-export function savedItemsCsv(
-  items: SavedItem[], collections: Collection[], locale: AccountLocale, chosen: readonly DownloadColumn[] = DOWNLOAD_COLUMNS,
-): string {
-  const vi = locale === "vi";
-  const names = new Map(collections.map((collection) => [collection.id, collection.name]));
+export function csvFile(rows: string[][]): string {
   const cell = (value: string) => {
     // A leading = + - @ would be run as a formula by spreadsheet programs.
     const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
     return `"${safe.replace(/"/g, '""')}"`;
   };
+  return "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+
+export function savedItemsCsv(
+  items: SavedItem[], collections: Collection[], locale: AccountLocale, chosen: readonly DownloadColumn[] = DOWNLOAD_COLUMNS,
+): string {
+  const vi = locale === "vi";
+  const names = new Map(collections.map((collection) => [collection.id, collection.name]));
   const read: Record<DownloadColumn, (item: SavedItem) => string> = {
     pinyin: (item) => item.pinyin ?? "",
     meaning: (item) => item.meaning ?? "",
@@ -165,12 +169,11 @@ export function savedItemsCsv(
     savedOn: (item) => item.savedAt.slice(0, 10),
   };
   const columns = DOWNLOAD_COLUMNS.filter((column) => chosen.includes(column));
-  const rows = [
+  return csvFile([
     [vi ? "Chữ Hán" : "Chinese", ...columns.map((column) => downloadColumnName(column, locale))],
     ...items.map((item) => [
       item.text ?? (vi ? "Tạm thời không khả dụng" : "Temporarily unavailable"),
       ...columns.map((column) => read[column](item)),
     ]),
-  ];
-  return "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
+  ]);
 }
