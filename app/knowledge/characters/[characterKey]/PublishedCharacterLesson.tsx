@@ -1,4 +1,5 @@
 import CharacterDraftLesson from "@/app/preview/character-detail-v1/CharacterDraftLesson";
+import PracticeLink from "@/components/PracticeLink";
 import SavedItemButton from "@/components/SavedItemButton";
 import type { CharacterOverview } from "@/app/preview/character-detail-v1/characterOverview";
 
@@ -12,6 +13,6 @@ export default function PublishedCharacterLesson({ characterKey, locale, lesson,
 }) {
   return <CharacterDraftLesson draft={lesson} overview={overview}
     characterCatalogHref={catalogHref} vocabularyLinks={vocabularyLinks}
-    headerAction={<SavedItemButton kind="character" publicId={characterKey} locale={locale}
-      headword={overview.forms[0]?.glyph} />} />;
+    headerAction={<><PracticeLink id={characterKey} locale={locale} /><SavedItemButton kind="character" publicId={characterKey} locale={locale}
+      headword={overview.forms[0]?.glyph} /></>} />;
 }

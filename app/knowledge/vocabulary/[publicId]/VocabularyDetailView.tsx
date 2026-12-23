@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { InterfaceTextDirection } from "@/lib/interfaceLocaleRegistry";
 import type { KnowledgeLanguage } from "@/lib/knowledgeLanguage";
 import type { VocabularyCharacterOccurrence } from "@/lib/vocabularyCharacterDelivery";
@@ -116,6 +116,7 @@ type VocabularyDetailViewProps = {
   interfaceDirection: InterfaceTextDirection;
   knowledgeLanguage: KnowledgeLanguage;
   learnerContextQuery: Record<string, string>;
+  practiceLink?: ReactNode;
 };
 
 export default function VocabularyDetailView({
@@ -125,6 +126,7 @@ export default function VocabularyDetailView({
   interfaceDirection,
   knowledgeLanguage,
   learnerContextQuery,
+  practiceLink,
 }: VocabularyDetailViewProps) {
   const labels = vocabularyDetailLabelsFor(interfaceLocaleCode);
   const showHanViet = interfaceLocaleCode === "vi" && knowledgeLanguage === "user";
@@ -302,6 +304,7 @@ export default function VocabularyDetailView({
               ) : null}
             </div>
             <div className={styles.headerActions}>
+              {practiceLink}
               <SavedItemButton kind="vocabulary" publicId={detail.publicId} locale={interfaceLocaleCode} headword={detail.displayForm} />
               <KnowledgeLanguageToggle
                 value={knowledgeLanguage}
