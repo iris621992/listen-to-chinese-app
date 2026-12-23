@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { EXERCISES } from "../../lib/practice/exercises.ts";
-import { SKILLS, exercisesFor, practisedTargets, sessionHref, shuffled, targetHref } from "../../lib/practice/session.ts";
+import { SKILLS, exercisesFor, practisedTargets, readChoice, sessionHref, shuffled, targetHref } from "../../lib/practice/session.ts";
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), "utf8");
 const both = (value) => typeof value === "string" ? [value, value] : [value.vi, value.en];
@@ -33,13 +33,30 @@ test("questions point at permanent word, sense and character identifiers", () =>
 });
 
 test("a set is chosen by skill or by word, and unknown choices are refused", () => {
-  assert.equal(exercisesFor({}).length, EXERCISES.length);
-  assert.equal(SKILLS.reduce((sum, skill) => sum + exercisesFor({ skill }).length, 0), EXERCISES.length);
+  assert.equal(exercisesFor({}, EXERCISES).length, EXERCISES.length);
+  assert.equal(SKILLS.reduce((sum, skill) => sum + exercisesFor({ skills: [skill] }, EXERCISES).length, 0), EXERCISES.length);
   assert.equal(practisedTargets().reduce((sum, { count }) => sum + count, 0), EXERCISES.length);
-  for (const { target, count } of practisedTargets()) assert.equal(exercisesFor({ target: target.id }).length, count);
-  assert.equal(exercisesFor({ skill: "listening" }), null);
-  assert.equal(exercisesFor({ target: "vocab_unknown" }), null);
-  assert.equal(exercisesFor({ skill: "sound" }, []), null);
+  for (const { target, count } of practisedTargets()) assert.equal(exercisesFor({ target: target.id }, EXERCISES).length, count);
+  assert.equal(exercisesFor({ skills: ["listening"] }, EXERCISES), null);
+  assert.equal(exercisesFor({ target: "vocab_unknown" }, EXERCISES), null);
+  assert.equal(exercisesFor({ skills: ["sound"] }, []), null);
+});
+
+test("kinds of knowledge and of question can be combined, and survive the address", () => {
+  const words = exercisesFor({ families: ["vocabulary"] }, EXERCISES);
+  const characters = exercisesFor({ families: ["character"] }, EXERCISES);
+  assert.ok(words.every(({ target }) => target.family === "vocabulary"));
+  assert.equal(words.length + characters.length, EXERCISES.length);
+  assert.ok(exercisesFor({ families: ["character"], skills: ["sound", "form"] }, EXERCISES)
+    .every(({ skill, target }) => target.family === "character" && ["sound", "form"].includes(skill)));
+  assert.equal(exercisesFor({ families: ["character"], skills: ["meaning"] }, EXERCISES), null);
+  assert.equal(exercisesFor({ families: ["grammar"] }, EXERCISES), null);
+
+  const choice = { families: ["vocabulary", "character"], skills: ["sound", "form"], target: undefined, size: 20 };
+  const href = sessionHref(choice, {});
+  assert.equal(href, "/practice/session?family=vocabulary,character&skill=sound,form&size=20");
+  assert.deepEqual(readChoice(Object.fromEntries(new URL(href, "https://x.test").searchParams)), choice);
+  assert.equal(readChoice({ size: "9999" }).size, 10);
 });
 
 test("shuffling keeps every option and leaves the original order alone", () => {
@@ -51,7 +68,7 @@ test("shuffling keeps every option and leaves the original order alone", () => {
 
 test("links keep the chosen language and level", () => {
   assert.equal(sessionHref({}, {}), "/practice/session");
-  assert.equal(sessionHref({ skill: "form" }, { uiLang: "vi", level: "3" }), "/practice/session?skill=form&uiLang=vi&level=3");
+  assert.equal(sessionHref({ skills: ["form"] }, { uiLang: "vi", level: "3" }), "/practice/session?skill=form&uiLang=vi&level=3");
   assert.equal(targetHref({ family: "character", id: "character_x" }, { uiLang: "vi" }), "/knowledge/characters/character_x?uiLang=vi");
   assert.equal(targetHref({ family: "vocabulary", id: "vocab_x" }, {}), "/knowledge/vocabulary/vocab_x");
 });

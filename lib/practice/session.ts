@@ -1,9 +1,19 @@
 import { EXERCISES, type Exercise, type ExerciseSkill, type ExerciseTarget } from "./exercises.ts";
 
 export const SKILLS: readonly ExerciseSkill[] = ["meaning", "context", "structure", "sound", "form"];
-export const SESSION_SIZE = 10;
+export const SIZES = [5, 10, 20] as const;
+export const DEFAULT_SIZE = 10;
 
-export type SessionChoice = Readonly<{ skill?: string; target?: string }>;
+export type PracticeFamily = ExerciseTarget["family"];
+const FAMILIES: readonly PracticeFamily[] = ["vocabulary", "character"];
+
+/** An empty or missing list means everything. */
+export type SessionChoice = Readonly<{
+  families?: readonly string[];
+  skills?: readonly string[];
+  target?: string;
+  size?: number;
+}>;
 
 /** A Fisher–Yates shuffle that leaves its input alone. */
 export function shuffled<T>(items: readonly T[], random: () => number = Math.random): T[] {
@@ -15,12 +25,30 @@ export function shuffled<T>(items: readonly T[], random: () => number = Math.ran
   return result;
 }
 
-/** The questions for one skill, one word or character, or everything. Null when the choice does not exist. */
-export function exercisesFor({ skill, target }: SessionChoice, available: readonly Exercise[] = EXERCISES): Exercise[] | null {
-  if (skill !== undefined && !SKILLS.includes(skill as ExerciseSkill)) return null;
+/** The questions that match a choice. Null when it names something unknown or matches nothing. */
+export function exercisesFor<T extends Pick<Exercise, "skill" | "target">>(
+  { families = [], skills = [], target }: SessionChoice,
+  available: readonly T[],
+): T[] | null {
+  if (families.some((family) => !FAMILIES.includes(family as PracticeFamily))) return null;
+  if (skills.some((skill) => !SKILLS.includes(skill as ExerciseSkill))) return null;
   const found = available.filter((exercise) =>
-    (skill === undefined || exercise.skill === skill) && (target === undefined || exercise.target.id === target));
+    (!families.length || families.includes(exercise.target.family))
+    && (!skills.length || skills.includes(exercise.skill))
+    && (target === undefined || exercise.target.id === target));
   return found.length ? found : null;
+}
+
+/** Reads a choice back from the address written by sessionHref. */
+export function readChoice(query: Readonly<Record<string, string | string[] | null | undefined>>): SessionChoice {
+  const one = (name: string) => typeof query[name] === "string" && query[name] ? query[name] : undefined;
+  const size = Number(one("size"));
+  return {
+    families: one("family")?.split(",") ?? [],
+    skills: one("skill")?.split(",") ?? [],
+    target: one("target"),
+    size: SIZES.find((allowed) => allowed === size) ?? DEFAULT_SIZE,
+  };
 }
 
 /** Each practised word or character once, in pinyin order, with its number of questions. */
@@ -45,10 +73,13 @@ export function practiceHref(context: LearnerContext): string {
 
 export function sessionHref(choice: SessionChoice, context: LearnerContext): string {
   const query = new URLSearchParams();
-  if (choice.skill) query.set("skill", choice.skill);
+  if (choice.families?.length) query.set("family", choice.families.join(","));
+  if (choice.skills?.length) query.set("skill", choice.skills.join(","));
   if (choice.target) query.set("target", choice.target);
+  if (choice.size && choice.size !== DEFAULT_SIZE) query.set("size", String(choice.size));
   for (const [name, value] of Object.entries(context)) query.set(name, value);
-  return withQuery("/practice/session", query);
+  // A comma is safe in an address, and keeps it readable.
+  return withQuery("/practice/session", query).replaceAll("%2C", ",");
 }
 
 export function targetHref(target: Pick<ExerciseTarget, "family" | "id">, context: LearnerContext): string {
