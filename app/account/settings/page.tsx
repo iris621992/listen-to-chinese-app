@@ -6,6 +6,7 @@ import styles from "@/app/account/Account.module.css";
 import { accountHref, resolveAccountLocale } from "@/lib/auth/accountLocale";
 import { loadAccountPage } from "@/lib/auth/accountPage";
 import { deleteLearnerAccount } from "./actions";
+import LanguageSelect from "./LanguageSelect";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ uiLang?: string; lang?: string; delete_error?: string }> };
@@ -41,9 +42,7 @@ export default async function SettingsPage({ searchParams }: Props) {
       <section className={styles.card}>
         <h2 className={styles.heading}>{vi ? "Ngôn ngữ giao diện" : "Interface language"}</h2>
         <div className={styles.row}>
-          {(["vi", "en"] as const).map((code) => <Link key={code} href={accountHref("/account/settings", code)} lang={code}
-            className={code === locale ? styles.primary : styles.secondary} aria-current={code === locale ? "true" : undefined}>
-            {code === "vi" ? "Tiếng Việt" : "English"}</Link>)}
+          <LanguageSelect locale={locale} label={vi ? "Ngôn ngữ giao diện" : "Interface language"} />
         </div>
       </section>
       <section className={`${styles.card} ${styles.wideCell}`}>

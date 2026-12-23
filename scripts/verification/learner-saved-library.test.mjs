@@ -130,3 +130,10 @@ test("the exercise family is called Bài tập in Vietnamese", async () => {
     assert.doesNotMatch(source, /practice: "Luyện tập"/, path);
   }
 });
+
+test("the interface language is one dropdown fed by the shared language list", async () => {
+  const [page, select] = await Promise.all([read("app/account/settings/page.tsx"), read("app/account/settings/LanguageSelect.tsx")]);
+  assert.match(page, /<LanguageSelect locale=\{locale\}/);
+  assert.match(select, /enabledInterfaceLocales/);
+  assert.match(select, /languages\.map\(.*<option/);
+});
