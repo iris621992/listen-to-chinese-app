@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useRef, useState, type FormEvent } from "react";
+import { Suspense, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { accountHref } from "@/lib/auth/accountLocale";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
+import { FEEDBACK_IMAGES_MAX, sendFeedbackImages, shrinkImage } from "@/lib/feedbackImages";
 import { feedbackOutcome, type FeedbackOutcome } from "@/lib/feedbackReport";
 import { INTERFACE_LOCALE_PARAM } from "@/lib/proficiencyContext";
 import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
 import styles from "./FeedbackButton.module.css";
 
 type Kind = "error" | "suggestion";
+type Picture = Readonly<{ blob: Blob; url: string }>;
 
 const EXCERPT_MAX = 500;
 const MESSAGE_MAX = 2000;
@@ -42,6 +44,14 @@ const COPY = {
       error: "Lỗi là gì? Nếu biết, hãy ghi cả cách sửa đúng.",
       suggestion: "Điều gì sẽ giúp bạn học tốt hơn?",
     },
+    images: "Ảnh chụp màn hình (không bắt buộc)",
+    addImage: "Thêm ảnh",
+    imagesHint: "Tối đa 3 ảnh, có thể dán ảnh vào đây. Hãy che thông tin cá nhân trước khi gửi.",
+    imageAlt: "Ảnh sẽ gửi",
+    removeImage: "Bỏ ảnh",
+    imageUnreadable: "Có ảnh không mở được. Hãy thử ảnh JPEG, PNG hoặc WebP, tối đa 20 MB.",
+    imageTooMany: "Chỉ gửi được tối đa 3 ảnh.",
+    imagesNotSent: "Nội dung đã gửi, nhưng có ảnh chưa gửi được.",
     context: "Địa chỉ trang này và loại trình duyệt sẽ được gửi kèm.",
     cancel: "Hủy",
     send: "Gửi",
@@ -82,6 +92,14 @@ const COPY = {
       error: "What is wrong? If you know the correct version, add it.",
       suggestion: "What would help you learn better?",
     },
+    images: "Screenshots (optional)",
+    addImage: "Add picture",
+    imagesHint: "Up to 3 pictures. You can also paste them here. Please hide personal information first.",
+    imageAlt: "Picture to send",
+    removeImage: "Remove picture",
+    imageUnreadable: "A picture could not be opened. Try a JPEG, PNG or WebP up to 20 MB.",
+    imageTooMany: "You can send up to 3 pictures.",
+    imagesNotSent: "Your text was sent, but some pictures were not.",
     context: "This page’s address and your browser type are sent too.",
     cancel: "Cancel",
     send: "Send",
@@ -110,6 +128,10 @@ function FeedbackWidget() {
   const [category, setCategory] = useState<string>(COPY.en.topics.error[0][0]);
   const [excerpt, setExcerpt] = useState("");
   const [message, setMessage] = useState("");
+  const [pictures, setPictures] = useState<Picture[]>([]);
+  const [pictureProblem, setPictureProblem] = useState<"imageUnreadable" | "imageTooMany" | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [imagesMissing, setImagesMissing] = useState(false);
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<FeedbackOutcome | null>(null);
 
@@ -131,13 +153,38 @@ function FeedbackWidget() {
     setOutcome(null);
   }
 
+  async function addPictures(files: File[]) {
+    if (!files.length || preparing || sending) return;
+    const room = FEEDBACK_IMAGES_MAX - pictures.length;
+    setPreparing(true);
+    const blobs = await Promise.all(files.slice(0, room).map((file) => shrinkImage(file).catch(() => null)));
+    const added = blobs.filter((blob) => blob !== null).map((blob) => ({ blob, url: URL.createObjectURL(blob) }));
+    setPictures((current) => [...current, ...added]);
+    setPictureProblem(added.length < blobs.length ? "imageUnreadable" : files.length > room ? "imageTooMany" : null);
+    setPreparing(false);
+  }
+
+  function removePicture(picture: Picture) {
+    URL.revokeObjectURL(picture.url);
+    setPictures((current) => current.filter((item) => item !== picture));
+    setPictureProblem(null);
+  }
+
+  function pastePictures(event: ClipboardEvent) {
+    const files = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith("image/"));
+    if (!files.length) return;
+    event.preventDefault();
+    void addPictures(files);
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (sending) return;
+    if (sending || preparing) return;
     setSending(true);
     setOutcome(null);
     try {
-      const { data, error } = await getBrowserAuthClient().rpc("submit_feedback_report_v1", {
+      const client = getBrowserAuthClient();
+      const { data, error } = await client.rpc("submit_feedback_report_v1", {
         p_category: category,
         p_message: message,
         p_page_path: pathname,
@@ -149,7 +196,16 @@ function FeedbackWidget() {
           viewport: `${window.innerWidth}x${window.innerHeight}`,
         },
       });
-      setOutcome(feedbackOutcome(data, error));
+      const result = feedbackOutcome(data, error);
+      if (result === "SUBMITTED") {
+        // The text is already stored, so a failed picture never turns this into a failure.
+        const stored = await sendFeedbackImages(client, data.report_id, pictures.map((picture) => picture.blob));
+        setImagesMissing(stored < pictures.length);
+        pictures.forEach((picture) => URL.revokeObjectURL(picture.url));
+        setPictures([]);
+        setPictureProblem(null);
+      }
+      setOutcome(result);
     } catch {
       setOutcome("FAILED");
     } finally {
@@ -183,12 +239,13 @@ function FeedbackWidget() {
         {outcome === "SUBMITTED" ? (
           <div role="status">
             <p className={styles.sent}>{copy.sent}</p>
+            {imagesMissing ? <p className={styles.problem}>{copy.imagesNotSent}</p> : null}
             <div className={styles.actions}>
               <button type="button" className={styles.send} onClick={() => dialogRef.current?.close()}>{copy.close}</button>
             </div>
           </div>
         ) : (
-          <form onSubmit={submit}>
+          <form onSubmit={submit} onPaste={pastePictures}>
             <div className={styles.kinds} role="group" aria-label={copy.title}>
               {(["error", "suggestion"] as const).map((option) => (
                 <button key={option} type="button" aria-pressed={kind === option} onClick={() => chooseKind(option)}>
@@ -213,6 +270,31 @@ function FeedbackWidget() {
               <textarea rows={5} value={message} required minLength={5} maxLength={MESSAGE_MAX}
                 placeholder={copy.placeholder[kind]} onChange={(event) => setMessage(event.target.value)} />
             </label>
+            <div className={styles.field} role="group" aria-labelledby="feedback-images">
+              <span id="feedback-images">{copy.images}</span>
+              <div className={styles.pictures}>
+                {pictures.map((picture, index) => (
+                  <div key={picture.url} className={styles.picture}>
+                    <img src={picture.url} alt={`${copy.imageAlt} ${index + 1}`} />
+                    <button type="button" aria-label={`${copy.removeImage} ${index + 1}`} disabled={sending}
+                      onClick={() => removePicture(picture)}>×</button>
+                  </div>
+                ))}
+                {pictures.length < FEEDBACK_IMAGES_MAX ? (
+                  <label className={styles.addPicture} aria-busy={preparing}>
+                    <input type="file" accept="image/*" multiple disabled={preparing || sending}
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files ?? []);
+                        event.target.value = "";
+                        void addPictures(files);
+                      }} />
+                    <span>+ {copy.addImage}</span>
+                  </label>
+                ) : null}
+              </div>
+              <small>{copy.imagesHint}</small>
+              {pictureProblem ? <p className={styles.pictureProblem} role="alert">{copy[pictureProblem]}</p> : null}
+            </div>
             <p className={styles.context}>{copy.context}</p>
             {outcome ? (
               <p className={styles.problem} role="alert">
@@ -224,7 +306,7 @@ function FeedbackWidget() {
             ) : null}
             <div className={styles.actions}>
               <button type="button" className={styles.cancel} onClick={() => dialogRef.current?.close()}>{copy.cancel}</button>
-              <button type="submit" className={styles.send} disabled={sending}>{sending ? copy.sending : copy.send}</button>
+              <button type="submit" className={styles.send} disabled={sending || preparing}>{sending ? copy.sending : copy.send}</button>
             </div>
           </form>
         )}
