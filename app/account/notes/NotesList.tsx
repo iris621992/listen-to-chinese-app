@@ -118,9 +118,13 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
                 {note.toResearch ? <span className={styles.badge} data-tone="ask">{vi ? "Cần tìm hiểu" : "To look up"}</span> : null}
                 {item?.text ? <span lang="zh" className={`${styles.badge} ${styles.han}`}>{item.text}</span> : null}
                 <span className={styles.muted}>{day(note)}</span>
+                <span className={styles.noteToggle}>{isOpen ? (vi ? "Thu gọn" : "Show less") : (vi ? "Xem đầy đủ" : "Read in full")}
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" /></svg>
+                </span>
               </span>
             </button>
             {isOpen ? <div className={styles.itemMore}>
+              {editing ? null : <p className={styles.noteFull}>{note.body}</p>}
               {editing ? <NoteForm locale={locale} choices={choices} busy={busy} note={note} submitLabel={vi ? "Lưu" : "Save"}
                 onCancel={() => setEditing(false)}
                 onSubmit={async (draft) => {
@@ -142,6 +146,8 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
                     {href ? <Link className={styles.textButton} href={href}>{vi ? "Xem bài" : "Open lesson"}</Link> : null}
                     <button type="button" className={styles.textButton} style={{ color: "var(--status-danger)" }} disabled={busy}
                       onClick={() => { void remove(note); }}>{vi ? "Xóa" : "Delete"}</button>
+                    {note.body.length > 400 ? <button type="button" className={`${styles.textButton} ${styles.end}`}
+                      onClick={() => setOpen(null)}>{vi ? "Thu gọn" : "Show less"}</button> : null}
                   </div>
                 </>}
             </div> : null}
