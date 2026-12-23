@@ -33,7 +33,7 @@ export type HomeLocaleCode = "en" | "vi";
 
 export const HOME_COPY: Record<HomeLocaleCode, HomeCopy> = {
   vi: {
-    nav: { home: "Trang chủ", knowledge: "Kiến thức", practice: "Luyện tập" },
+    nav: { home: "Trang chủ", knowledge: "Kiến thức", practice: "Bài tập" },
     hero: {
       eyebrow: "THƯ VIỆN TIẾNG TRUNG",
       title: "Hiểu rõ. Dùng đúng. Nhớ lâu.",

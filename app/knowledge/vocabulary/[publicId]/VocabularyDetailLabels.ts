@@ -121,7 +121,7 @@ const LABELS: Record<string, VocabularyDetailLabels> = {
     quickDistinction: "Phân biệt từ",
     commonMistakes: "Lỗi thường gặp",
     relatedKnowledge: "Kiến thức liên quan",
-    practice: "Luyện tập",
+    practice: "Bài tập",
     usageContext: "Cách dùng & ngữ cảnh",
     socialContext: "Bối cảnh xã hội",
     pragmatics: "Sắc thái & ngữ dụng",

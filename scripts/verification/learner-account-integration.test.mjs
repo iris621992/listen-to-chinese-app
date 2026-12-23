@@ -64,6 +64,6 @@ test("lockfile includes SSR and cookie and sign-out stays POST-only", async () =
   assert.equal(lock.packages[""].dependencies["@supabase/ssr"], "0.12.0");
   assert.ok(lock.packages["node_modules/@supabase/ssr"]);
   assert.ok(lock.packages["node_modules/cookie"]);
-  const layout = await read("app/account/page.tsx");
-  assert.match(layout, /method="post"/);
+  const settings = await read("app/account/settings/page.tsx");
+  assert.match(settings, /action="\/auth\/signout" method="post"/);
 });

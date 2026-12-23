@@ -5,7 +5,7 @@ import test from "node:test";
 const read = path => readFile(new URL("../../" + path, import.meta.url), "utf8");
 
 test("learner profile is optional and loaded only under verified identity", async () => {
-  const page = await read("app/account/page.tsx");
+  const page = await read("lib/auth/accountPage.ts");
   assert.match(page, /requireLearner\(\)/);
   assert.match(page, /createServerAuthClient\(\)/);
   assert.match(page, /\.from\("profiles"\)/);
@@ -44,7 +44,7 @@ test("avatar uploads are private, bounded, self-scoped and never overwrite", asy
 
 test("UI stays in existing account and CI includes bounded regression suite", async () => {
   const [page, editor, css, pkg] = await Promise.all([
-    read("app/account/page.tsx"),
+    read("app/account/settings/page.tsx"),
     read("app/account/ProfileEditor.tsx"),
     read("app/auth/auth.module.css"),
     read("package.json").then(JSON.parse),
