@@ -53,8 +53,8 @@ export default async function SettingsPage({ searchParams }: Props) {
     <Topic title={vi ? "Dữ liệu" : "Your data"}>
       {library ? <div className={styles.setting}>
         <h3 className={styles.settingName}>{vi ? "Danh sách đã lưu" : "Saved list"}</h3>
-        <div className={styles.settingValue}>{vi ? "Tải bảng từ vựng và Hán tự bạn đã lưu, có pinyin và nghĩa. Mở được bằng Excel." : "Download a table of the words and characters you saved, with pinyin and meanings. Opens in Excel."}</div>
-        <DownloadList locale={locale} items={library.items} collections={library.collections}
+        <div className={styles.settingValue}>{vi ? "Tải bảng từ vựng và Hán tự bạn đã lưu, tự chọn thông tin cần lấy. Mở được bằng Excel." : "Download a table of the words and characters you saved, with the details you choose. Opens in Excel."}</div>
+        <DownloadList chooseCollection locale={locale} items={library.items} collections={library.collections}
           fileName={vi ? "YunChinese đã lưu" : "YunChinese saved"} label={vi ? "Tải về" : "Download"} />
       </div> : null}
       <details id="delete-account" open={Boolean(deleteError)}>

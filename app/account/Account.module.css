@@ -115,6 +115,17 @@
 .divided { border-top: 1px solid #e7dcc6; padding-top: 14px; }
 .grow { flex: 1 1 260px; min-width: 0; }
 
+.dialog {
+  width: min(100% - 32px, 480px); max-height: 90dvh; margin: auto; padding: 22px; overflow-y: auto; border: 0; border-radius: 16px;
+  background: var(--surface-card); color: var(--text-primary); box-shadow: 0 24px 66px rgba(12, 25, 16, .25);
+}
+.dialog::backdrop { background: rgba(23, 30, 25, .54); }
+.dialog .form { gap: 18px; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; border: 0; }
+.choices legend { margin-bottom: 2px; padding: 0; font-size: .875rem; font-weight: 600; }
+.choices label { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+.choices input { width: 20px; height: 20px; margin: 0; accent-color: var(--interactive-primary); }
+
 /* Settings: topic on the left, one row per setting on the right (name, value, action). */
 .settings { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 28px; align-items: start; }
 .settings + .settings { padding-top: 24px; border-top: 1px solid var(--border-subtle); }

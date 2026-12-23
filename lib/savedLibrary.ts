@@ -137,8 +137,19 @@ export function describeMix(items: SavedItem[], locale: AccountLocale): string {
   return parts.join(" · ") || (vi ? "Chưa có mục nào" : "Nothing here yet");
 }
 
+/** Columns a learner can leave out of the download. The Chinese itself is always there. */
+export const DOWNLOAD_COLUMNS = ["pinyin", "meaning", "type", "collections", "savedOn"] as const;
+export type DownloadColumn = (typeof DOWNLOAD_COLUMNS)[number];
+const COLUMN_NAMES: Record<AccountLocale, Record<DownloadColumn, string>> = {
+  vi: { pinyin: "Pinyin", meaning: "Nghĩa", type: "Loại", collections: "Bộ sưu tập", savedOn: "Ngày lưu" },
+  en: { pinyin: "Pinyin", meaning: "Meaning", type: "Type", collections: "Collections", savedOn: "Saved on" },
+};
+export const downloadColumnName = (column: DownloadColumn, locale: AccountLocale) => COLUMN_NAMES[locale][column];
+
 /** Spreadsheet file (CSV with a byte order mark, which Excel needs to read Chinese and Vietnamese). */
-export function savedItemsCsv(items: SavedItem[], collections: Collection[], locale: AccountLocale): string {
+export function savedItemsCsv(
+  items: SavedItem[], collections: Collection[], locale: AccountLocale, chosen: readonly DownloadColumn[] = DOWNLOAD_COLUMNS,
+): string {
   const vi = locale === "vi";
   const names = new Map(collections.map((collection) => [collection.id, collection.name]));
   const cell = (value: string) => {
@@ -146,15 +157,19 @@ export function savedItemsCsv(items: SavedItem[], collections: Collection[], loc
     const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
     return `"${safe.replace(/"/g, '""')}"`;
   };
+  const read: Record<DownloadColumn, (item: SavedItem) => string> = {
+    pinyin: (item) => item.pinyin ?? "",
+    meaning: (item) => item.meaning ?? "",
+    type: (item) => item.kind === "vocabulary" ? (vi ? "Từ vựng" : "Word") : (vi ? "Hán tự" : "Character"),
+    collections: (item) => item.collections.flatMap((id) => names.get(id) ?? []).join("; "),
+    savedOn: (item) => item.savedAt.slice(0, 10),
+  };
+  const columns = DOWNLOAD_COLUMNS.filter((column) => chosen.includes(column));
   const rows = [
-    vi ? ["Chữ Hán", "Pinyin", "Nghĩa", "Loại", "Bộ sưu tập", "Ngày lưu"]
-      : ["Chinese", "Pinyin", "Meaning", "Type", "Collections", "Saved on"],
+    [vi ? "Chữ Hán" : "Chinese", ...columns.map((column) => downloadColumnName(column, locale))],
     ...items.map((item) => [
       item.text ?? (vi ? "Tạm thời không khả dụng" : "Temporarily unavailable"),
-      item.pinyin ?? "", item.meaning ?? "",
-      item.kind === "vocabulary" ? (vi ? "Từ vựng" : "Word") : (vi ? "Hán tự" : "Character"),
-      item.collections.flatMap((id) => names.get(id) ?? []).join("; "),
-      item.savedAt.slice(0, 10),
+      ...columns.map((column) => read[column](item)),
     ]),
   ];
   return "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";

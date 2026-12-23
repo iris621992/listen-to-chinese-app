@@ -70,6 +70,11 @@ test("collection names, summaries and the spreadsheet file", () => {
   assert.ok(lines[0].startsWith('\ufeff"Chữ Hán","Pinyin"'));
   assert.equal(lines[1], '"知道","zhīdào","Biết ""rõ"", hiểu","Từ vựng","Công việc","2026-12-23"');
   assert.match(lines[2], /"'=1\+1"/);
+  // The learner picks the columns; the Chinese always stays and the order never changes.
+  const some = savedItemsCsv(items, [], "vi", ["meaning", "pinyin"]).split("\r\n");
+  assert.equal(some[0], '\ufeff"Chữ Hán","Pinyin","Nghĩa"');
+  assert.equal(some[1], '"知道","zhīdào","Biết ""rõ"", hiểu"');
+  assert.equal(savedItemsCsv(items, [], "vi", []).split("\r\n")[1], '"知道"');
 });
 
 test("both lesson pages offer the same save control, bound to permanent identifiers", async () => {
