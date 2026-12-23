@@ -3,6 +3,7 @@ export type ExerciseSkill = "meaning" | "context" | "structure" | "sound" | "for
 export type ExerciseTarget = Readonly<{
   family: "vocabulary" | "character";
   text: string;
+  pinyin: string;
   /** Permanent identifier used in the lesson's address: a Vocabulary public id or a character key. */
   id: string;
   /** Permanent identifier of the exact sense practised. */
@@ -25,9 +26,10 @@ export type Exercise = Readonly<{
   meaning?: Localized;
 }>;
 
-const vocabulary = (text: string, id: string, sense: string): ExerciseTarget =>
-  ({ family: "vocabulary", text, id: `vocab_${id}`, sense: `ri_${sense}` });
-const character = (text: string, id: string): ExerciseTarget => ({ family: "character", text, id: `character_${id}` });
+const vocabulary = (text: string, pinyin: string, id: string, sense: string): ExerciseTarget =>
+  ({ family: "vocabulary", text, pinyin, id: `vocab_${id}`, sense: `ri_${sense}` });
+const character = (text: string, pinyin: string, id: string): ExerciseTarget =>
+  ({ family: "character", text, pinyin, id: `character_${id}` });
 
 const DONG = "436bbcb81700cc3671f8b4205ec17fc9fc8dedda1fc400dd092bbb346e0c7155";
 const ZHIDAO = "205a4c60551dfee98a0653febccd13458ba0bd635927be3f75e5c67533b19324";
@@ -36,26 +38,26 @@ const AI = "2ca7e90e8502c6606f8a9b757eca485cfe8e4777be67b4e5a80456044ae57072";
 const BAN = "65d8beaa208fd35a51204675fa4f8a3d3661b0f5486af747c23441517a314c74";
 
 const T = {
-  dong: vocabulary("懂", DONG, "c733a998705d1faaf8b5604c7e6213a06a1bf3e25d4df05eaf81a9fbae4e2f8a"),
-  zhidao: vocabulary("知道", ZHIDAO, "0ce53377db69d5f77ab215e8705a3956c42babadcaf173630caf080ecb569430"),
-  xihuanLike: vocabulary("喜欢", XIHUAN, "d6651ce6db07a992fc1963960e2815487288a08f0188243c0b0c95b000de31d5"),
-  xihuanTend: vocabulary("喜欢", XIHUAN, "5343a710d3b9d8bfc166074ee756414f0611ce7825b92c46e9eed4bd15ae9494"),
-  aiLike: vocabulary("爱", AI, "704731886e09d8353c42d18456c3c2ed482a5948af4559bd2e12adf500c30f74"),
-  aiTend: vocabulary("爱", AI, "8bc2499d8a47a240f015b4593fdbd72cf20dd3b2b3565fe977e9e1a9f9f6bd6a"),
-  baiMany: vocabulary("百", "ab1c6b6fe1e173043dd705313afb54baa61d6ab9e5ba2d7da5c9039ea42c5979", "70ddc61a310e337a579095b537b37770a5a668f42fb58157411fb3e09789ebf3"),
-  banHalf: vocabulary("半", BAN, "63bff99c191012f5ec3b9abd3d2cb62ccb7dccf98f0da0a37b530534facf69c1"),
-  banLittle: vocabulary("半", BAN, "91f24679c4e2166015af3c0641b2f2604277378555a89e0555f3d9c3dabd2d84"),
-  baGuess: vocabulary("吧", "09b76b4db6bddc80028a668771176dc0e5e5ffffae80205973f14891891b70df", "18a402a68eeb9480612b8bc2eb38261475d3bb31ee84d4667ccdfaca25ce1026"),
-  benOriginally: vocabulary("本", "90a830a51110e76de0e5f249330b74189e3988f621678277565e70e009377259", "422f8b82b4d28524dd45e41c6664996a98bbb5fbb680668b4e9d67672368985d"),
-  baitian: vocabulary("白天", "1c215f6d740e6cad02da80c3b74226a30af9e255d6c8bbd12d0d493900b918af", "1f7456343e8526d2f32d18e2296625079ff8b411a6dcc5e313e8a2f74832b215"),
-  beizi: vocabulary("杯子", "bfcbe6c85a9b1a3b5541d8d1ee5c319e3d9aadf63c8ee161db2dd8760692f968", "cee885163ca63a58c242e0fcc5f76df61b1d26159e21637773ca382341072200"),
-  baozi: vocabulary("包子", "c350bf9881c9b8d992d98d6685d589a69798c9ef0742b0d06a68edd84caacf85", "eb0d69730eca2c946cf7b00389bee961facb8f36a6525a3593eff0a72bc8f4ef"),
-  eight: vocabulary("八", "356bd3cdd3d0a8d5902a9bfb19174a662c25658dbd55a5bdd23494e21318dad4", "ec7565d113fa8c468cf5dbe16db904429784816af5f6dddf81e40cd47d6e843d"),
-  qing: character("清", "540fe6c9-3a79-4362-8ca7-6b10aa6ed6a1"),
-  zi: character("子", "dd9e3198-8e66-4856-8d3b-f44b0b8c8421"),
-  xue: character("学", "49e3e6cd-06e6-4ee4-84e9-1b2094f2f1c9"),
-  sheng: character("生", "e8715810-8fa8-425f-b2c7-66841aa8ac10"),
-  tian: character("天", "65f77de1-976c-4958-b813-c6f321f1b5be"),
+  dong: vocabulary("懂", "dǒng", DONG, "c733a998705d1faaf8b5604c7e6213a06a1bf3e25d4df05eaf81a9fbae4e2f8a"),
+  zhidao: vocabulary("知道", "zhīdào", ZHIDAO, "0ce53377db69d5f77ab215e8705a3956c42babadcaf173630caf080ecb569430"),
+  xihuanLike: vocabulary("喜欢", "xǐhuan", XIHUAN, "d6651ce6db07a992fc1963960e2815487288a08f0188243c0b0c95b000de31d5"),
+  xihuanTend: vocabulary("喜欢", "xǐhuan", XIHUAN, "5343a710d3b9d8bfc166074ee756414f0611ce7825b92c46e9eed4bd15ae9494"),
+  aiLike: vocabulary("爱", "ài", AI, "704731886e09d8353c42d18456c3c2ed482a5948af4559bd2e12adf500c30f74"),
+  aiTend: vocabulary("爱", "ài", AI, "8bc2499d8a47a240f015b4593fdbd72cf20dd3b2b3565fe977e9e1a9f9f6bd6a"),
+  baiMany: vocabulary("百", "bǎi", "ab1c6b6fe1e173043dd705313afb54baa61d6ab9e5ba2d7da5c9039ea42c5979", "70ddc61a310e337a579095b537b37770a5a668f42fb58157411fb3e09789ebf3"),
+  banHalf: vocabulary("半", "bàn", BAN, "63bff99c191012f5ec3b9abd3d2cb62ccb7dccf98f0da0a37b530534facf69c1"),
+  banLittle: vocabulary("半", "bàn", BAN, "91f24679c4e2166015af3c0641b2f2604277378555a89e0555f3d9c3dabd2d84"),
+  baGuess: vocabulary("吧", "ba", "09b76b4db6bddc80028a668771176dc0e5e5ffffae80205973f14891891b70df", "18a402a68eeb9480612b8bc2eb38261475d3bb31ee84d4667ccdfaca25ce1026"),
+  benOriginally: vocabulary("本", "běn", "90a830a51110e76de0e5f249330b74189e3988f621678277565e70e009377259", "422f8b82b4d28524dd45e41c6664996a98bbb5fbb680668b4e9d67672368985d"),
+  baitian: vocabulary("白天", "báitiān", "1c215f6d740e6cad02da80c3b74226a30af9e255d6c8bbd12d0d493900b918af", "1f7456343e8526d2f32d18e2296625079ff8b411a6dcc5e313e8a2f74832b215"),
+  beizi: vocabulary("杯子", "bēizi", "bfcbe6c85a9b1a3b5541d8d1ee5c319e3d9aadf63c8ee161db2dd8760692f968", "cee885163ca63a58c242e0fcc5f76df61b1d26159e21637773ca382341072200"),
+  baozi: vocabulary("包子", "bāozi", "c350bf9881c9b8d992d98d6685d589a69798c9ef0742b0d06a68edd84caacf85", "eb0d69730eca2c946cf7b00389bee961facb8f36a6525a3593eff0a72bc8f4ef"),
+  eight: vocabulary("八", "bā", "356bd3cdd3d0a8d5902a9bfb19174a662c25658dbd55a5bdd23494e21318dad4", "ec7565d113fa8c468cf5dbe16db904429784816af5f6dddf81e40cd47d6e843d"),
+  qing: character("清", "qīng", "540fe6c9-3a79-4362-8ca7-6b10aa6ed6a1"),
+  zi: character("子", "zǐ", "dd9e3198-8e66-4856-8d3b-f44b0b8c8421"),
+  xue: character("学", "xué", "49e3e6cd-06e6-4ee4-84e9-1b2094f2f1c9"),
+  sheng: character("生", "shēng", "e8715810-8fa8-425f-b2c7-66841aa8ac10"),
+  tian: character("天", "tiān", "65f77de1-976c-4958-b813-c6f321f1b5be"),
 } as const;
 
 const senseOf = (word: string): Localized => ({ vi: `Trong câu này, ${word} có nghĩa là gì?`, en: `What does ${word} mean in this sentence?` });

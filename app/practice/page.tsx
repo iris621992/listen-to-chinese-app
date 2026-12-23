@@ -19,44 +19,47 @@ export default async function PracticePage({ searchParams }: {
 
   return <main className={styles.page} lang={locale}>
     <header className={styles.intro}>
-      <div>
-        <h1 className={styles.title}>{vi ? "Bài tập" : "Practice"}</h1>
-        <p className={styles.lead}>{vi
-          ? "Trả lời xong là có giải thích ngay. Không cần đăng nhập."
-          : "You get an explanation right after each answer. No account needed."}</p>
-      </div>
-      {mixed ? <Link className={styles.primary} href={sessionHref({}, vi)}>
-        {vi ? `Làm ${mixed} câu bất kỳ` : `Start ${mixed} mixed questions`}
-      </Link> : null}
+      <h1>{vi ? "Bài tập" : "Practice"}</h1>
+      <p>{vi
+        ? "Chọn một phần để bắt đầu. Trả lời xong là có giải thích ngay, không cần đăng nhập."
+        : "Pick a set to begin. You get an explanation right after each answer, no account needed."}</p>
     </header>
 
-    <section className={styles.section} aria-labelledby="practice-skills">
-      <h2 id="practice-skills" className={styles.heading}>{vi ? "Chọn phần muốn luyện" : "Choose what to practise"}</h2>
-      <ul className={styles.skills}>
-        {SKILLS.flatMap((skill) => {
-          const exercises = exercisesFor({ skill }, available);
-          return exercises ? [<li key={skill}><Link href={sessionHref({ skill }, vi)}>
-            <strong>{SKILL_COPY[skill].title[locale]}</strong>
-            <span>{SKILL_COPY[skill].body[locale]}</span>
-            <small>{count(exercises.length)}</small>
-          </Link></li>] : [];
-        })}
-      </ul>
-    </section>
+    <ul className={styles.sets} aria-label={vi ? "Các phần bài tập" : "Practice sets"}>
+      {mixed ? <li><Link className={styles.mixed} href={sessionHref({}, vi)}>
+        <strong>{vi ? "Luyện tổng hợp" : "Mixed practice"}</strong>
+        <span>{vi ? "Trộn câu hỏi từ tất cả các phần, mỗi lần một bộ khác nhau." : "Questions from every set, different each time."}</span>
+        <b>{vi ? `Làm ${mixed} câu` : `Start ${mixed} questions`}</b>
+      </Link></li> : null}
+      {SKILLS.flatMap((skill) => {
+        const exercises = exercisesFor({ skill }, available);
+        if (!exercises) return [];
+        const { title, body, sample } = SKILL_COPY[skill];
+        return [<li key={skill}><Link href={sessionHref({ skill }, vi)}>
+          <em className={skill === "sound" ? undefined : "chinese-text"} lang={skill === "sound" ? "zh-Latn" : "zh-CN"}>{sample}</em>
+          <strong>{title[locale]}</strong>
+          <span>{body[locale]}</span>
+          <small>{count(exercises.length)}</small>
+        </Link></li>];
+      })}
+    </ul>
 
-    {(["vocabulary", "character"] as const).map((family) => {
-      const items = targets.filter(({ target }) => target.family === family);
-      return items.length ? <section key={family} className={styles.section} aria-labelledby={`practice-${family}`}>
-        <h2 id={`practice-${family}`} className={styles.heading}>{family === "vocabulary"
-          ? vi ? "Luyện theo từ vựng" : "Practise a word"
-          : vi ? "Luyện theo Hán tự" : "Practise a character"}</h2>
-        <ul className={styles.targets}>
-          {items.map(({ target, count: total }) => <li key={target.id}><Link href={sessionHref({ target: target.id }, vi)}>
-            <span className="chinese-text" lang="zh-CN">{target.text}</span>
-            <small>{count(total)}</small>
-          </Link></li>)}
-        </ul>
-      </section> : null;
-    })}
+    <div className={styles.pickers}>
+      {(["vocabulary", "character"] as const).map((family) => {
+        const items = targets.filter(({ target }) => target.family === family);
+        return items.length ? <section key={family} aria-labelledby={`practice-${family}`}>
+          <h2 id={`practice-${family}`}>{family === "vocabulary"
+            ? vi ? "Luyện riêng một từ" : "Practise one word"
+            : vi ? "Luyện riêng một chữ" : "Practise one character"}</h2>
+          <ul>
+            {items.map(({ target, count: total }) => <li key={target.id}><Link href={sessionHref({ target: target.id }, vi)}>
+              <span className="chinese-text" lang="zh-CN">{target.text}</span>
+              <span lang="zh-Latn">{target.pinyin}</span>
+              <small>{count(total)}</small>
+            </Link></li>)}
+          </ul>
+        </section> : null;
+      })}
+    </div>
   </main>;
 }

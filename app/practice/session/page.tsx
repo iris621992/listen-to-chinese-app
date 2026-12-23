@@ -20,10 +20,10 @@ export default async function PracticeSessionPage({ searchParams }: {
   const exercises = exercisesFor(choice, await availableExercises());
   if (!exercises) notFound();
 
-  const mixed = locale === "vi" ? "Bài tập trộn" : "Mixed practice";
+  const mixed = locale === "vi" ? "Luyện tổng hợp" : "Mixed practice";
   const title = choice.target ? exercises[0].target.text
     : choice.skill ? SKILL_COPY[choice.skill as ExerciseSkill].title[locale] : mixed;
-  return <main className={styles.page} data-narrow="true" lang={locale}>
+  return <main className={styles.page} lang={locale}>
     <SessionRunner locale={locale} title={title} titleIsChinese={Boolean(choice.target)}
       questions={shuffled(exercises).slice(0, SESSION_SIZE).map((exercise) =>
         ({ exercise, options: shuffled([exercise.answer, ...exercise.others]) }))} />

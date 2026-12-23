@@ -23,7 +23,7 @@ export function exercisesFor({ skill, target }: SessionChoice, available: readon
   return found.length ? found : null;
 }
 
-/** Each practised word or character once, with its number of questions. */
+/** Each practised word or character once, in pinyin order, with its number of questions. */
 export function practisedTargets(available: readonly Exercise[] = EXERCISES): { target: ExerciseTarget; count: number }[] {
   const targets = new Map<string, { target: ExerciseTarget; count: number }>();
   for (const { target } of available) {
@@ -31,7 +31,7 @@ export function practisedTargets(available: readonly Exercise[] = EXERCISES): { 
     if (known) known.count += 1;
     else targets.set(target.id, { target, count: 1 });
   }
-  return [...targets.values()];
+  return [...targets.values()].sort((a, b) => a.target.pinyin.localeCompare(b.target.pinyin, "en"));
 }
 
 export function sessionHref(choice: SessionChoice, vi: boolean): string {

@@ -13,6 +13,8 @@ type Question = { exercise: Exercise; options: Option[] };
 /** The chosen option, or null for a skipped question. */
 type Reply = Option | null;
 
+/** Short words, characters and syllables sit side by side; meanings and sentences are listed. */
+const isShort = (option: Option) => typeof option === "string" && option.length <= (isChinese(option) ? 3 : 8);
 const isChinese = (option: Option) => typeof option === "string" && /\p{Script=Han}/u.test(option);
 
 /** The sentence with its blank or marked word. Once answered, the blank shows the right word. */
@@ -37,22 +39,39 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
   const [step, setStep] = useState(0);
   const promptRef = useRef<HTMLHeadingElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
 
-  // Keyboard and screen reader users follow along: to the explanation, then to the next question.
+  const current = questions.at(step);
+
+  // Focus follows the learner: to the next button once answered, then to the next question.
   useEffect(() => {
     if (!moved.current) return;
     if (chosen !== null) {
-      resultRef.current?.focus({ preventScroll: true });
+      nextRef.current?.focus({ preventScroll: true });
       // Show the next button, but never at the cost of the start of the explanation.
-      actionsRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      nextRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
       resultRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
     } else {
       promptRef.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [chosen, step]);
+
+  // The number beside each option also chooses it.
+  useEffect(() => {
+    if (!current || chosen !== null) return;
+    function choose(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
+      const option = /^[1-9]$/.test(event.key) ? current?.options[Number(event.key) - 1] : undefined;
+      if (option === undefined) return;
+      moved.current = true;
+      setChosen(option);
+    }
+    window.addEventListener("keydown", choose);
+    return () => window.removeEventListener("keydown", choose);
+  }, [current, chosen]);
 
   const localized = (value: string | Localized) => typeof value === "string" ? value : value[locale];
   const practiceHref = accountHref("/practice", locale);
@@ -71,81 +90,96 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
     setStep(0);
   }
 
-  if (step >= questions.length) {
+  const outcome = (index: number, reply: Reply | undefined) =>
+    reply === undefined ? undefined : reply === null ? "skipped" : reply === questions[index].exercise.answer ? "right" : "wrong";
+  const track = <ol className={styles.track} aria-hidden="true">{questions.map(({ exercise }, index) =>
+    <li key={exercise.id} data-current={index === step}
+      data-outcome={outcome(index, index === step && chosen !== null ? chosen : replies[index])} />)}</ol>;
+
+  if (!current) {
     const missed = questions.flatMap((question, index) =>
       replies[index] === question.exercise.answer ? [] : [{ question, reply: replies[index] }]);
     const right = questions.length - missed.length;
-    return <>
-      <h1 ref={promptRef} tabIndex={-1} className={styles.title}>{vi
-        ? `Bạn đúng ${right} trên ${questions.length} câu` : `You got ${right} of ${questions.length} right`}</h1>
-      <div className={styles.actions}>
+    return <div className={styles.summary} data-missed={missed.length > 0}>
+      <section className={styles.score}>
+        <h1 ref={promptRef} tabIndex={-1}><strong>{right}/{questions.length}</strong> {vi ? "câu đúng" : "correct"}</h1>
+        {track}
+        <p>{missed.length
+          ? vi ? "Xem lại các câu chưa đúng rồi làm lại riêng những câu đó." : "Go over the ones you missed, then try just those again."
+          : vi ? "Bạn đã trả lời đúng tất cả." : "You answered everything correctly."}</p>
         {missed.length ? <button type="button" className={styles.primary} onClick={() => start(missed.map(({ question }) => question))}>
-          {vi ? `Làm lại ${missed.length} câu chưa đúng` : missed.length === 1 ? "Retry the 1 you missed" : `Retry the ${missed.length} you missed`}</button> : null}
+          {vi ? `Làm lại ${missed.length} câu` : `Retry ${missed.length}`}</button> : null}
         <Link className={missed.length ? styles.secondary : styles.primary} href={practiceHref}>{vi ? "Chọn bài khác" : "Choose another set"}</Link>
-      </div>
-      {missed.length ? <section className={styles.section} aria-labelledby="practice-review">
-        <h2 id="practice-review" className={styles.heading}>{vi ? "Xem lại câu chưa đúng" : "Review what you missed"}</h2>
-        <ul className={styles.review}>{missed.map(({ question: { exercise }, reply }) => <li key={exercise.id}>
+      </section>
+      {missed.length ? <section className={styles.review} aria-labelledby="practice-review">
+        <h2 id="practice-review">{vi ? "Câu cần xem lại" : "Questions to review"}</h2>
+        <ul>{missed.map(({ question: { exercise }, reply }) => <li key={exercise.id}>
           <p className={styles.reviewPrompt}>{exercise.prompt[locale]}</p>
           <Sentence exercise={exercise} answered blank="" />
-          <p>{vi ? "Đáp án: " : "Answer: "}<strong lang={isChinese(exercise.answer) ? "zh-CN" : undefined}>{localized(exercise.answer)}</strong>
-            {" · "}{reply === null ? vi ? "Bạn đã bỏ qua" : "You skipped it"
-              : <>{vi ? "Bạn chọn: " : "You chose: "}<span lang={isChinese(reply) ? "zh-CN" : undefined}>{localized(reply)}</span></>}</p>
-          <p className={styles.muted}>{exercise.note[locale]}</p>
+          <dl>
+            <div data-state="right"><dt>{vi ? "Đáp án" : "Answer"}</dt>
+              <dd lang={isChinese(exercise.answer) ? "zh-CN" : undefined}>{localized(exercise.answer)}</dd></div>
+            <div data-state={reply === null ? undefined : "wrong"}><dt>{vi ? "Bạn chọn" : "You chose"}</dt>
+              <dd lang={reply !== null && isChinese(reply) ? "zh-CN" : undefined}>{reply === null ? vi ? "Bỏ qua" : "Skipped" : localized(reply)}</dd></div>
+          </dl>
+          <p>{exercise.note[locale]}</p>
           <TargetLink exercise={exercise} vi={vi} />
         </li>)}</ul>
       </section> : null}
-    </>;
+    </div>;
   }
 
-  const { exercise, options } = questions[step];
+  const { exercise, options } = current;
   const answered = chosen !== null;
   const correct = chosen === exercise.answer;
   const report = () => window.dispatchEvent(new CustomEvent(FEEDBACK_OPEN_EVENT, {
     detail: `${exercise.id}: ${exercise.sentence ?? exercise.prompt[locale]}`,
   }));
 
-  return <>
+  return <div className={styles.session}>
     <div className={styles.sessionHead}>
-      <Link className={styles.textLink} href={practiceHref}>{vi ? "Thoát" : "Exit"}</Link>
+      <Link className={styles.exit} href={practiceHref}>{vi ? "Thoát" : "Exit"}</Link>
       <p className={titleIsChinese ? "chinese-text" : undefined} lang={titleIsChinese ? "zh-CN" : undefined}>{title}</p>
       <p>{vi ? `Câu ${step + 1}/${questions.length}` : `${step + 1} of ${questions.length}`}</p>
     </div>
-    <div className={styles.progress} aria-hidden="true"><span style={{ width: `${((step + (answered ? 1 : 0)) / questions.length) * 100}%` }} /></div>
+    {track}
 
     <section className={styles.card}>
-      <h1 ref={promptRef} tabIndex={-1} className={styles.prompt}>{exercise.prompt[locale]}</h1>
-      <Sentence exercise={exercise} answered={answered} blank={vi ? "chỗ trống" : "blank"} />
-      <ul className={styles.options}>{options.map((option) => {
+      <div className={styles.question}>
+        <h1 ref={promptRef} tabIndex={-1} data-alone={!exercise.sentence}>{exercise.prompt[locale]}</h1>
+        <Sentence exercise={exercise} answered={answered} blank={vi ? "chỗ trống" : "blank"} />
+      </div>
+      <ul className={styles.options} data-short={options.every(isShort)}>{options.map((option, index) => {
         const state = !answered ? undefined : option === exercise.answer ? "right" : option === chosen ? "wrong" : "other";
-        return <li key={localized(option)}><button type="button" disabled={answered} data-state={state} data-chinese={isChinese(option)}
-          lang={isChinese(option) ? "zh-CN" : undefined} className={isChinese(option) ? "chinese-text" : undefined}
+        return <li key={localized(option)}><button type="button" disabled={answered} data-state={state}
           onClick={() => { moved.current = true; setChosen(option); }}>
-          <span>{localized(option)}</span>
-          {state === "right" ? <em lang={locale}>{vi ? "Đáp án đúng" : "Correct answer"}</em>
-            : state === "wrong" ? <em lang={locale}>{vi ? "Bạn chọn" : "Your answer"}</em> : null}
+          <kbd aria-hidden="true">{index + 1}</kbd>
+          <span className={isChinese(option) ? "chinese-text" : undefined} lang={isChinese(option) ? "zh-CN" : undefined}>{localized(option)}</span>
+          <em>{state === "right" ? vi ? "Đáp án" : "Answer" : state === "wrong" ? vi ? "Bạn chọn" : "Your answer" : null}</em>
         </button></li>;
       })}</ul>
 
-      {answered ? <div ref={resultRef} tabIndex={-1} className={styles.result} data-correct={correct}>
-        <p className={styles.verdict}>{correct ? vi ? "Đúng" : "Correct" : vi ? "Chưa đúng" : "Not quite"}</p>
+      <div role="status">{answered ? <div ref={resultRef} className={styles.result} data-correct={correct}>
+        <h2>{correct ? vi ? "Đúng" : "Correct" : vi ? "Chưa đúng" : "Not quite"}</h2>
         <p>{exercise.note[locale]}</p>
-        {exercise.pinyin ? <p className={styles.pinyin} lang="zh-Latn">{exercise.pinyin}</p> : null}
-        {exercise.meaning ? <p className={styles.muted}>{exercise.meaning[locale]}</p> : null}
-        <div className={styles.links}>
+        {exercise.pinyin || exercise.meaning ? <div className={styles.reading}>
+          {exercise.pinyin ? <p lang="zh-Latn">{exercise.pinyin}</p> : null}
+          {exercise.meaning ? <p>{exercise.meaning[locale]}</p> : null}
+        </div> : null}
+      </div> : null}</div>
+
+      <div className={styles.footer}>
+        {answered ? <div className={styles.links}>
           <TargetLink exercise={exercise} vi={vi} />
           <button type="button" className={styles.textLink} onClick={report}>{vi ? "Báo lỗi câu này" : "Report this question"}</button>
-        </div>
-      </div> : null}
+        </div> : null}
+        {answered
+          ? <button ref={nextRef} type="button" className={styles.primary} onClick={() => next(chosen)}>{step + 1 === questions.length
+            ? vi ? "Xem kết quả" : "See results" : vi ? "Câu tiếp theo" : "Next question"}</button>
+          : <button type="button" className={styles.secondary} onClick={() => next(null)}>{vi ? "Bỏ qua" : "Skip"}</button>}
+      </div>
     </section>
-
-    <div ref={actionsRef} className={styles.actions} data-running="true">
-      {answered
-        ? <button type="button" className={styles.primary} onClick={() => next(chosen)}>{step + 1 === questions.length
-          ? vi ? "Xem kết quả" : "See results" : vi ? "Câu tiếp theo" : "Next question"}</button>
-        : <button type="button" className={styles.secondary} onClick={() => next(null)}>{vi ? "Bỏ qua" : "Skip"}</button>}
-    </div>
-  </>;
+  </div>;
 }
 
 /** Opens in a new tab so the session is not lost. */
