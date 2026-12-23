@@ -3,14 +3,17 @@ import { resolveAccountLocale } from "@/lib/auth/accountLocale";
 import { availableExercises } from "@/lib/practice/availableExercises";
 import { SKILL_COPY } from "@/lib/practice/copy";
 import { SESSION_SIZE, SKILLS, exercisesFor, practisedTargets, sessionHref } from "@/lib/practice/session";
+import { preservedLearnerContextQuery, type LearnerContextQueryInput } from "@/lib/proficiencyContext";
 import styles from "./Practice.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function PracticePage({ searchParams }: {
-  searchParams: Promise<{ uiLang?: string; lang?: string }>;
+  searchParams: Promise<LearnerContextQueryInput & { uiLang?: string; lang?: string }>;
 }) {
-  const locale = resolveAccountLocale(await searchParams);
+  const query = await searchParams;
+  const locale = resolveAccountLocale(query);
+  const context = preservedLearnerContextQuery(query);
   const vi = locale === "vi";
   const available = await availableExercises();
   const targets = practisedTargets(available);
@@ -26,7 +29,7 @@ export default async function PracticePage({ searchParams }: {
     </header>
 
     <ul className={styles.sets} aria-label={vi ? "Các phần bài tập" : "Practice sets"}>
-      {mixed ? <li><Link className={styles.mixed} href={sessionHref({}, vi)}>
+      {mixed ? <li><Link className={styles.mixed} href={sessionHref({}, context)}>
         <strong>{vi ? "Luyện tổng hợp" : "Mixed practice"}</strong>
         <span>{vi ? "Trộn câu hỏi từ tất cả các phần, mỗi lần một bộ khác nhau." : "Questions from every set, different each time."}</span>
         <b>{vi ? `Làm ${mixed} câu` : `Start ${mixed} questions`}</b>
@@ -35,7 +38,7 @@ export default async function PracticePage({ searchParams }: {
         const exercises = exercisesFor({ skill }, available);
         if (!exercises) return [];
         const { title, body, sample } = SKILL_COPY[skill];
-        return [<li key={skill}><Link href={sessionHref({ skill }, vi)}>
+        return [<li key={skill}><Link href={sessionHref({ skill }, context)}>
           <em className={skill === "sound" ? undefined : "chinese-text"} lang={skill === "sound" ? "zh-Latn" : "zh-CN"}>{sample}</em>
           <strong>{title[locale]}</strong>
           <span>{body[locale]}</span>
@@ -52,7 +55,7 @@ export default async function PracticePage({ searchParams }: {
             ? vi ? "Luyện riêng một từ" : "Practise one word"
             : vi ? "Luyện riêng một chữ" : "Practise one character"}</h2>
           <ul>
-            {items.map(({ target, count: total }) => <li key={target.id}><Link href={sessionHref({ target: target.id }, vi)}>
+            {items.map(({ target, count: total }) => <li key={target.id}><Link href={sessionHref({ target: target.id }, context)}>
               <span className="chinese-text" lang="zh-CN">{target.text}</span>
               <span lang="zh-Latn">{target.pinyin}</span>
               <small>{count(total)}</small>

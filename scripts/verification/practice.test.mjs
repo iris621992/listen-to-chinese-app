@@ -49,11 +49,11 @@ test("shuffling keeps every option and leaves the original order alone", () => {
   assert.deepEqual(items, [1, 2, 3, 4, 5]);
 });
 
-test("links keep the chosen language", () => {
-  assert.equal(sessionHref({}, false), "/practice/session");
-  assert.equal(sessionHref({ skill: "form" }, true), "/practice/session?skill=form&uiLang=vi");
-  assert.equal(targetHref({ family: "character", id: "character_x" }, true), "/knowledge/characters/character_x?uiLang=vi");
-  assert.equal(targetHref({ family: "vocabulary", id: "vocab_x" }, false), "/knowledge/vocabulary/vocab_x");
+test("links keep the chosen language and level", () => {
+  assert.equal(sessionHref({}, {}), "/practice/session");
+  assert.equal(sessionHref({ skill: "form" }, { uiLang: "vi", level: "3" }), "/practice/session?skill=form&uiLang=vi&level=3");
+  assert.equal(targetHref({ family: "character", id: "character_x" }, { uiLang: "vi" }), "/knowledge/characters/character_x?uiLang=vi");
+  assert.equal(targetHref({ family: "vocabulary", id: "vocab_x" }, {}), "/knowledge/vocabulary/vocab_x");
 });
 
 test("word and character lessons lead to their questions, and questions can be reported", async () => {

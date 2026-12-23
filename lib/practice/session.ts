@@ -34,15 +34,23 @@ export function practisedTargets(available: readonly Exercise[] = EXERCISES): { 
   return [...targets.values()].sort((a, b) => a.target.pinyin.localeCompare(b.target.pinyin, "en"));
 }
 
-export function sessionHref(choice: SessionChoice, vi: boolean): string {
+/** The language and level a learner arrived with, carried from link to link. */
+export type LearnerContext = Readonly<Record<string, string>>;
+
+const withQuery = (path: string, query: URLSearchParams) => query.size ? `${path}?${query}` : path;
+
+export function practiceHref(context: LearnerContext): string {
+  return withQuery("/practice", new URLSearchParams(context));
+}
+
+export function sessionHref(choice: SessionChoice, context: LearnerContext): string {
   const query = new URLSearchParams();
   if (choice.skill) query.set("skill", choice.skill);
   if (choice.target) query.set("target", choice.target);
-  if (vi) query.set("uiLang", "vi");
-  const text = query.toString();
-  return text ? `/practice/session?${text}` : "/practice/session";
+  for (const [name, value] of Object.entries(context)) query.set(name, value);
+  return withQuery("/practice/session", query);
 }
 
-export function targetHref(target: Pick<ExerciseTarget, "family" | "id">, vi: boolean): string {
-  return `/knowledge/${target.family === "vocabulary" ? "vocabulary" : "characters"}/${target.id}${vi ? "?uiLang=vi" : ""}`;
+export function targetHref(target: Pick<ExerciseTarget, "family" | "id">, context: LearnerContext): string {
+  return withQuery(`/knowledge/${target.family === "vocabulary" ? "vocabulary" : "characters"}/${target.id}`, new URLSearchParams(context));
 }

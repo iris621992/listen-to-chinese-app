@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FEEDBACK_OPEN_EVENT } from "@/components/FeedbackButton";
-import { accountHref, type AccountLocale } from "@/lib/auth/accountLocale";
+import type { AccountLocale } from "@/lib/auth/accountLocale";
 import type { Exercise, Localized } from "@/lib/practice/exercises";
-import { shuffled, targetHref } from "@/lib/practice/session";
+import { practiceHref, shuffled, targetHref, type LearnerContext } from "@/lib/practice/session";
 import styles from "../Practice.module.css";
 
 type Option = Exercise["answer"];
@@ -29,8 +29,8 @@ function Sentence({ exercise, answered, blank }: { exercise: Exercise; answered:
   })}</p>;
 }
 
-export default function SessionRunner({ locale, title, titleIsChinese, questions: first }: {
-  locale: AccountLocale; title: string; titleIsChinese: boolean; questions: Question[];
+export default function SessionRunner({ locale, context, title, titleIsChinese, questions: first }: {
+  locale: AccountLocale; context: LearnerContext; title: string; titleIsChinese: boolean; questions: Question[];
 }) {
   const vi = locale === "vi";
   const [questions, setQuestions] = useState(first);
@@ -74,7 +74,6 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
   }, [current, chosen]);
 
   const localized = (value: string | Localized) => typeof value === "string" ? value : value[locale];
-  const practiceHref = accountHref("/practice", locale);
 
   function next(reply: Reply) {
     moved.current = true;
@@ -109,7 +108,7 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
           : vi ? "Bạn đã trả lời đúng tất cả." : "You answered everything correctly."}</p>
         {missed.length ? <button type="button" className={styles.primary} onClick={() => start(missed.map(({ question }) => question))}>
           {vi ? `Làm lại ${missed.length} câu` : `Retry ${missed.length}`}</button> : null}
-        <Link className={missed.length ? styles.secondary : styles.primary} href={practiceHref}>{vi ? "Chọn bài khác" : "Choose another set"}</Link>
+        <Link className={missed.length ? styles.secondary : styles.primary} href={practiceHref(context)}>{vi ? "Chọn bài khác" : "Choose another set"}</Link>
       </section>
       {missed.length ? <section className={styles.review} aria-labelledby="practice-review">
         <h2 id="practice-review">{vi ? "Câu cần xem lại" : "Questions to review"}</h2>
@@ -123,7 +122,7 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
               <dd lang={reply !== null && isChinese(reply) ? "zh-CN" : undefined}>{reply === null ? vi ? "Bỏ qua" : "Skipped" : localized(reply)}</dd></div>
           </dl>
           <p>{exercise.note[locale]}</p>
-          <TargetLink exercise={exercise} vi={vi} />
+          <TargetLink exercise={exercise} vi={vi} context={context} />
         </li>)}</ul>
       </section> : null}
     </div>;
@@ -138,7 +137,7 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
 
   return <div className={styles.session}>
     <div className={styles.sessionHead}>
-      <Link className={styles.exit} href={practiceHref}>{vi ? "Thoát" : "Exit"}</Link>
+      <Link className={styles.exit} href={practiceHref(context)}>{vi ? "Thoát" : "Exit"}</Link>
       <p className={titleIsChinese ? "chinese-text" : undefined} lang={titleIsChinese ? "zh-CN" : undefined}>{title}</p>
       <p>{vi ? `Câu ${step + 1}/${questions.length}` : `${step + 1} of ${questions.length}`}</p>
     </div>
@@ -170,7 +169,7 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
 
       <div className={styles.footer}>
         {answered ? <div className={styles.links}>
-          <TargetLink exercise={exercise} vi={vi} />
+          <TargetLink exercise={exercise} vi={vi} context={context} />
           <button type="button" className={styles.textLink} onClick={report}>{vi ? "Báo lỗi câu này" : "Report this question"}</button>
         </div> : null}
         {answered
@@ -183,8 +182,8 @@ export default function SessionRunner({ locale, title, titleIsChinese, questions
 }
 
 /** Opens in a new tab so the session is not lost. */
-function TargetLink({ exercise: { target }, vi }: { exercise: Exercise; vi: boolean }) {
-  return <a className={styles.textLink} href={targetHref(target, vi)} target="_blank" rel="noreferrer">
+function TargetLink({ exercise: { target }, vi, context }: { exercise: Exercise; vi: boolean; context: LearnerContext }) {
+  return <a className={styles.textLink} href={targetHref(target, context)} target="_blank" rel="noreferrer">
     {target.family === "vocabulary" ? vi ? "Xem từ " : "Open the word " : vi ? "Xem chữ " : "Open the character "}
     <span lang="zh-CN">{target.text}</span>
     <span className={styles.srOnly}>{vi ? " (mở thẻ mới)" : " (opens in a new tab)"}</span>

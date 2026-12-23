@@ -73,7 +73,8 @@ export default async function VocabularyDetailPage({ params, searchParams }: Pro
       interfaceDirection={interfaceLocale.direction}
       knowledgeLanguage={knowledgeLanguage}
       learnerContextQuery={learnerContextQuery}
-      practiceLink={<PracticeLink id={result.detail.publicId} locale={interfaceLocale.code} />}
+      practiceLink={<PracticeLink id={result.detail.publicId} locale={interfaceLocale.code}
+        context={learnerContextQuery} />}
     />
   );
 }
