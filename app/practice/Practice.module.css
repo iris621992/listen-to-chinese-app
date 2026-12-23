@@ -65,6 +65,16 @@
   font-size: 1.0625rem; font-weight: 700;
 }
 .start a:hover { background: var(--interactive-secondary); }
+.groups { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.choices .groups > * {
+  min-height: 46px; max-width: 100%; padding: 0 16px; border: 2px solid var(--border-subtle); border-radius: 999px;
+  background: var(--surface-raised); color: inherit; font: inherit; font-weight: 600; cursor: pointer;
+}
+.choices .groups > :disabled { border-style: dashed; background: transparent; color: var(--text-muted); cursor: default; }
+.choices .groups > [aria-pressed="true"], .choices .groups > [data-chosen="true"] { border-color: var(--interactive-primary); background: #eef3e8; }
+.groups small { margin-left: 4px; font-weight: 400; }
+.choices .groupsHint { margin-top: 10px; }
+.groupsHint a, .kept a { color: var(--interactive-secondary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 12px; }
 .find input {
   flex: 0 1 340px; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px;
@@ -73,6 +83,9 @@
 .choices .find button { min-height: 44px; border: 0; background: transparent; color: var(--interactive-secondary); font-size: .9375rem; font-weight: 600; }
 .choices .find button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .targets { display: grid; gap: 14px; max-height: 440px; margin-top: 14px; padding-right: 4px; overflow-y: auto; }
+.targets > p { color: var(--text-secondary); }
+.targets > p:empty { display: none; }
+.targets[aria-busy="true"] { opacity: .6; }
 .targets h3 { margin: 0 0 8px; color: var(--text-secondary); font-size: .9375rem; font-weight: 600; }
 .targets [role="group"] > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
 .targets button { display: grid; justify-items: center; padding: 8px 6px 9px; line-height: 1.4; }
@@ -156,6 +169,7 @@
 .summary[data-missed="true"] .score { position: sticky; top: 120px; }
 .score h1 { font-size: 1.25rem; line-height: 1.2; font-weight: 600; }
 .score h1 strong { margin-right: 4px; color: var(--interactive-primary); font-size: 3.25rem; font-weight: 750; letter-spacing: -.03em; }
+.score .kept { margin: 0; font-size: .9375rem; }
 .score p { margin-bottom: 6px; color: var(--text-secondary); }
 .review h2 { margin-bottom: 14px; font-size: 1.3125rem; line-height: 1.35; font-weight: 700; }
 .review ul { display: grid; gap: 14px; }

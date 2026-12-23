@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FEEDBACK_OPEN_EVENT } from "@/components/FeedbackButton";
-import type { AccountLocale } from "@/lib/auth/accountLocale";
+import { accountHref, type AccountLocale } from "@/lib/auth/accountLocale";
+import { recordAnswer } from "@/lib/practice/bankBrowser";
 import type { Exercise, Localized } from "@/lib/practice/exercises";
 import { practiceHref, shuffled, targetHref, type LearnerContext } from "@/lib/practice/session";
 import styles from "../Practice.module.css";
@@ -29,8 +30,8 @@ function Sentence({ exercise, answered, blank }: { exercise: Exercise; answered:
   })}</p>;
 }
 
-export default function SessionRunner({ locale, context, title, titleIsChinese, questions: first }: {
-  locale: AccountLocale; context: LearnerContext; title: string; titleIsChinese: boolean; questions: Question[];
+export default function SessionRunner({ locale, context, title, titleIsChinese, signedIn, questions: first }: {
+  locale: AccountLocale; context: LearnerContext; title: string; titleIsChinese: boolean; signedIn: boolean; questions: Question[];
 }) {
   const vi = locale === "vi";
   const [questions, setQuestions] = useState(first);
@@ -41,8 +42,21 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
   const resultRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
+  /** Names this set in the learner's results; made with its first answer. */
+  const setId = useRef<string | null>(null);
+  const [unsaved, setUnsaved] = useState(false);
 
   const current = questions.at(step);
+
+  const choose = useCallback((option: Option) => {
+    if (!current) return;
+    moved.current = true;
+    setChosen(option);
+    if (!signedIn) return;
+    setId.current ??= crypto.randomUUID();
+    recordAnswer({ id: setId.current, total: questions.length }, current.exercise, option === current.exercise.answer)
+      .catch(() => setUnsaved(true));
+  }, [current, questions.length, signedIn]);
 
   // Focus follows the learner: to the next button once answered, then to the next question.
   useEffect(() => {
@@ -61,17 +75,15 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
   // The number beside each option also chooses it.
   useEffect(() => {
     if (!current || chosen !== null) return;
-    function choose(event: KeyboardEvent) {
+    function pick(event: KeyboardEvent) {
       if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
       if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
       const option = /^[1-9]$/.test(event.key) ? current?.options[Number(event.key) - 1] : undefined;
-      if (option === undefined) return;
-      moved.current = true;
-      setChosen(option);
+      if (option !== undefined) choose(option);
     }
-    window.addEventListener("keydown", choose);
-    return () => window.removeEventListener("keydown", choose);
-  }, [current, chosen]);
+    window.addEventListener("keydown", pick);
+    return () => window.removeEventListener("keydown", pick);
+  }, [current, chosen, choose]);
 
   const localized = (value: string | Localized) => typeof value === "string" ? value : value[locale];
 
@@ -83,6 +95,8 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
   }
   function start(chosenQuestions: Question[]) {
     moved.current = true;
+    setId.current = null;
+    setUnsaved(false);
     setQuestions(shuffled(chosenQuestions).map(({ exercise, options }) => ({ exercise, options: shuffled(options) })));
     setReplies([]);
     setChosen(null);
@@ -109,6 +123,10 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
         {missed.length ? <button type="button" className={styles.primary} onClick={() => start(missed.map(({ question }) => question))}>
           {vi ? `Làm lại ${missed.length} câu` : `Retry ${missed.length}`}</button> : null}
         <Link className={missed.length ? styles.secondary : styles.primary} href={practiceHref(context)}>{vi ? "Chọn bài khác" : "Choose another set"}</Link>
+        <p className={styles.kept}>{!signedIn ? <><Link href={accountHref("/login", locale)}>{vi ? "Đăng nhập" : "Sign in"}</Link>
+          {vi ? " để lưu kết quả và luyện lại câu làm sai." : " to keep your results and practise missed questions again."}</>
+          : unsaved ? vi ? "Một số câu chưa lưu được vào kết quả của bạn." : "Some answers could not be added to your results."
+          : <>{vi ? "Kết quả đã được lưu. " : "Your result is saved. "}<Link href={accountHref("/account/practice", locale)}>{vi ? "Xem kết quả luyện tập" : "See your practice"}</Link></>}</p>
       </section>
       {missed.length ? <section className={styles.review} aria-labelledby="practice-review">
         <h2 id="practice-review">{vi ? "Câu cần xem lại" : "Questions to review"}</h2>
@@ -151,7 +169,7 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
       <ul className={styles.options} data-short={options.every(isShort)}>{options.map((option, index) => {
         const state = !answered ? undefined : option === exercise.answer ? "right" : option === chosen ? "wrong" : "other";
         return <li key={localized(option)}><button type="button" disabled={answered} data-state={state}
-          onClick={() => { moved.current = true; setChosen(option); }}>
+          onClick={() => choose(option)}>
           <kbd aria-hidden="true">{index + 1}</kbd>
           <span className={isChinese(option) ? "chinese-text" : undefined} lang={isChinese(option) ? "zh-CN" : undefined}>{localized(option)}</span>
           <em>{state === "right" ? vi ? "Đáp án" : "Answer" : state === "wrong" ? vi ? "Bạn chọn" : "Your answer" : null}</em>

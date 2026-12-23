@@ -1,0 +1,23 @@
+import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
+import type { Exercise } from "./exercises";
+import type { CountedTarget, PracticeCount, PracticeFamily } from "./session";
+
+export async function findTargets(query: string, families: readonly PracticeFamily[]): Promise<CountedTarget[]> {
+  const { data, error } = await getBrowserAuthClient().rpc("practice_find_v1", { p_query: query, p_families: families });
+  if (error) throw error;
+  return data;
+}
+
+export async function countQuestions(targets: readonly string[], group: string | null): Promise<PracticeCount[]> {
+  const { data, error } = await getBrowserAuthClient().rpc("practice_count_v1", { p_subjects: targets, p_group: group });
+  if (error) throw error;
+  return data;
+}
+
+/** Keeps one answer for the signed-in learner. */
+export async function recordAnswer(set: { id: string; total: number }, { id, revision }: Exercise, correct: boolean): Promise<void> {
+  const { error } = await getBrowserAuthClient().rpc("practice_answer_v1", {
+    p_set: set.id, p_total: set.total, p_question: id, p_revision: revision, p_correct: correct,
+  });
+  if (error) throw error;
+}
