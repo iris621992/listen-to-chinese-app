@@ -36,9 +36,9 @@ test("a set is chosen by skill or by word, and unknown choices are refused", () 
   assert.equal(exercisesFor({}, EXERCISES).length, EXERCISES.length);
   assert.equal(SKILLS.reduce((sum, skill) => sum + exercisesFor({ skills: [skill] }, EXERCISES).length, 0), EXERCISES.length);
   assert.equal(practisedTargets().reduce((sum, { count }) => sum + count, 0), EXERCISES.length);
-  for (const { target, count } of practisedTargets()) assert.equal(exercisesFor({ target: target.id }, EXERCISES).length, count);
+  for (const { target, count } of practisedTargets()) assert.equal(exercisesFor({ targets: [target.id] }, EXERCISES).length, count);
   assert.equal(exercisesFor({ skills: ["listening"] }, EXERCISES), null);
-  assert.equal(exercisesFor({ target: "vocab_unknown" }, EXERCISES), null);
+  assert.equal(exercisesFor({ targets: ["vocab_unknown"] }, EXERCISES), null);
   assert.equal(exercisesFor({ skills: ["sound"] }, []), null);
 });
 
@@ -52,11 +52,15 @@ test("kinds of knowledge and of question can be combined, and survive the addres
   assert.equal(exercisesFor({ families: ["character"], skills: ["meaning"] }, EXERCISES), null);
   assert.equal(exercisesFor({ families: ["grammar"] }, EXERCISES), null);
 
-  const choice = { families: ["vocabulary", "character"], skills: ["sound", "form"], target: undefined, size: 20 };
+  const choice = { families: ["vocabulary", "character"], skills: ["sound", "form"], targets: [], size: 20 };
   const href = sessionHref(choice, {});
   assert.equal(href, "/practice/session?family=vocabulary,character&skill=sound,form&size=20");
   assert.deepEqual(readChoice(Object.fromEntries(new URL(href, "https://x.test").searchParams)), choice);
   assert.equal(readChoice({ size: "9999" }).size, 10);
+
+  const picked = [words[0].target.id, characters[0].target.id];
+  const both = exercisesFor(readChoice({ target: picked.join(",") }), EXERCISES);
+  assert.deepEqual(new Set(both.map(({ target }) => target.id)), new Set(picked));
 });
 
 test("shuffling keeps every option and leaves the original order alone", () => {

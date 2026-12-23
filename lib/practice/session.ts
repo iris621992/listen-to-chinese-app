@@ -3,6 +3,8 @@ import { EXERCISES, type Exercise, type ExerciseSkill, type ExerciseTarget } fro
 export const SKILLS: readonly ExerciseSkill[] = ["meaning", "context", "structure", "sound", "form"];
 export const SIZES = [5, 10, 20] as const;
 export const DEFAULT_SIZE = 10;
+/** Keeps the address of a set to a length every browser accepts. */
+export const MAX_TARGETS = 20;
 
 export type PracticeFamily = ExerciseTarget["family"];
 const FAMILIES: readonly PracticeFamily[] = ["vocabulary", "character"];
@@ -11,7 +13,8 @@ const FAMILIES: readonly PracticeFamily[] = ["vocabulary", "character"];
 export type SessionChoice = Readonly<{
   families?: readonly string[];
   skills?: readonly string[];
-  target?: string;
+  /** Permanent ids of particular words and characters. */
+  targets?: readonly string[];
   size?: number;
 }>;
 
@@ -27,7 +30,7 @@ export function shuffled<T>(items: readonly T[], random: () => number = Math.ran
 
 /** The questions that match a choice. Null when it names something unknown or matches nothing. */
 export function exercisesFor<T extends Pick<Exercise, "skill" | "target">>(
-  { families = [], skills = [], target }: SessionChoice,
+  { families = [], skills = [], targets = [] }: SessionChoice,
   available: readonly T[],
 ): T[] | null {
   if (families.some((family) => !FAMILIES.includes(family as PracticeFamily))) return null;
@@ -35,7 +38,7 @@ export function exercisesFor<T extends Pick<Exercise, "skill" | "target">>(
   const found = available.filter((exercise) =>
     (!families.length || families.includes(exercise.target.family))
     && (!skills.length || skills.includes(exercise.skill))
-    && (target === undefined || exercise.target.id === target));
+    && (!targets.length || targets.includes(exercise.target.id)));
   return found.length ? found : null;
 }
 
@@ -46,13 +49,13 @@ export function readChoice(query: Readonly<Record<string, string | string[] | nu
   return {
     families: one("family")?.split(",") ?? [],
     skills: one("skill")?.split(",") ?? [],
-    target: one("target"),
+    targets: one("target")?.split(",").slice(0, MAX_TARGETS) ?? [],
     size: SIZES.find((allowed) => allowed === size) ?? DEFAULT_SIZE,
   };
 }
 
 /** Each practised word or character once, in pinyin order, with its number of questions. */
-export function practisedTargets(available: readonly Exercise[] = EXERCISES): { target: ExerciseTarget; count: number }[] {
+export function practisedTargets(available: readonly Pick<Exercise, "target">[] = EXERCISES): { target: ExerciseTarget; count: number }[] {
   const targets = new Map<string, { target: ExerciseTarget; count: number }>();
   for (const { target } of available) {
     const known = targets.get(target.id);
@@ -75,7 +78,7 @@ export function sessionHref(choice: SessionChoice, context: LearnerContext): str
   const query = new URLSearchParams();
   if (choice.families?.length) query.set("family", choice.families.join(","));
   if (choice.skills?.length) query.set("skill", choice.skills.join(","));
-  if (choice.target) query.set("target", choice.target);
+  if (choice.targets?.length) query.set("target", choice.targets.join(","));
   if (choice.size && choice.size !== DEFAULT_SIZE) query.set("size", String(choice.size));
   for (const [name, value] of Object.entries(context)) query.set(name, value);
   // A comma is safe in an address, and keeps it readable.

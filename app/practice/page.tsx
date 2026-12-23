@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { resolveAccountLocale } from "@/lib/auth/accountLocale";
 import { availableExercises } from "@/lib/practice/availableExercises";
-import { practisedTargets, sessionHref } from "@/lib/practice/session";
 import { preservedLearnerContextQuery, type LearnerContextQueryInput } from "@/lib/proficiencyContext";
 import PracticeBuilder from "./PracticeBuilder";
 import styles from "./Practice.module.css";
@@ -16,8 +14,6 @@ export default async function PracticePage({ searchParams }: {
   const context = preservedLearnerContextQuery(query);
   const vi = locale === "vi";
   const available = await availableExercises();
-  const targets = practisedTargets(available);
-  const count = (value: number) => vi ? `${value} câu` : value === 1 ? "1 question" : `${value} questions`;
 
   return <main className={styles.page} lang={locale}>
     <header className={styles.intro}>
@@ -29,23 +25,5 @@ export default async function PracticePage({ searchParams }: {
 
     {available.length ? <PracticeBuilder locale={locale} context={context}
       questions={available.map(({ skill, target }) => ({ skill, target }))} /> : null}
-
-    <div className={styles.pickers}>
-      {(["vocabulary", "character"] as const).map((family) => {
-        const items = targets.filter(({ target }) => target.family === family);
-        return items.length ? <section key={family} aria-labelledby={`practice-${family}`}>
-          <h2 id={`practice-${family}`}>{family === "vocabulary"
-            ? vi ? "Hoặc luyện riêng một từ" : "Or practise one word"
-            : vi ? "Hoặc luyện riêng một chữ" : "Or practise one character"}</h2>
-          <ul>
-            {items.map(({ target, count: total }) => <li key={target.id}><Link href={sessionHref({ target: target.id }, context)}>
-              <span className="chinese-text" lang="zh-CN">{target.text}</span>
-              <span lang="zh-Latn">{target.pinyin}</span>
-              <small>{count(total)}</small>
-            </Link></li>)}
-          </ul>
-        </section> : null;
-      })}
-    </div>
   </main>;
 }
