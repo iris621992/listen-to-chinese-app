@@ -137,3 +137,9 @@ test("the interface language is one dropdown fed by the shared language list", a
   assert.match(select, /enabledInterfaceLocales/);
   assert.match(select, /languages\.map\(.*<option/);
 });
+
+test("settings are aligned rows grouped by topic, with account deletion last", async () => {
+  const page = await read("app/account/settings/page.tsx");
+  const order = ["<ProfileEditor", "/auth/signout", "<LanguageSelect", "<DownloadList", 'id="delete-account"'].map((part) => page.indexOf(part));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), "expected profile, sign-in, language, data, deletion");
+});

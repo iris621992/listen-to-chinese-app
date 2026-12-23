@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import AccountShell from "@/app/account/AccountShell";
 import DownloadList from "@/app/account/DownloadList";
 import ProfileEditor from "@/app/account/ProfileEditor";
@@ -25,51 +26,64 @@ export default async function SettingsPage({ searchParams }: Props) {
 
   return <AccountShell locale={locale} active="settings" library={library}>
     <h1 className={styles.title}>{vi ? "Hồ sơ và cài đặt" : "Profile and settings"}</h1>
-    <div className={styles.two}>
-      <section className={styles.card}>
-        <h2 className={styles.heading}>{vi ? "Hồ sơ" : "Profile"}</h2>
-        <div className={styles.profile}><ProfileEditor locale={locale} initialName={displayName} initialAvatarPath={avatarPath} /></div>
-        <div><div className={styles.label}>Email</div>
-          <div style={{ overflowWrap: "anywhere" }}>{identity.email ?? (vi ? "Tài khoản đã xác thực" : "Authenticated account")}</div></div>
-        <div className={styles.row}>
-          <Link className={styles.secondary} href={accountHref("/reset-password", locale)}>{vi ? "Đổi mật khẩu" : "Change password"}</Link>
-          <form action="/auth/signout" method="post">
-            <input type="hidden" name="uiLang" value={locale} />
-            <button type="submit" className={styles.secondary}>{vi ? "Đăng xuất" : "Sign out"}</button>
-          </form>
-        </div>
-      </section>
-      <section className={styles.card}>
-        <h2 className={styles.heading}>{vi ? "Ngôn ngữ giao diện" : "Interface language"}</h2>
-        <div className={styles.row}>
-          <LanguageSelect locale={locale} label={vi ? "Ngôn ngữ giao diện" : "Interface language"} />
-        </div>
-      </section>
-      <section className={`${styles.card} ${styles.wideCell}`}>
-        <h2 className={styles.heading}>{vi ? "Dữ liệu và tài khoản" : "Data and account"}</h2>
-        {library ? <div className={`${styles.between} ${styles.divided}`}>
-          <div className={styles.grow}><strong>{vi ? "Tải danh sách đã lưu" : "Download your saved list"}</strong>
-            <p className={styles.muted}>{vi ? "Một file mở bằng Excel, gồm mọi mục đã lưu và bộ sưu tập của chúng." : "One file that opens in Excel, with every saved item and its collections."}</p></div>
-          <DownloadList locale={locale} items={library.items} collections={library.collections}
-            fileName={vi ? "YunChinese đã lưu" : "YunChinese saved"} label={vi ? "Tải về" : "Download"} />
-        </div> : null}
-        <details id="delete-account" className={styles.divided} open={Boolean(deleteError)}>
-          <summary style={{ cursor: "pointer", minHeight: 44 }}><strong>{vi ? "Xóa tài khoản" : "Delete account"}</strong></summary>
-          <form className={styles.form} action={deleteLearnerAccount}>
-            <input type="hidden" name="uiLang" value={locale} />
-            <p className={styles.muted}>{vi
-              ? "Xóa hẳn tài khoản, ảnh đại diện, mọi mục đã lưu và bộ sưu tập. Không khôi phục được."
-              : "This permanently deletes your account, picture, saved items and collections. It cannot be undone."}</p>
-            {deleteError ? <p role="alert" className={styles.error}>{deleteError}</p> : null}
-            <label className={styles.label} htmlFor="delete-password">{vi ? "Nhập mật khẩu để xác nhận" : "Enter your password to confirm"}</label>
-            <input id="delete-password" name="password" type="password" autoComplete="current-password" maxLength={128} required
-              className={styles.input} style={{ flex: "none", maxWidth: 360 }} />
-            <label className={styles.row}><input type="checkbox" name="confirm" value="yes" required style={{ width: 22, height: 22 }} />
-              <span>{vi ? "Tôi hiểu là không khôi phục được" : "I understand this cannot be undone"}</span></label>
-            <div><button type="submit" className={styles.danger}>{vi ? "Xóa tài khoản của tôi" : "Delete my account"}</button></div>
-          </form>
-        </details>
-      </section>
-    </div>
+    <Topic title={vi ? "Hồ sơ" : "Profile"}>
+      <ProfileEditor locale={locale} initialName={displayName} initialAvatarPath={avatarPath} />
+    </Topic>
+    <Topic title={vi ? "Đăng nhập" : "Sign-in"}>
+      <div className={styles.setting}>
+        <h3 className={styles.settingName}>Email</h3>
+        <div className={styles.settingValue}>{identity.email ?? (vi ? "Tài khoản đã xác thực" : "Authenticated account")}</div>
+        <form action="/auth/signout" method="post">
+          <input type="hidden" name="uiLang" value={locale} />
+          <button type="submit" className={styles.secondary}>{vi ? "Đăng xuất" : "Sign out"}</button>
+        </form>
+      </div>
+      <div className={styles.setting}>
+        <h3 className={styles.settingName}>{vi ? "Mật khẩu" : "Password"}</h3>
+        <div className={styles.settingValue} aria-hidden="true">••••••••</div>
+        <Link className={styles.secondary} href={accountHref("/reset-password", locale)}>{vi ? "Đổi mật khẩu" : "Change password"}</Link>
+      </div>
+    </Topic>
+    <Topic title={vi ? "Giao diện" : "Interface"}>
+      <div className={styles.setting}>
+        <h3 className={styles.settingName}>{vi ? "Ngôn ngữ" : "Language"}</h3>
+        <div className={styles.row}><LanguageSelect locale={locale} label={vi ? "Ngôn ngữ giao diện" : "Interface language"} /></div>
+      </div>
+    </Topic>
+    <Topic title={vi ? "Dữ liệu" : "Your data"}>
+      {library ? <div className={styles.setting}>
+        <h3 className={styles.settingName}>{vi ? "Danh sách đã lưu" : "Saved list"}</h3>
+        <div className={styles.settingValue}>{vi ? "Một file mở bằng Excel, gồm mọi mục đã lưu và bộ sưu tập của chúng." : "One file that opens in Excel, with every saved item and its collections."}</div>
+        <DownloadList locale={locale} items={library.items} collections={library.collections}
+          fileName={vi ? "YunChinese đã lưu" : "YunChinese saved"} label={vi ? "Tải về" : "Download"} />
+      </div> : null}
+      <details id="delete-account" open={Boolean(deleteError)}>
+        <summary className={styles.setting}>
+          <strong className={styles.settingName}>{vi ? "Xóa tài khoản" : "Delete account"}</strong>
+          <span className={styles.settingValue}>{vi ? "Xóa hẳn tài khoản và mọi dữ liệu của bạn." : "Permanently remove your account and all your data."}</span>
+          <span className={styles.danger}>{vi ? "Xóa" : "Delete"}</span>
+        </summary>
+        <form className={styles.form} action={deleteLearnerAccount}>
+          <input type="hidden" name="uiLang" value={locale} />
+          <p className={styles.muted}>{vi
+            ? "Xóa hẳn tài khoản, ảnh đại diện, mọi mục đã lưu và bộ sưu tập. Không khôi phục được."
+            : "This permanently deletes your account, picture, saved items and collections. It cannot be undone."}</p>
+          {deleteError ? <p role="alert" className={styles.error}>{deleteError}</p> : null}
+          <label className={styles.label} htmlFor="delete-password">{vi ? "Nhập mật khẩu để xác nhận" : "Enter your password to confirm"}</label>
+          <input id="delete-password" name="password" type="password" autoComplete="current-password" maxLength={128} required
+            className={styles.input} style={{ flex: "none", maxWidth: 360 }} />
+          <label className={styles.row}><input type="checkbox" name="confirm" value="yes" required style={{ width: 22, height: 22 }} />
+            <span>{vi ? "Tôi hiểu là không khôi phục được" : "I understand this cannot be undone"}</span></label>
+          <div><button type="submit" className={styles.danger}>{vi ? "Xóa tài khoản của tôi" : "Delete my account"}</button></div>
+        </form>
+      </details>
+    </Topic>
   </AccountShell>;
+}
+
+function Topic({ title, children }: { title: string; children: ReactNode }) {
+  return <section className={styles.settings}>
+    <h2 className={`${styles.heading} ${styles.settingsTopic}`}>{title}</h2>
+    <div className={styles.settingsRows}>{children}</div>
+  </section>;
 }
