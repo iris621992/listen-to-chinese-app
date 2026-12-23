@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { type AccountLocale } from "@/lib/auth/accountLocale";
 import {
   filterSavedItems, groupSavedItems, savedItemHref,
@@ -11,10 +11,11 @@ import {
 import { addToCollection, removeFromCollection, unsaveItems } from "@/lib/savedLibraryWrites";
 import ItemNotes from "@/components/ItemNotes";
 import { itemKey, type LearnerNote } from "@/lib/learnerNotes";
+import { PAGE_SIZE, pageCount } from "@/lib/pages";
+import Pager from "./Pager";
 import { useLibraryWrite } from "./useLibraryWrite";
 import styles from "./Account.module.css";
 
-const PAGE = 20;
 const keyOf: (item: SavedItem) => string = itemKey;
 const neverChanges = () => () => {};
 
@@ -31,7 +32,8 @@ export default function SavedList({ locale, library, notes, initialQuery = "", c
   const [filter, setFilter] = useState<SavedFilter>({
     query: initialQuery, kind: "all", collection: collectionId ?? "all", sort: "new",
   });
-  const [limit, setLimit] = useState(PAGE);
+  const [wantedPage, setPage] = useState(1);
+  const top = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [open, setOpen] = useState<string | null>(null);
   const { write, busy, notice } = useLibraryWrite(locale);
@@ -41,7 +43,9 @@ export default function SavedList({ locale, library, notes, initialQuery = "", c
   const scope = collectionId
     ? library.items.filter((item) => item.collections.includes(collectionId)) : library.items;
   const found = filterSavedItems(scope, filter);
-  const shown = found.slice(0, limit);
+  // Deleting the last item of the last page leads back to the page before it.
+  const page = Math.min(wantedPage, pageCount(found.length));
+  const shown = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const groups = inBrowser || filter.sort === "pinyin"
     ? groupSavedItems(shown, filter.sort, locale, new Date())
     : [{ key: "all", label: "", items: shown }];
@@ -53,7 +57,7 @@ export default function SavedList({ locale, library, notes, initialQuery = "", c
 
   function change(next: Partial<SavedFilter>) {
     setFilter((before) => ({ ...before, ...next }));
-    setLimit(PAGE);
+    setPage(1);
     setSelected(new Set());
   }
   function toggle(item: SavedItem) {
@@ -134,6 +138,7 @@ export default function SavedList({ locale, library, notes, initialQuery = "", c
     </div>
     {notice ? <p role={notice.ok ? "status" : "alert"} className={notice.ok ? styles.notice : styles.error}>{notice.text}</p> : null}
 
+    <div ref={top} className={styles.listTop} />
     {groups.map((group) => group.items.length ? <section key={group.key} className={styles.group}>
       {group.label ? <h2 className={styles.groupLabel}>{group.label}</h2> : null}
       <ul className={styles.list}>
@@ -184,11 +189,7 @@ export default function SavedList({ locale, library, notes, initialQuery = "", c
       </ul>
     </section> : null)}
 
-    {found.length > limit ? <div className={styles.row}>
-      <button type="button" className={styles.secondary} onClick={() => setLimit(limit + PAGE)}>
-        {vi ? `Xem thêm ${Math.min(PAGE, found.length - limit)} mục` : `Show ${Math.min(PAGE, found.length - limit)} more`}</button>
-      <span className={styles.muted}>{vi ? `Đang xem ${limit} trên ${found.length}` : `Showing ${limit} of ${found.length}`}</span>
-    </div> : null}
+    <Pager locale={locale} total={found.length} page={page} top={top} onPage={(next) => { setPage(next); setOpen(null); }} />
     {found.length === 0 && scope.length > 0 ? <section className={styles.card}>
       <strong>{vi ? "Không tìm thấy mục nào phù hợp" : "No matching items"}</strong>
       <p className={styles.muted}>{vi ? "Thử từ khóa ngắn hơn, hoặc xem lại toàn bộ." : "Try a shorter search, or show everything again."}</p>

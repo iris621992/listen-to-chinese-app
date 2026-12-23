@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { AccountLocale } from "@/lib/auth/accountLocale";
 import {
   NOTE_MAX, cleanNote, filterNotes, groupNotes, itemKey, monthName, noteMonths, type LearnerNote, type NoteFilter, type NoteItem,
 } from "@/lib/learnerNotes";
 import { addNote, deleteNote, editNote, markNote, type NoteDraft } from "@/lib/learnerNotesWrites";
 import { savedItemHref, type SavedItem } from "@/lib/savedLibrary";
+import { PAGE_SIZE, pageCount } from "@/lib/pages";
+import Pager from "../Pager";
 import { useLibraryWrite } from "../useLibraryWrite";
 import styles from "../Account.module.css";
 
-const PAGE = 20;
 const ALL: NoteFilter = { query: "", about: "all", month: "all", mark: "all" };
 const neverChanges = () => () => {};
 type Choice = { item: NoteItem; label: string };
@@ -21,7 +22,8 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
 }) {
   const vi = locale === "vi";
   const [filter, setFilter] = useState<NoteFilter>({ ...ALL, about: initialAbout });
-  const [limit, setLimit] = useState(PAGE);
+  const [wantedPage, setPage] = useState(1);
+  const top = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -37,14 +39,16 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
     }
   }
   const found = filterNotes(notes, filter);
-  const shown = found.slice(0, limit);
+  // Deleting the last item of the last page leads back to the page before it.
+  const page = Math.min(wantedPage, pageCount(found.length));
+  const shown = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const groups = inBrowser ? groupNotes(shown, locale, new Date()) : [{ key: "all", label: "", notes: shown }];
   const oneItem = notes.find((note) => note.item && itemKey(note.item) === filter.about)?.item;
   const narrowed = filter.query.trim() !== "" || filter.about !== "all" || filter.month !== "all";
 
   function change(next: Partial<NoteFilter>) {
     setFilter((before) => ({ ...before, ...next }));
-    setLimit(PAGE);
+    setPage(1);
     setOpen(null);
     setEditing(false);
   }
@@ -103,6 +107,7 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
       ? "Bạn chưa có ghi chú nào. Bạn cũng có thể bấm nút Ghi chú ngay trong bài từ vựng hoặc Hán tự."
       : "No notes yet. You can also press Notes on any word or character lesson."}</p>}
 
+    <div ref={top} className={styles.listTop} />
     {groups.map((group) => group.notes.length ? <section key={group.key} className={styles.group}>
       {group.label ? <h2 className={styles.groupLabel}>{group.label}</h2> : null}
       <ul className={styles.list}>
@@ -156,11 +161,7 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
       </ul>
     </section> : null)}
 
-    {found.length > limit ? <div className={styles.row}>
-      <button type="button" className={styles.secondary} onClick={() => setLimit(limit + PAGE)}>
-        {vi ? `Xem thêm ${Math.min(PAGE, found.length - limit)} ghi chú` : `Show ${Math.min(PAGE, found.length - limit)} more`}</button>
-      <span className={styles.muted}>{vi ? `Đang xem ${limit} trên ${found.length}` : `Showing ${limit} of ${found.length}`}</span>
-    </div> : null}
+    <Pager locale={locale} total={found.length} page={page} top={top} onPage={(next) => { setPage(next); setOpen(null); setEditing(false); }} />
     {notes.length > 0 && found.length === 0 ? <p className={styles.muted}>{vi ? "Không có ghi chú nào phù hợp." : "No matching notes."}</p> : null}
   </>;
 }
