@@ -9,12 +9,22 @@ const legacyProficiencyRedirects = [
   { source: "/hsk6", destination: "/resources?levelSystem=HSK&level=HSK6", permanent: false },
 ] as const;
 
+// Other sites must not show our pages inside theirs, where a click could be stolen.
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async redirects() {
     return [...legacyProficiencyRedirects];
   },
   async headers() {
     return [
+      { source: "/:path*", headers: securityHeaders },
       {
         source: "/preview/vocabulary",
         headers: [
