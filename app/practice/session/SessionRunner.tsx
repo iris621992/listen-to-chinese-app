@@ -18,8 +18,10 @@ type Reply = Option | null;
 const isShort = (option: Option) => typeof option === "string" && option.length <= (isChinese(option) ? 3 : 8);
 const isChinese = (option: Option) => typeof option === "string" && /\p{Script=Han}/u.test(option);
 
-/** The sentence with its blank or marked word. Once answered, the blank shows the right word. */
-function Sentence({ exercise, answered, blank }: { exercise: Exercise; answered: boolean; blank: string }) {
+/** The sentence to translate into Chinese, or the Chinese one with its blank or marked word. Once answered, the blank shows
+ * the right word. */
+function Sentence({ exercise, locale, answered, blank }: { exercise: Exercise; locale: AccountLocale; answered: boolean; blank: string }) {
+  if (exercise.source) return <p className={styles.sentence}>{exercise.source[locale]}</p>;
   if (!exercise.sentence) return null;
   const parts = exercise.sentence.split(/(___|\[[^\]]+\])/);
   return <p className={`${styles.sentence} chinese-text`} lang="zh-CN">{parts.map((part, index) => {
@@ -132,7 +134,7 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
         <h2 id="practice-review">{vi ? "Câu cần xem lại" : "Questions to review"}</h2>
         <ul>{missed.map(({ question: { exercise }, reply }) => <li key={exercise.id}>
           <p className={styles.reviewPrompt}>{exercise.prompt[locale]}</p>
-          <Sentence exercise={exercise} answered blank="" />
+          <Sentence exercise={exercise} locale={locale} answered blank="" />
           <dl>
             <div data-state="right"><dt>{vi ? "Đáp án" : "Answer"}</dt>
               <dd lang={isChinese(exercise.answer) ? "zh-CN" : undefined}>{localized(exercise.answer)}</dd></div>
@@ -150,7 +152,7 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
   const answered = chosen !== null;
   const correct = chosen === exercise.answer;
   const report = () => window.dispatchEvent(new CustomEvent(FEEDBACK_OPEN_EVENT, {
-    detail: `${exercise.id}: ${exercise.sentence ?? exercise.prompt[locale]}`,
+    detail: `${exercise.id}: ${exercise.sentence ?? (exercise.source ?? exercise.prompt)[locale]}`,
   }));
 
   return <div className={styles.session}>
@@ -163,8 +165,8 @@ export default function SessionRunner({ locale, context, title, titleIsChinese, 
 
     <section className={styles.card}>
       <div className={styles.question}>
-        <h1 ref={promptRef} tabIndex={-1} data-alone={!exercise.sentence}>{exercise.prompt[locale]}</h1>
-        <Sentence exercise={exercise} answered={answered} blank={vi ? "chỗ trống" : "blank"} />
+        <h1 ref={promptRef} tabIndex={-1} data-alone={!exercise.sentence && !exercise.source}>{exercise.prompt[locale]}</h1>
+        <Sentence exercise={exercise} locale={locale} answered={answered} blank={vi ? "chỗ trống" : "blank"} />
       </div>
       <ul className={styles.options} data-short={options.every(isShort)}>{options.map((option, index) => {
         const state = !answered ? undefined : option === exercise.answer ? "right" : option === chosen ? "wrong" : "other";

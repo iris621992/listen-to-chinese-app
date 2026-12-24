@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { createServerAuthClient } from "@/lib/supabase/authServer";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import type { AccountLocale } from "@/lib/auth/accountLocale";
 import type { Exercise } from "./exercises";
 import type { CountedTarget, PracticeCount, PracticeGroups, SessionChoice } from "./session";
 
@@ -11,31 +12,32 @@ async function answer<T>(request: PromiseLike<{ data: unknown; error: unknown }>
   return data as T;
 }
 
-/** The same for everyone, so visitors share one answer for five minutes. */
-export const practiceOverview = unstable_cache(async () => {
+/** Some questions are only for learners of one language, so every request names the language of the page. Visitors share one
+ * answer per language for five minutes. */
+export const practiceOverview = unstable_cache(async (locale: AccountLocale) => {
   const client = createServerSupabaseClient();
   const [counts, suggestions] = await Promise.all([
-    answer<PracticeCount[]>(client.rpc("practice_count_v1")),
-    answer<CountedTarget[]>(client.rpc("practice_find_v1")),
+    answer<PracticeCount[]>(client.rpc("practice_count_v1", { p_locale: locale })),
+    answer<CountedTarget[]>(client.rpc("practice_find_v1", { p_locale: locale })),
   ]);
   return { counts, suggestions };
-}, ["practice-overview.v1"], { revalidate: 300 });
+}, ["practice-overview.v2"], { revalidate: 300 });
 
-export const practiceTotal = unstable_cache(async (id: string) => {
-  const counts = await answer<PracticeCount[]>(createServerSupabaseClient().rpc("practice_count_v1", { p_subjects: [id] }));
+export const practiceTotal = unstable_cache(async (id: string, locale: AccountLocale) => {
+  const counts = await answer<PracticeCount[]>(createServerSupabaseClient().rpc("practice_count_v1", { p_subjects: [id], p_locale: locale }));
   return counts.reduce((sum, { count }) => sum + count, 0);
-}, ["practice-total.v1"], { revalidate: 300 });
+}, ["practice-total.v2"], { revalidate: 300 });
 
 /** A set drawn at random. It is read with the learner's session, if any, so that questions they have not answered come first. */
-export async function drawExercises({ families, skills, targets, group, size }: SessionChoice): Promise<Exercise[]> {
+export async function drawExercises({ families, skills, targets, group, size }: SessionChoice, locale: AccountLocale): Promise<Exercise[]> {
   const client = await createServerAuthClient();
   return answer(client.rpc("practice_draw_v1", {
-    p_families: families, p_skills: skills, p_subjects: targets, p_group: group, p_size: size,
+    p_families: families, p_skills: skills, p_subjects: targets, p_group: group, p_size: size, p_locale: locale,
   }));
 }
 
-export async function practiceGroups(): Promise<PracticeGroups> {
-  return answer((await createServerAuthClient()).rpc("practice_groups_v1"));
+export async function practiceGroups(locale: AccountLocale): Promise<PracticeGroups> {
+  return answer((await createServerAuthClient()).rpc("practice_groups_v1", { p_locale: locale }));
 }
 
 export type PracticeHistory = {
@@ -44,6 +46,6 @@ export type PracticeHistory = {
   sets: { id: string; total: number; answered: number; correct: number; subjects: string[]; started_at: string }[];
   review: (Exercise & { wrong_count: number; answered_at: string })[];
 };
-export async function practiceHistory(): Promise<PracticeHistory> {
-  return answer((await createServerAuthClient()).rpc("practice_history_v1"));
+export async function practiceHistory(locale: AccountLocale): Promise<PracticeHistory> {
+  return answer((await createServerAuthClient()).rpc("practice_history_v1", { p_locale: locale }));
 }

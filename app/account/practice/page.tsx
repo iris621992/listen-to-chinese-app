@@ -15,7 +15,7 @@ export default async function PracticeResultsPage({ searchParams }: Props) {
   const vi = locale === "vi";
   const context: LearnerContext = vi ? { uiLang: "vi" } : {};
   const { library, notes } = await loadAccountPage(locale);
-  const history = await practiceHistory().catch(() => null);
+  const history = await practiceHistory(locale).catch(() => null);
 
   return <AccountShell locale={locale} active="practice" library={library} notes={notes}>
     <div className={styles.between}>

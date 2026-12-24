@@ -45,6 +45,16 @@ test("the page never receives the whole bank", async () => {
   assert.doesNotMatch(await read("app/practice/PracticeBuilder.tsx"), /practice_draw|sentence|others/);
 });
 
+test("every request for questions names the learner's language", async () => {
+  // Without it the database leaves out the questions written for one language.
+  for (const path of ["lib/practice/bank.ts", "lib/practice/bankBrowser.ts"]) {
+    const source = await read(path);
+    const requests = source.split("rpc(\"practice_").slice(1).filter((request) => !request.startsWith("answer_v1"));
+    assert.ok(requests.length);
+    for (const request of requests) assert.match(request.slice(0, request.indexOf("})")), /p_locale: locale/);
+  }
+});
+
 test("answers are kept only for a signed-in learner", async () => {
   assert.match(await read("app/practice/session/SessionRunner.tsx"), /if \(!signedIn\) return;[\s\S]*recordAnswer\(/);
   assert.match(await read("app/practice/session/page.tsx"), /if \(group && !learner\) redirect\(accountHref\("\/login"/);
