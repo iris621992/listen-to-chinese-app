@@ -1,3 +1,6 @@
+"use client";
+
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import { toneName } from "./CharacterOverviewTable";
 import type { OverviewLocale } from "./characterOverview";
@@ -46,5 +49,28 @@ export function ReadingComparisonBlock({ comparison, labels }: { comparison: Rea
         <span><strong lang="zh-Latn">{line.pinyin}</strong> — <CharacterMarkdownInline text={line.meaning} /></span>
       </li>)}</ul>
     </div>)}
+  </>;
+}
+
+/** One tab per reading. Every panel stays in the page, so links and page search still know its words. */
+export function ReadingTabs({ label, tabs }: { label: string; tabs: { index: number; pinyin: string; content: ReactNode }[] }) {
+  const id = useId();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const [selected, setSelected] = useState(0);
+  const active = Math.min(selected, tabs.length - 1);
+  const move = (event: KeyboardEvent) => {
+    const next = { ArrowRight: (active + 1) % tabs.length, ArrowLeft: (active - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setSelected(next);
+    buttons.current[next]?.focus();
+  };
+  return <>
+    <div className={styles.tabs} role="tablist" aria-label={label}>{tabs.map((tab, index) =>
+      <button key={tab.index} type="button" role="tab" lang="zh-Latn" data-reading={tab.index % 4}
+        ref={element => { buttons.current[index] = element; }} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`}
+        aria-selected={index === active} tabIndex={index === active ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={move}>{tab.pinyin}</button>)}</div>
+    {tabs.map((tab, index) => <div key={tab.index} role="tabpanel" className={styles.panel} id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`}
+      hidden={index !== active}>{tab.content}</div>)}
   </>;
 }

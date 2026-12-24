@@ -52,10 +52,16 @@ function grouped(html, heading) {
   }));
 }
 
+// The representative words: one tab and one panel per reading.
+const wordTabs = html => [...html.matchAll(/<button[^>]*role="tab"[^>]*>(.*?)<\/button>/gsu)].map(([, name], index) => {
+  const panel = html.split('role="tabpanel"')[index + 1];
+  return { reading: name, hidden: panel.slice(0, panel.indexOf(">")).includes("hidden"), text: plain(panel.match(/<table>.*?<\/table>/su)[0]) };
+});
+
 test("every meaning and word of 好 stands under its own reading", () => {
   const html = render(hao());
-  for (const heading of ["Ý nghĩa", "Từ tiêu biểu"]) {
-    const groups = grouped(html, heading);
+  assert.deepEqual(wordTabs(html).map(tab => tab.hidden), [false, true]);
+  for (const [heading, groups] of [["Ý nghĩa", grouped(html, "Ý nghĩa")], ["Từ tiêu biểu", wordTabs(html)]]) {
     assert.deepEqual(groups.map(group => group.reading), ["hǎo", "hào"], heading);
     assert.ok(groups[0].text.includes("好吃") && !groups[0].text.includes("好客"), heading);
     assert.ok(groups[1].text.includes("好客") && !groups[1].text.includes("好吃"), heading);
@@ -83,11 +89,20 @@ test("the two 好学 link to different entries", () => {
   assert.ok(fond.includes('href="/fond"') && !fond.includes("/easy"));
 });
 
+test("a word no reading claims stays visible below the tabs", () => {
+  const draft = hao();
+  const [three] = draft.character.reading_contexts;
+  three.representative_vocabulary.items = three.representative_vocabulary.items.filter(key => key !== "rel.hao.zhihao");
+  const html = render(draft);
+  assert.ok(wordTabs(html).every(tab => !tab.text.includes("只好")));
+  assert.ok(plain(html.split('role="tabpanel"')[2].split("</table>")[1]).includes("只好"));
+});
+
 test("a character with one reading keeps its ungrouped page", () => {
   const draft = hao();
   draft.character.reading_contexts.pop();
   const html = render(draft);
-  assert.doesNotMatch(html, /rowgroup|data-reading/u);
+  assert.doesNotMatch(html, /rowgroup|data-reading|role="tab"/u);
   assert.equal(grouped(html, "Ý nghĩa").length, 1);
 });
 

@@ -2,7 +2,7 @@ import CharacterGlyphArt from "./CharacterGlyphArt";
 import { regularStageGlyph } from "./regularStageGlyph";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
-import { ReadingCards, ReadingComparisonBlock, ReadingLabel } from "./CharacterReadings";
+import { ReadingCards, ReadingComparisonBlock, ReadingLabel, ReadingTabs } from "./CharacterReadings";
 import type { ReadingComparison, ReadingGroup } from "./readingGroups";
 import { buildMeaningTrees, leafCount, type MeaningNode } from "./meaningTree";
 import styles from "./CharacterPresentation.module.css";
@@ -420,20 +420,21 @@ export function WordTable({ words, groups = [], locale, labels = locale, links }
 }) {
   const ui = copy2[labels];
   const showPinyin = words.some(item => item.pinyin);
-  // A word no reading claims keeps its place in a last group without a heading.
-  const byReading: { reading?: Reading; words: typeof words }[] = groups.map(({ pinyin, words: keys }, index) =>
-    ({ reading: { index, pinyin }, words: words.filter(item => keys.has(item.key)) }));
-  const parts = [...byReading, { words: words.filter(item => !groups.some(group => group.words.has(item.key))) }]
-    .filter(part => part.words.length);
-  return <div className="character-content-table"><table>
+  const table = (rows: typeof words) => <div className="character-content-table"><table>
     <thead lang={labels}><tr><th scope="col">{ui.representative}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
-    {parts.map((part, index) => <tbody key={index}>
-      <GroupHeading reading={part.reading} columns={showPinyin ? 3 : 2} />
-      {part.words.map(({ word, pinyin, gloss }, line) => <tr key={line}><td><Word text={word} pinyin={pinyin} links={links} /></td>
-        {showPinyin && <td className="character-pinyin">{pinyin}</td>}
-        <td><CharacterMarkdownInline text={gloss} /></td></tr>)}
-    </tbody>)}
+    <tbody>{rows.map(({ word, pinyin, gloss }, index) => <tr key={index}><td><Word text={word} pinyin={pinyin} links={links} /></td>
+      {showPinyin && <td className="character-pinyin">{pinyin}</td>}
+      <td><CharacterMarkdownInline text={gloss} /></td></tr>)}</tbody>
   </table></div>;
+  const tabs = groups.map((group, index) => ({ index, pinyin: group.pinyin, words: words.filter(item => group.words.has(item.key)) }))
+    .filter(tab => tab.words.length);
+  if (!tabs.length) return table(words);
+  // A word no reading claims is never hidden behind a tab: it stays in view below them.
+  const unclaimed = words.filter(item => !groups.some(group => group.words.has(item.key)));
+  return <>
+    <ReadingTabs label={ui.representative} tabs={tabs.map(tab => ({ index: tab.index, pinyin: tab.pinyin, content: table(tab.words) }))} />
+    {unclaimed.length > 0 && table(unclaimed)}
+  </>;
 }
 
 // Stages in the order they were authored; items without a form role are ordinary paragraphs.
