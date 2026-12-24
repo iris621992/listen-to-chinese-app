@@ -45,7 +45,7 @@ export type ReadingComparison = {
   pairs: { word: string; lines: { group: number; pinyin: string; example: string; meaning: string }[] }[];
 };
 
-/** The optional reading_comparison block: how to choose a reading, and words written alike but read differently. */
+/** The optional reading_comparison block (Authoring Extension v2.1): how to choose a reading, and words written alike but read differently. */
 export function readingComparison(character: Row, groups: readonly ReadingGroup[], locale: OverviewLocale): ReadingComparison {
   const block = object(character.reading_comparison);
   const local = (value: unknown) => {
@@ -53,9 +53,10 @@ export function readingComparison(character: Row, groups: readonly ReadingGroup[
     return locale === "zh" ? string(row.canonical_zh) : string(object(row.localizations)[locale]);
   };
   if (block.state !== "present" || !groups.length) return { tip: "", pairs: [] };
+  const data = object(block.data);
   return {
-    tip: local(block.tip),
-    pairs: rows(block.items).map(item => ({
+    tip: local(data.tip),
+    pairs: rows(data.pairs).map(item => ({
       word: string(item.text),
       lines: rows(item.readings).map(line => ({
         group: groups.findIndex(group => group.key === string(line.reading_key)),

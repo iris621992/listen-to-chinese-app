@@ -503,44 +503,46 @@
   ],
   "reading_comparison": {
    "state": "present",
-   "tip": {
-    "canonical_zh": "表示“好、容易、完成”时多读 **hǎo**；表示“喜爱、容易发生”时读 **hào**。",
-    "localizations": {
-     "vi": "Mang nghĩa “tốt, dễ, xong” thường đọc **hǎo**. Mang nghĩa “ham thích, dễ xảy ra” đọc **hào**.",
-     "en": "When it means “good, easy, done”, it is usually read **hǎo**. When it means “fond of, tending to”, it is read **hào**."
-    }
-   },
-   "items": [
-    {
-     "text": "好学",
-     "readings": [
-      {
-       "reading_key": "reading.hao.hao3",
-       "pinyin": "hǎo xué",
-       "example_zh": "这门课很好学。",
-       "meaning": {
-        "canonical_zh": "这门课容易学。",
-        "localizations": {
-         "vi": "Môn này dễ học.",
-         "en": "This course is easy to learn."
+   "data": {
+    "tip": {
+     "canonical_zh": "表示“好、容易、完成”时多读 **hǎo**；表示“喜爱、容易发生”时读 **hào**。",
+     "localizations": {
+      "vi": "Mang nghĩa “tốt, dễ, xong” thường đọc **hǎo**. Mang nghĩa “ham thích, dễ xảy ra” đọc **hào**.",
+      "en": "When it means “good, easy, done”, it is usually read **hǎo**. When it means “fond of, tending to”, it is read **hào**."
+     }
+    },
+    "pairs": [
+     {
+      "text": "好学",
+      "readings": [
+       {
+        "reading_key": "reading.hao.hao3",
+        "pinyin": "hǎo xué",
+        "example_zh": "这门课很好学。",
+        "meaning": {
+         "canonical_zh": "这门课容易学。",
+         "localizations": {
+          "vi": "Môn này dễ học.",
+          "en": "This course is easy to learn."
+         }
+        }
+       },
+       {
+        "reading_key": "reading.hao.hao4",
+        "pinyin": "hàoxué",
+        "example_zh": "他从小就很好学。",
+        "meaning": {
+         "canonical_zh": "他从小就喜欢学习。",
+         "localizations": {
+          "vi": "Từ nhỏ anh ấy đã ham học.",
+          "en": "He has loved learning since childhood."
+         }
         }
        }
-      },
-      {
-       "reading_key": "reading.hao.hao4",
-       "pinyin": "hàoxué",
-       "example_zh": "他从小就很好学。",
-       "meaning": {
-        "canonical_zh": "他从小就喜欢学习。",
-        "localizations": {
-         "vi": "Từ nhỏ anh ấy đã ham học.",
-         "en": "He has loved learning since childhood."
-        }
-       }
-      }
-     ]
-    }
-   ]
+      ]
+     }
+    ]
+   }
   },
   "semantic_orientations": {
    "state": "n_a"

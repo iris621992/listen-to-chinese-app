@@ -87,7 +87,8 @@ export function readCharacterOverview(value: unknown): CharacterOverview | null 
     return [{ pinyin, hanViet: [...new Set(hanViet)], explanations }];
   });
 
-  const otherReadings = objects(character.reading_contexts).flatMap(reading => {
+  // A published lesson lists them apart from reading_contexts; a draft package does not.
+  const otherReadings = [...objects(character.reading_contexts), ...objects(character.other_readings)].flatMap(reading => {
     const pinyin = text(reading.pinyin);
     const status = text(reading.reading_status);
     return pinyin && status && status !== "current" && status !== "historical_reference" ? [{ pinyin, status }] : [];

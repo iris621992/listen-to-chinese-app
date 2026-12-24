@@ -112,4 +112,9 @@ test("a surname reading is named in the facts and gets no group", () => {
   const html = render(draft);
   assert.match(plain(html), /Âm đọc kháchào \(dùng làm họ\)/u);
   assert.doesNotMatch(html, /rowgroup/u);
+  // A published lesson carries that reading apart from the current ones.
+  const [three, four] = draft.character.reading_contexts;
+  draft.character.reading_contexts = [three];
+  draft.character.other_readings = [{ pinyin: four.pinyin, reading_status: "surname" }];
+  assert.match(plain(render(draft)), /Âm đọc kháchào \(dùng làm họ\)/u);
 });
