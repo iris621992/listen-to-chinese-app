@@ -32,3 +32,7 @@ table tbody th.row{background:var(--reading-soft)}
 .tabs button:focus-visible{outline:3px solid rgba(89,106,78,.35);outline-offset:2px}
 /* Word, pinyin and meaning are short enough to fit a phone without scrolling sideways. */
 .panel :global(.character-content-table) table{min-width:0}
+@media(max-width:480px){
+  .panel :global(.character-content-table) :is(th,td){padding:9px 8px}
+  .panel :global(.character-content-table) thead th{white-space:normal}
+}
