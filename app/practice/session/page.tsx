@@ -26,7 +26,7 @@ export default async function PracticeSessionPage({ searchParams }: {
   const learner = await getLearnerIdentity();
   if (group && !learner) redirect(accountHref("/login", locale));
 
-  const exercises = await drawExercises(choice).catch(() => null);
+  const exercises = await drawExercises(choice, locale).catch(() => null);
   if (!exercises) return <main className={styles.page} lang={locale}>
     <p role="alert">{vi ? "Chưa tải được bài tập. Vui lòng tải lại trang sau ít phút." : "The questions could not be loaded. Please reload the page in a few minutes."}</p>
   </main>;

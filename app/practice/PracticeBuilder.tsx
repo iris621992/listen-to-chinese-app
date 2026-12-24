@@ -46,19 +46,19 @@ export default function PracticeBuilder({ locale, context, overview, groups }: {
     if (everything) return;
     let current = true;
     const wait = setTimeout(() => {
-      findTargets(query, familyKey ? familyKey.split(",") as PracticeFamily[] : [])
+      findTargets(query, familyKey ? familyKey.split(",") as PracticeFamily[] : [], locale)
         .then((items) => { if (current) setFound({ query: searchKey, items }); })
         .catch(() => { if (current) setFound({ query: searchKey, items: "failed" }); });
     }, query ? 250 : 0);
     return () => { current = false; clearTimeout(wait); };
-  }, [everything, query, familyKey, searchKey]);
+  }, [everything, query, familyKey, searchKey, locale]);
 
   const targetKey = targets.map(({ id }) => id).join(",");
   const narrowed = targetKey !== "" || group !== null;
   useEffect(() => {
     if (!narrowed) return;
     let current = true;
-    countQuestions(targetKey ? targetKey.split(",") : [], group)
+    countQuestions(targetKey ? targetKey.split(",") : [], group, locale)
       .then((next) => {
         if (!current) return;
         setCounts(next);
@@ -68,7 +68,7 @@ export default function PracticeBuilder({ locale, context, overview, groups }: {
       // The totals are only a guide; the set itself is drawn from the choice.
       .catch(() => undefined);
     return () => { current = false; };
-  }, [narrowed, targetKey, group]);
+  }, [narrowed, targetKey, group, locale]);
 
   const shownCounts = narrowed ? counts : overview.counts;
   const amount = (value: number) => vi ? `${value.toLocaleString("vi-VN")} câu` : value === 1 ? "1 question" : `${value.toLocaleString("en")} questions`;

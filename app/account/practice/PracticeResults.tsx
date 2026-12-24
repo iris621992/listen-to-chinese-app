@@ -37,6 +37,7 @@ export default function PracticeResults({ locale, history }: { locale: AccountLo
     {view === "review" ? review.length ? <>
       <ul className={styles.list}>{onPage(review, page).map((question) => <li key={question.id} className={`${styles.item} ${styles.report}`}>
         <p className={styles.muted}>{question.prompt[locale]}</p>
+        {question.source ? <p className={styles.practiceSentence}>{question.source[locale]}</p> : null}
         {question.sentence ? <p lang="zh-CN" className={styles.practiceSentence}>{question.sentence.split(/(___|\[[^\]]+\])/).map((part, index) =>
           part === "___" ? <strong key={index}>{typeof question.answer === "string" ? question.answer : ""}</strong>
             : part.startsWith("[") ? <strong key={index}>{part.slice(1, -1)}</strong> : part)}</p> : null}

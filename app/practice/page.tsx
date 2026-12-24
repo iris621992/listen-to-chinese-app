@@ -15,9 +15,9 @@ export default async function PracticePage({ searchParams }: {
   const context = preservedLearnerContextQuery(query);
   const vi = locale === "vi";
   const [overview, groups] = await Promise.all([
-    practiceOverview().catch(() => null),
+    practiceOverview(locale).catch(() => null),
     // The learner's own groups are an extra: without them the rest still works.
-    getLearnerIdentity().then((learner) => learner ? practiceGroups() : null).catch(() => null),
+    getLearnerIdentity().then((learner) => learner ? practiceGroups(locale) : null).catch(() => null),
   ]);
 
   return <main className={styles.page} lang={locale}>

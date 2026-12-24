@@ -1,15 +1,16 @@
 import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
+import type { AccountLocale } from "@/lib/auth/accountLocale";
 import type { Exercise } from "./exercises";
 import type { CountedTarget, PracticeCount, PracticeFamily } from "./session";
 
-export async function findTargets(query: string, families: readonly PracticeFamily[]): Promise<CountedTarget[]> {
-  const { data, error } = await getBrowserAuthClient().rpc("practice_find_v1", { p_query: query, p_families: families });
+export async function findTargets(query: string, families: readonly PracticeFamily[], locale: AccountLocale): Promise<CountedTarget[]> {
+  const { data, error } = await getBrowserAuthClient().rpc("practice_find_v1", { p_query: query, p_families: families, p_locale: locale });
   if (error) throw error;
   return data;
 }
 
-export async function countQuestions(targets: readonly string[], group: string | null): Promise<PracticeCount[]> {
-  const { data, error } = await getBrowserAuthClient().rpc("practice_count_v1", { p_subjects: targets, p_group: group });
+export async function countQuestions(targets: readonly string[], group: string | null, locale: AccountLocale): Promise<PracticeCount[]> {
+  const { data, error } = await getBrowserAuthClient().rpc("practice_count_v1", { p_subjects: targets, p_group: group, p_locale: locale });
   if (error) throw error;
   return data;
 }

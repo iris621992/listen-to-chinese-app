@@ -1,6 +1,6 @@
 import type { Exercise, ExerciseSkill, ExerciseTarget } from "./exercises.ts";
 
-export const SKILLS: readonly ExerciseSkill[] = ["meaning", "context", "structure", "sound", "form"];
+export const SKILLS: readonly ExerciseSkill[] = ["meaning", "context", "structure", "from_chinese", "to_chinese", "sound", "form"];
 export const SIZES = [5, 10, 20] as const;
 export const DEFAULT_SIZE = 10;
 /** Keeps the address of a set to a length every browser accepts. The database holds the same limit. */
