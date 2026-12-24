@@ -26,6 +26,14 @@ const toneCopy = {
 const toneOf = (pinyin: string) => "\u0304\u0301\u030c\u0300".indexOf(
   pinyin.normalize("NFD").match(/[\u0304\u0301\u030c\u0300]/u)?.[0] ?? "x") + 1;
 
+export const toneName = (pinyin: string, locale: OverviewLocale) => toneCopy[locale].names[toneOf(pinyin)];
+
+const otherCopy: Record<OverviewLocale, { label: string; status: Record<string, string> }> = {
+  vi: { label: "Âm đọc khác", status: { rare: "ít dùng", literary: "văn viết", surname: "dùng làm họ", dialectal_regional: "phương ngữ", lexicalized_only: "chỉ trong một số từ" } },
+  zh: { label: "其他读音", status: { rare: "少用", literary: "书面语", surname: "姓氏", dialectal_regional: "方言", lexicalized_only: "仅见于个别词语" } },
+  en: { label: "Other readings", status: { rare: "rare", literary: "literary", surname: "surname", dialectal_regional: "regional", lexicalized_only: "only in certain words" } },
+};
+
 type OverviewForm = CharacterOverview["forms"][number];
 
 export function characterScriptLabel(scripts: string[], locale: OverviewLocale) {
@@ -56,8 +64,12 @@ export default function CharacterOverviewTable({ overview, locale, words, stroke
   }).join(" · ");
   const sharedRows = [
     { label: ui.pinyin, value: [...new Set(readings.map(reading => reading.pinyin))].join(", ") },
-    { label: toneCopy[locale].label, value: [...new Set(readings.map(reading => toneCopy[locale].names[toneOf(reading.pinyin)]))].join(", ") },
+    { label: toneCopy[locale].label, value: [...new Set(readings.map(reading => toneName(reading.pinyin, locale)))].join(", ") },
     { label: ui.hanViet, value: showHanViet ? hanViet : "" },
+    { label: otherCopy[locale].label, value: (overview.otherReadings ?? []).map(({ pinyin, status }) => {
+      const note = otherCopy[locale].status[status];
+      return note ? `${pinyin} (${note})` : pinyin;
+    }).join(", ") },
   ];
   const formRows = [
     { label: ui.form, cells: forms.map(({ glyph, scripts }) => {

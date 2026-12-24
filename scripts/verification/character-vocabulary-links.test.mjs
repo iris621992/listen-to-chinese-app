@@ -57,3 +57,15 @@ test("further pages are read while a page is full, up to a limit", async () => {
   assert.ok(result.links.清楚);
   assert.equal((await links([word("清楚")], () => found(full))).calls.length, 3);
 });
+
+test("a word authored with two readings links each reading to its own entry", async () => {
+  const both = [word("好学", "hǎo xué"), word("好学", "hàoxué")];
+  const options = { glyphs: ["好"] };
+  assert.deepEqual((await links(both, () => found([entry(1, "好学", "hǎoxué"), entry(2, "好学", "hàoxué")]), options)).links, {
+    "好学 hǎo xué": `/knowledge/vocabulary/${id(1)}`, "好学 hàoxué": `/knowledge/vocabulary/${id(2)}`,
+  });
+  // Only one of the two is published: the other stays plain text instead of borrowing the link.
+  assert.deepEqual((await links(both, () => found([entry(2, "好学", "hàoxué")]), options)).links, {
+    "好学 hàoxué": `/knowledge/vocabulary/${id(2)}`,
+  });
+});

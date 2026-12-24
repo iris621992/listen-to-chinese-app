@@ -1,0 +1,1561 @@
+{
+ "schema_version": "yunchinese.character.knowledge.v2",
+ "package_meta": {
+  "notes": "Preview fixture for a character with two readings. Content follows the supplied 好 demo and is not reviewed for publication.",
+  "package_key": "pkg.character.hao.preview",
+  "learner_locales": [
+   "vi",
+   "en"
+  ],
+  "canonical_language": "zh"
+ },
+ "character": {
+  "identity": {
+   "primary_form_key": "form.hao"
+  },
+  "forms": [
+   {
+    "form_key": "form.hao",
+    "glyph": "好",
+    "learner_role": "primary",
+    "script_roles": [
+     "simplified",
+     "traditional"
+    ],
+    "form_relations": []
+   }
+  ],
+  "form_profiles": [
+   {
+    "form_profile_key": "profile.hao",
+    "form_key": "form.hao",
+    "radical": {
+     "state": "present",
+     "data": {
+      "radical_character": "女",
+      "display_form": "女"
+     }
+    },
+    "stroke_count": {
+     "state": "present",
+     "value": 6
+    },
+    "structure": {
+     "state": "present",
+     "data": {
+      "structure_code": "left_right",
+      "canonical_zh_label": "左右结构",
+      "structure_formula": "⿰女子",
+      "explanation": {
+       "canonical_zh": "“好”左边是女，右边是子，各三画。查字典用女部。",
+       "localizations": {
+        "vi": "好 gồm 女 bên trái và 子 bên phải, mỗi bên có 3 nét. Bộ dùng để tra chữ là 女.",
+        "en": "好 has 女 on the left and 子 on the right, three strokes each. It is listed under the radical 女."
+       }
+      }
+     }
+    },
+    "graphical_decomposition": {
+     "state": "present",
+     "data": {
+      "expression": "⿰女子",
+      "notation_system": "IDS",
+      "nodes": []
+     }
+    },
+    "components": {
+     "state": "present",
+     "items": [
+      {
+       "glyph": "女",
+       "position": "left",
+       "component_key": "component.hao.nv",
+       "occurrence_key": "occ.hao.nv",
+       "stroke_count": 3,
+       "display_name": {
+        "canonical_zh": "女字旁",
+        "localizations": {
+         "vi": "Bộ Nữ",
+         "en": "Woman radical"
+        }
+       },
+       "functional_analyses": [
+        {
+         "analysis_type": "semantic_support",
+         "canonical_zh": "女在左边时变窄，末笔写成提。",
+         "localizations": {
+          "vi": "Khi đứng bên trái, 女 viết hẹp lại và nét cuối thành nét hất.",
+          "en": "On the left, 女 is narrower and its last stroke becomes a rising stroke."
+         },
+         "analysis_scope": "current_form_construction",
+         "learner_depth": "expanded",
+         "examples": []
+        }
+       ]
+      },
+      {
+       "glyph": "子",
+       "position": "right",
+       "component_key": "component.hao.zi",
+       "occurrence_key": "occ.hao.zi",
+       "stroke_count": 3,
+       "display_name": {
+        "canonical_zh": "子",
+        "localizations": {
+         "vi": "Tử (con)",
+         "en": "Child"
+        }
+       },
+       "functional_analyses": [
+        {
+         "analysis_type": "semantic_support",
+         "canonical_zh": "子在右边，长横穿过弯钩。",
+         "localizations": {
+          "vi": "子 đứng bên phải, nét ngang dài cắt qua nét móc.",
+          "en": "子 stands on the right, its long horizontal crossing the hook."
+         },
+         "analysis_scope": "current_form_construction",
+         "learner_depth": "expanded",
+         "examples": []
+        }
+       ]
+      }
+     ]
+    },
+    "writing": {
+     "state": "present",
+     "data": {
+      "stroke_code_system": "gf0023",
+      "stroke_order": {
+       "state": "present",
+       "value": "531521"
+      },
+      "standard": {
+       "state": "pending"
+      },
+      "stroke_rows": [
+       {
+        "order": 1,
+        "stroke_code": "5",
+        "stroke_name": {
+         "canonical_zh": "撇点",
+         "localizations": {
+          "vi": "Phẩy chấm",
+          "en": "Left-falling dot"
+         }
+        },
+        "description": {
+         "canonical_zh": "先向左下，再折向右下。",
+         "localizations": {
+          "vi": "Đi xuống bên trái rồi gập sang phải.",
+          "en": "Go down to the left, then turn down to the right."
+         }
+        }
+       },
+       {
+        "order": 2,
+        "stroke_code": "3",
+        "stroke_name": {
+         "canonical_zh": "撇",
+         "localizations": {
+          "vi": "Phẩy",
+          "en": "Left-falling"
+         }
+        },
+        "description": {
+         "canonical_zh": "从右上向左下。",
+         "localizations": {
+          "vi": "Từ trên bên phải xuống dưới bên trái.",
+          "en": "From upper right to lower left."
+         }
+        }
+       },
+       {
+        "order": 3,
+        "stroke_code": "1",
+        "stroke_name": {
+         "canonical_zh": "提",
+         "localizations": {
+          "vi": "Hất",
+          "en": "Rising"
+         }
+        },
+        "description": {
+         "canonical_zh": "向右上轻提，给“子”留位置。",
+         "localizations": {
+          "vi": "Hất nhẹ lên bên phải, chừa chỗ cho 子.",
+          "en": "Flick up to the right, leaving room for 子."
+         }
+        }
+       },
+       {
+        "order": 4,
+        "stroke_code": "5",
+        "stroke_name": {
+         "canonical_zh": "横撇",
+         "localizations": {
+          "vi": "Ngang phẩy",
+          "en": "Horizontal-left-falling"
+         }
+        },
+        "description": {
+         "canonical_zh": "短横后向左下撇。",
+         "localizations": {
+          "vi": "Ngang ngắn rồi phẩy xuống trái.",
+          "en": "A short horizontal, then sweep down to the left."
+         }
+        }
+       },
+       {
+        "order": 5,
+        "stroke_code": "2",
+        "stroke_name": {
+         "canonical_zh": "弯钩",
+         "localizations": {
+          "vi": "Cong móc",
+          "en": "Curved hook"
+         }
+        },
+        "description": {
+         "canonical_zh": "向下微弯，末端左钩。",
+         "localizations": {
+          "vi": "Cong nhẹ xuống dưới rồi móc sang trái.",
+          "en": "Curve down, then hook to the left."
+         }
+        }
+       },
+       {
+        "order": 6,
+        "stroke_code": "1",
+        "stroke_name": {
+         "canonical_zh": "横",
+         "localizations": {
+          "vi": "Ngang",
+          "en": "Horizontal"
+         }
+        },
+        "description": {
+         "canonical_zh": "横穿弯钩。",
+         "localizations": {
+          "vi": "Nét ngang cắt qua nét móc.",
+          "en": "Cross the hook from left to right."
+         }
+        }
+       }
+      ],
+      "guidance": {
+       "state": "present",
+       "items": []
+      }
+     }
+    }
+   }
+  ],
+  "reading_contexts": [
+   {
+    "reading_key": "reading.hao.hao3",
+    "pinyin": "hǎo",
+    "reading_status": "current",
+    "han_viet": {
+     "state": "present",
+     "items": [
+      {
+       "value": "hảo",
+       "locale_scope": "vi"
+      }
+     ]
+    },
+    "semantic_orientations": {
+     "state": "present",
+     "items": [
+      {
+       "orientation_key": "ori.hao.h3.sum",
+       "canonical_zh": "优点多、使人满意；也表示容易做或已经完成。",
+       "localizations": {
+        "vi": "Tốt, đẹp, dễ làm hoặc đã làm xong.",
+        "en": "Good, pleasing, easy to do, or successfully done."
+       }
+      },
+      {
+       "orientation_key": "ori.hao.good",
+       "canonical_zh": "美好，使人满意",
+       "localizations": {
+        "vi": "Tốt đẹp, vừa ý",
+        "en": "Good, pleasing"
+       },
+       "representative_relation_refs": [
+        "rel.hao.meihao",
+        "rel.hao.lianghao",
+        "rel.hao.haoren",
+        "rel.hao.haochu"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.whole",
+       "canonical_zh": "完整；情况变好",
+       "localizations": {
+        "vi": "Nguyên vẹn, chuyển biến tốt",
+        "en": "Intact, or getting better"
+       },
+       "representative_relation_refs": [
+        "rel.hao.wanhao",
+        "rel.hao.haozhuan"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.friendly",
+       "canonical_zh": "友爱、和睦",
+       "localizations": {
+        "vi": "Thân thiện, hòa thuận",
+        "en": "Friendly, on good terms"
+       },
+       "representative_relation_refs": [
+        "rel.hao.youhao",
+        "rel.hao.hehao",
+        "rel.hao.yaohao"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.pleasant",
+       "canonical_zh": "使感官或心情愉快",
+       "localizations": {
+        "vi": "Dễ chịu khi ăn, nhìn, nghe, chơi",
+        "en": "Pleasant to eat, see, hear or do"
+       },
+       "representative_relation_refs": [
+        "rel.hao.haochi",
+        "rel.hao.haokan",
+        "rel.hao.haoting",
+        "rel.hao.haowan"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.easy",
+       "canonical_zh": "容易做",
+       "localizations": {
+        "vi": "Dễ làm",
+        "en": "Easy to do"
+       },
+       "representative_relation_refs": [
+        "rel.hao.haoxue3"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.done",
+       "canonical_zh": "完成或达到好的结果",
+       "localizations": {
+        "vi": "Đã xong, đạt kết quả",
+        "en": "Done, with the intended result"
+       },
+       "representative_relation_refs": [
+        "rel.hao.zuohao"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.just",
+       "canonical_zh": "正合适",
+       "localizations": {
+        "vi": "Vừa đúng, vừa hay",
+        "en": "Just right"
+       },
+       "representative_relation_refs": [
+        "rel.hao.zhenghao",
+        "rel.hao.qiahao"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.much",
+       "canonical_zh": "数量多或时间久",
+       "localizations": {
+        "vi": "Nhiều, lâu",
+        "en": "Many, or a long time"
+       },
+       "representative_relation_refs": [
+        "rel.hao.haoduo",
+        "rel.hao.haoxie",
+        "rel.hao.haojiu"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.greet",
+       "canonical_zh": "用于问候",
+       "localizations": {
+        "vi": "Chào hỏi",
+        "en": "Greetings"
+       },
+       "representative_relation_refs": [
+        "rel.hao.nihao",
+        "rel.hao.wenhao"
+       ]
+      }
+     ]
+    },
+    "representative_vocabulary": {
+     "state": "present",
+     "items": [
+      "rel.hao.meihao",
+      "rel.hao.lianghao",
+      "rel.hao.haoren",
+      "rel.hao.haochu",
+      "rel.hao.wanhao",
+      "rel.hao.haozhuan",
+      "rel.hao.youhao",
+      "rel.hao.hehao",
+      "rel.hao.yaohao",
+      "rel.hao.haochi",
+      "rel.hao.haokan",
+      "rel.hao.haoting",
+      "rel.hao.haowan",
+      "rel.hao.haoxue3",
+      "rel.hao.zuohao",
+      "rel.hao.zhenghao",
+      "rel.hao.qiahao",
+      "rel.hao.haoduo",
+      "rel.hao.haoxie",
+      "rel.hao.haojiu",
+      "rel.hao.nihao",
+      "rel.hao.wenhao",
+      "rel.hao.xinghao",
+      "rel.hao.zhihao",
+      "rel.hao.haoxiang"
+     ]
+    }
+   },
+   {
+    "reading_key": "reading.hao.hao4",
+    "pinyin": "hào",
+    "reading_status": "current",
+    "han_viet": {
+     "state": "present",
+     "items": [
+      {
+       "value": "hiếu",
+       "locale_scope": "vi"
+      }
+     ]
+    },
+    "semantic_orientations": {
+     "state": "present",
+     "items": [
+      {
+       "orientation_key": "ori.hao.h4.sum",
+       "canonical_zh": "喜爱；也表示容易发生。",
+       "localizations": {
+        "vi": "Yêu thích, hoặc có xu hướng dễ xảy ra.",
+        "en": "To be fond of, or to tend to happen."
+       }
+      },
+      {
+       "orientation_key": "ori.hao.love",
+       "canonical_zh": "喜爱、感兴趣",
+       "localizations": {
+        "vi": "Yêu thích, hứng thú",
+        "en": "Fondness, interest"
+       },
+       "representative_relation_refs": [
+        "rel.hao.aihao",
+        "rel.hao.xihao",
+        "rel.hao.shihao",
+        "rel.hao.haoqi"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.doing",
+       "canonical_zh": "喜欢做某事",
+       "localizations": {
+        "vi": "Thích làm một việc",
+        "en": "Liking to do something"
+       },
+       "representative_relation_refs": [
+        "rel.hao.haoxue4",
+        "rel.hao.haoke",
+        "rel.hao.haodong",
+        "rel.hao.haosheng"
+       ]
+      },
+      {
+       "orientation_key": "ori.hao.tend",
+       "canonical_zh": "容易发生",
+       "localizations": {
+        "vi": "Dễ xảy ra",
+        "en": "Tending to happen"
+       },
+       "representative_relation_refs": [
+        "rel.hao.haoshengxiu"
+       ]
+      }
+     ]
+    },
+    "representative_vocabulary": {
+     "state": "present",
+     "items": [
+      "rel.hao.aihao",
+      "rel.hao.xihao",
+      "rel.hao.shihao",
+      "rel.hao.haoqi",
+      "rel.hao.haoxue4",
+      "rel.hao.haoke",
+      "rel.hao.haodong",
+      "rel.hao.haosheng"
+     ]
+    }
+   }
+  ],
+  "reading_comparison": {
+   "state": "present",
+   "tip": {
+    "canonical_zh": "表示“好、容易、完成”时多读 **hǎo**；表示“喜爱、容易发生”时读 **hào**。",
+    "localizations": {
+     "vi": "Mang nghĩa “tốt, dễ, xong” thường đọc **hǎo**. Mang nghĩa “ham thích, dễ xảy ra” đọc **hào**.",
+     "en": "When it means “good, easy, done”, it is usually read **hǎo**. When it means “fond of, tending to”, it is read **hào**."
+    }
+   },
+   "items": [
+    {
+     "text": "好学",
+     "readings": [
+      {
+       "reading_key": "reading.hao.hao3",
+       "pinyin": "hǎo xué",
+       "example_zh": "这门课很好学。",
+       "meaning": {
+        "canonical_zh": "这门课容易学。",
+        "localizations": {
+         "vi": "Môn này dễ học.",
+         "en": "This course is easy to learn."
+        }
+       }
+      },
+      {
+       "reading_key": "reading.hao.hao4",
+       "pinyin": "hàoxué",
+       "example_zh": "他从小就很好学。",
+       "meaning": {
+        "canonical_zh": "他从小就喜欢学习。",
+        "localizations": {
+         "vi": "Từ nhỏ anh ấy đã ham học.",
+         "en": "He has loved learning since childhood."
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "semantic_orientations": {
+   "state": "n_a"
+  },
+  "recognition_guidance": {
+   "state": "present",
+   "items": []
+  },
+  "relationship_modules": {
+   "state": "n_a"
+  },
+  "deep_knowledge": {
+   "historical_forms": {
+    "state": "present",
+    "items": [
+     {
+      "knowledge_key": "deep.hao.forms",
+      "canonical_zh": "甲骨文中，有些“好”的女、子位置与今天相反。到了楷书，女在左，子在右。",
+      "localizations": {
+       "vi": "Ở một số dạng giáp cốt văn, vị trí của 女 và 子 đảo ngược so với chữ 好 ngày nay. Đến chữ khải, 女 nằm bên trái và 子 nằm bên phải.",
+       "en": "In some oracle-bone forms, 女 and 子 stand the other way round. In regular script, 女 is on the left and 子 on the right."
+      }
+     }
+    ]
+   },
+   "original_meaning": {
+    "state": "present",
+    "items": [
+     {
+      "knowledge_key": "deep.hao.origin",
+      "canonical_zh": "“好”一般归为会意字。《字源》认为本义是“妇女”；《汉字源流大典》认为本义是“貌美的女子”。",
+      "localizations": {
+       "vi": "好 thường được xếp vào loại chữ hội ý. 《字源》 cho rằng nghĩa gốc là “người phụ nữ”. 《汉字源流大典》 cho rằng nghĩa gốc là “người phụ nữ có dung mạo đẹp”.",
+       "en": "好 is usually classed as a compound ideograph. 《字源》 gives its original meaning as “woman”; 《汉字源流大典》 gives “a beautiful woman”."
+      }
+     }
+    ]
+   },
+   "semantic_development": {
+    "state": "present",
+    "items": [
+     {
+      "knowledge_key": "deep.hao.dev.h3",
+      "canonical_zh": "",
+      "localizations": {},
+      "center_orientation_key": "ori.hao.good",
+      "branches": [
+       "ori.hao.friendly",
+       "ori.hao.pleasant",
+       "ori.hao.easy",
+       "ori.hao.done"
+      ],
+      "order_basis": "memory_aid"
+     },
+     {
+      "knowledge_key": "deep.hao.dev.h4",
+      "canonical_zh": "",
+      "localizations": {},
+      "center_orientation_key": "ori.hao.love",
+      "branches": [
+       "ori.hao.doing",
+       "ori.hao.tend"
+      ],
+      "order_basis": "memory_aid"
+     }
+    ]
+   },
+   "historical_readings": {
+    "state": "present",
+    "items": [
+     {
+      "knowledge_key": "deep.hao.readings",
+      "canonical_zh": "《广韵》收两个反切：呼皓切对应今音 hǎo，呼到切对应今音 hào。",
+      "localizations": {
+       "vi": "《广韵》 ghi hai cách phiên thiết. 呼皓切 tương ứng với hǎo và 呼到切 tương ứng với hào trong tiếng Phổ thông ngày nay.",
+       "en": "《广韵》 records two fanqie spellings: 呼皓切 corresponds to modern hǎo, and 呼到切 to modern hào."
+      }
+     }
+    ]
+   }
+  }
+ },
+ "relations": [
+  {
+   "relation_key": "rel.hao.meihao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "美好",
+     "pinyin": "měihǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "很好，令人喜爱",
+    "localizations": {
+     "vi": "tốt đẹp",
+     "en": "fine, beautiful"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.lianghao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "良好",
+     "pinyin": "liánghǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "令人满意",
+    "localizations": {
+     "vi": "tốt",
+     "en": "good, sound"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoren",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好人",
+     "pinyin": "hǎorén"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "品行好的人",
+    "localizations": {
+     "vi": "người tốt",
+     "en": "a good person"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haochu",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好处",
+     "pinyin": "hǎochu"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "益处",
+    "localizations": {
+     "vi": "lợi ích",
+     "en": "benefit"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.wanhao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "完好",
+     "pinyin": "wánhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "没有损坏",
+    "localizations": {
+     "vi": "nguyên vẹn",
+     "en": "intact"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haozhuan",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好转",
+     "pinyin": "hǎozhuǎn"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "向好的方面变化",
+    "localizations": {
+     "vi": "chuyển biến tốt",
+     "en": "to improve"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.youhao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "友好",
+     "pinyin": "yǒuhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "亲近和睦",
+    "localizations": {
+     "vi": "thân thiện",
+     "en": "friendly"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.hehao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "和好",
+     "pinyin": "héhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "恢复和睦",
+    "localizations": {
+     "vi": "làm hòa",
+     "en": "to make up"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.yaohao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "要好",
+     "pinyin": "yàohǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "感情融洽",
+    "localizations": {
+     "vi": "thân thiết",
+     "en": "close, on good terms"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haochi",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好吃",
+     "pinyin": "hǎochī"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "味道好",
+    "localizations": {
+     "vi": "ngon",
+     "en": "tasty"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haokan",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好看",
+     "pinyin": "hǎokàn"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "看着舒服",
+    "localizations": {
+     "vi": "đẹp, hấp dẫn",
+     "en": "good-looking"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoting",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好听",
+     "pinyin": "hǎotīng"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "听着舒服",
+    "localizations": {
+     "vi": "êm tai",
+     "en": "pleasant to hear"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haowan",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好玩",
+     "pinyin": "hǎowán"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "有趣",
+    "localizations": {
+     "vi": "thú vị",
+     "en": "fun"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoxue3",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好学",
+     "pinyin": "hǎo xué"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "容易学",
+    "localizations": {
+     "vi": "dễ học",
+     "en": "easy to learn"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.zuohao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "做好",
+     "pinyin": "zuòhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "做完或做成",
+    "localizations": {
+     "vi": "làm xong, làm tốt",
+     "en": "to finish, to do well"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.zhenghao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "正好",
+     "pinyin": "zhènghǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "正合适",
+    "localizations": {
+     "vi": "vừa đúng",
+     "en": "just right"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.qiahao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "恰好",
+     "pinyin": "qiàhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "恰巧合适",
+    "localizations": {
+     "vi": "vừa hay",
+     "en": "as it happens"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoduo",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好多",
+     "pinyin": "hǎoduō"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "很多",
+    "localizations": {
+     "vi": "rất nhiều",
+     "en": "a great many"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoxie",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好些",
+     "pinyin": "hǎoxiē"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "不少",
+    "localizations": {
+     "vi": "khá nhiều",
+     "en": "quite a few"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haojiu",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好久",
+     "pinyin": "hǎojiǔ"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "很久",
+    "localizations": {
+     "vi": "rất lâu",
+     "en": "a long time"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.nihao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "你好",
+     "pinyin": "nǐ hǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "见面时的问候语",
+    "localizations": {
+     "vi": "xin chào",
+     "en": "hello"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.wenhao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "问好",
+     "pinyin": "wènhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "表示问候",
+    "localizations": {
+     "vi": "gửi lời hỏi thăm",
+     "en": "to send greetings"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.xinghao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "幸好",
+     "pinyin": "xìnghǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "幸亏",
+    "localizations": {
+     "vi": "may mà",
+     "en": "fortunately"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.zhihao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "只好",
+     "pinyin": "zhǐhǎo"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "不得不",
+    "localizations": {
+     "vi": "đành phải",
+     "en": "to have no choice but to"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoxiang",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao3"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好像",
+     "pinyin": "hǎoxiàng"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "似乎，像",
+    "localizations": {
+     "vi": "hình như, giống như",
+     "en": "to seem, to be like"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.aihao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "爱好",
+     "pinyin": "àihào"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "喜爱；感兴趣的事",
+    "localizations": {
+     "vi": "yêu thích, sở thích",
+     "en": "to love; a hobby"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.xihao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "喜好",
+     "pinyin": "xǐhào"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "喜欢",
+    "localizations": {
+     "vi": "ưa thích",
+     "en": "to like"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.shihao",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "嗜好",
+     "pinyin": "shìhào"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "特别深的爱好",
+    "localizations": {
+     "vi": "thú say mê",
+     "en": "a strong liking, a habit"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoqi",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好奇",
+     "pinyin": "hàoqí"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "对新奇的事感兴趣",
+    "localizations": {
+     "vi": "tò mò",
+     "en": "curious"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoxue4",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好学",
+     "pinyin": "hàoxué"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "喜欢学习",
+    "localizations": {
+     "vi": "ham học",
+     "en": "fond of learning"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoke",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好客",
+     "pinyin": "hàokè"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "乐于招待客人",
+    "localizations": {
+     "vi": "hiếu khách",
+     "en": "hospitable"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haodong",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好动",
+     "pinyin": "hàodòng"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "喜欢活动",
+    "localizations": {
+     "vi": "hiếu động",
+     "en": "active, restless"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haosheng",
+   "relation_type": "representative_vocabulary",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好胜",
+     "pinyin": "hàoshèng"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "喜欢胜过别人",
+    "localizations": {
+     "vi": "hiếu thắng",
+     "en": "competitive"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.haoshengxiu",
+   "relation_type": "lexical_participation",
+   "source": {
+    "scope": "package_local",
+    "target_kind": "character_reading_context",
+    "local_key": "reading.hao.hao4"
+   },
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "vocabulary",
+     "lookup_text": "好生锈",
+     "pinyin": "hào shēngxiù"
+    }
+   },
+   "relation_note": {
+    "canonical_zh": "容易生锈",
+    "localizations": {
+     "vi": "dễ bị gỉ",
+     "en": "tending to rust"
+    }
+   }
+  },
+  {
+   "relation_key": "rel.hao.look.ta",
+   "relation_type": "visual_confusable",
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "character",
+     "lookup_text": "她",
+     "pinyin": "tā"
+    }
+   },
+   "contrast": {
+    "distinguishing_feature": {
+     "canonical_zh": "右边是也",
+     "localizations": {
+      "vi": "Bên phải là 也",
+      "en": "也 on the right"
+     }
+    },
+    "example_words": [
+     {
+      "text": "她们",
+      "pinyin": "tāmen",
+      "gloss": {
+       "canonical_zh": "称若干女性",
+       "localizations": {
+        "vi": "họ, các cô ấy",
+        "en": "they (women)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "relation_key": "rel.hao.look.ru",
+   "relation_type": "visual_confusable",
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "character",
+     "lookup_text": "如",
+     "pinyin": "rú"
+    }
+   },
+   "contrast": {
+    "distinguishing_feature": {
+     "canonical_zh": "右边是口",
+     "localizations": {
+      "vi": "Bên phải là 口",
+      "en": "口 on the right"
+     }
+    },
+    "example_words": [
+     {
+      "text": "如果",
+      "pinyin": "rúguǒ",
+      "gloss": {
+       "canonical_zh": "表示假设",
+       "localizations": {
+        "vi": "nếu",
+        "en": "if"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "relation_key": "rel.hao.look.ma",
+   "relation_type": "visual_confusable",
+   "target_ref": {
+    "resolution_state": "pending",
+    "target_descriptor": {
+     "family": "character",
+     "lookup_text": "妈",
+     "pinyin": "mā"
+    }
+   },
+   "contrast": {
+    "distinguishing_feature": {
+     "canonical_zh": "右边是马",
+     "localizations": {
+      "vi": "Bên phải là 马",
+      "en": "马 on the right"
+     }
+    },
+    "example_words": [
+     {
+      "text": "妈妈",
+      "pinyin": "māma",
+      "gloss": {
+       "canonical_zh": "母亲",
+       "localizations": {
+        "vi": "mẹ",
+        "en": "mother"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "source_key": "src.hao.ziyuan",
+   "title": "《字源》"
+  },
+  {
+   "source_key": "src.hao.yuanliu",
+   "title": "《汉字源流大典》"
+  },
+  {
+   "source_key": "src.hao.guangyun",
+   "title": "《广韵》"
+  }
+ ],
+ "evidence": []
+}
