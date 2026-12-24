@@ -1,66 +1,53 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { EXERCISES } from "../../lib/practice/exercises.ts";
-import { SKILLS, exercisesFor, practisedTargets, readChoice, sessionHref, shuffled, targetHref } from "../../lib/practice/session.ts";
+import { SIZES, SKILLS, countFor, practisedTargets, readChoice, sessionHref, shuffled, targetHref } from "../../lib/practice/session.ts";
 
 const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), "utf8");
-const both = (value) => typeof value === "string" ? [value, value] : [value.vi, value.en];
+const WORD = `vocab_${"a1".repeat(32)}`;
+const CHARACTER = "character_540fe6c9-3a79-4362-8ca7-6b10aa6ed6a1";
+const COLLECTION = "99999999-9999-4999-8999-999999999999";
+const reread = (choice) => readChoice(Object.fromEntries(new URL(sessionHref(choice, {}), "https://x.test").searchParams));
 
-test("every question is complete in both languages and has distinct options", () => {
-  assert.equal(new Set(EXERCISES.map(({ id }) => id)).size, EXERCISES.length);
-  for (const exercise of EXERCISES) {
-    assert.match(exercise.id, /^bt-\d{3}$/);
-    assert.ok(exercise.revision >= 1 && SKILLS.includes(exercise.skill), exercise.id);
-    for (const text of [exercise.prompt, exercise.note, ...(exercise.meaning ? [exercise.meaning] : [])]) {
-      assert.ok(text.vi.trim() && text.en.trim() && text.vi !== text.en, exercise.id);
-    }
-    const options = [exercise.answer, ...exercise.others];
-    assert.equal(options.length, 3, exercise.id);
-    for (const language of [0, 1]) assert.equal(new Set(options.map((option) => both(option)[language])).size, 3, exercise.id);
-    assert.ok((exercise.sentence?.match(/___/g) ?? []).length <= 1, exercise.id);
-    if (exercise.sentence?.includes("___")) assert.equal(typeof exercise.answer, "string", exercise.id);
-  }
+test("a choice survives the address", () => {
+  const nothing = { families: [], skills: [], targets: [], group: null, size: 10 };
+  assert.deepEqual(readChoice({}), nothing);
+  const full = { families: ["vocabulary", "character"], skills: ["sound", "form"], targets: [WORD, CHARACTER], group: null, size: 20 };
+  assert.equal(sessionHref({ ...full, targets: [] }, {}), "/practice/session?family=vocabulary,character&skill=sound,form&size=20");
+  assert.deepEqual(reread(full), full);
+  for (const group of ["saved", "review", COLLECTION]) assert.deepEqual(reread({ ...nothing, group }), { ...nothing, group });
+  for (const size of SIZES) assert.equal(reread({ size }).size, size);
 });
 
-test("questions point at permanent word, sense and character identifiers", () => {
-  for (const { id, target } of EXERCISES) {
-    if (target.family === "vocabulary") {
-      assert.match(target.id, /^vocab_[0-9a-f]{64}$/, id);
-      assert.match(target.sense, /^ri_[0-9a-f]{64}$/, id);
-    } else assert.match(target.id, /^character_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, id);
-  }
-});
-
-test("a set is chosen by skill or by word, and unknown choices are refused", () => {
-  assert.equal(exercisesFor({}, EXERCISES).length, EXERCISES.length);
-  assert.equal(SKILLS.reduce((sum, skill) => sum + exercisesFor({ skills: [skill] }, EXERCISES).length, 0), EXERCISES.length);
-  assert.equal(practisedTargets().reduce((sum, { count }) => sum + count, 0), EXERCISES.length);
-  for (const { target, count } of practisedTargets()) assert.equal(exercisesFor({ targets: [target.id] }, EXERCISES).length, count);
-  assert.equal(exercisesFor({ skills: ["listening"] }, EXERCISES), null);
-  assert.equal(exercisesFor({ targets: ["vocab_unknown"] }, EXERCISES), null);
-  assert.equal(exercisesFor({ skills: ["sound"] }, []), null);
-});
-
-test("kinds of knowledge and of question can be combined, and survive the address", () => {
-  const words = exercisesFor({ families: ["vocabulary"] }, EXERCISES);
-  const characters = exercisesFor({ families: ["character"] }, EXERCISES);
-  assert.ok(words.every(({ target }) => target.family === "vocabulary"));
-  assert.equal(words.length + characters.length, EXERCISES.length);
-  assert.ok(exercisesFor({ families: ["character"], skills: ["sound", "form"] }, EXERCISES)
-    .every(({ skill, target }) => target.family === "character" && ["sound", "form"].includes(skill)));
-  assert.equal(exercisesFor({ families: ["character"], skills: ["meaning"] }, EXERCISES), null);
-  assert.equal(exercisesFor({ families: ["grammar"] }, EXERCISES), null);
-
-  const choice = { families: ["vocabulary", "character"], skills: ["sound", "form"], targets: [], size: 20 };
-  const href = sessionHref(choice, {});
-  assert.equal(href, "/practice/session?family=vocabulary,character&skill=sound,form&size=20");
-  assert.deepEqual(readChoice(Object.fromEntries(new URL(href, "https://x.test").searchParams)), choice);
+test("an unknown choice is refused and a long one is cut", () => {
+  assert.equal(readChoice({ family: "grammar" }), null);
+  assert.equal(readChoice({ skill: "listening" }), null);
+  assert.equal(readChoice({ target: "vocab_unknown" }), null);
+  assert.equal(readChoice({ from: "everyone" }), null);
   assert.equal(readChoice({ size: "9999" }).size, 10);
+  assert.equal(readChoice({ target: Array(30).fill(WORD).join(",") }).targets.length, 20);
+});
 
-  const picked = [words[0].target.id, characters[0].target.id];
-  const both = exercisesFor(readChoice({ target: picked.join(",") }), EXERCISES);
-  assert.deepEqual(new Set(both.map(({ target }) => target.id)), new Set(picked));
+test("totals add up by kind of knowledge and kind of question", () => {
+  const counts = [{ family: "vocabulary", skill: "meaning", count: 5 }, { family: "vocabulary", skill: "sound", count: 2 }, { family: "character", skill: "sound", count: 3 }];
+  assert.equal(countFor(counts), 10);
+  assert.equal(countFor(counts, ["character"]), 3);
+  assert.equal(countFor(counts, [], ["sound"]), 5);
+  assert.equal(countFor(counts, ["character"], ["meaning"]), 0);
+  assert.equal(SKILLS.reduce((sum, skill) => sum + countFor(counts, [], [skill]), 0), 10);
+  assert.equal(practisedTargets([{ target: { id: WORD } }, { target: { id: WORD } }, { target: { id: CHARACTER } }]).length, 2);
+});
+
+test("the page never receives the whole bank", async () => {
+  // Questions come from the database one set at a time, however many there are.
+  assert.match(await read("lib/practice/bank.ts"), /practice_draw_v1/);
+  assert.match(await read("lib/practice/bankBrowser.ts"), /practice_find_v1/);
+  assert.doesNotMatch(await read("app/practice/PracticeBuilder.tsx"), /practice_draw|sentence|others/);
+});
+
+test("answers are kept only for a signed-in learner", async () => {
+  assert.match(await read("app/practice/session/SessionRunner.tsx"), /if \(!signedIn\) return;[\s\S]*recordAnswer\(/);
+  assert.match(await read("app/practice/session/page.tsx"), /if \(group && !learner\) redirect\(accountHref\("\/login"/);
 });
 
 test("shuffling keeps every option and leaves the original order alone", () => {
