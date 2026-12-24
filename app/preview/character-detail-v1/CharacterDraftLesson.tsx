@@ -23,7 +23,7 @@ const copy = {
 const deepNames: Record<string, Record<OverviewLocale, string>> = {
   historical_forms: { vi:"Sự thay đổi của tự hình qua các thời kỳ", zh:"字形演变", en:"How the Written Form Changed" },
   original_meaning: { vi:"Nguồn gốc chữ và nghĩa ban đầu", zh:"造字方式与本义", en:"Character Formation and Original Meaning" },
-  semantic_development: { vi:"Sự mở rộng ý nghĩa", zh:"字义的引申", en:"How the Meanings Are Connected" },
+  semantic_development: { vi:"Nghĩa mở rộng", zh:"字义的引申", en:"How the Meanings Are Connected" },
   historical_readings: { vi:"Cách đọc cổ", zh:"历史读音", en:"Historical Pronunciation" },
   phonetic_series: { vi:"Hệ thanh phù", zh:"声系", en:"Phonetic series" },
   character_family: { vi:"Họ chữ", zh:"字族", en:"Character family" },
