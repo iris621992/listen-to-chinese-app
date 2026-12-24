@@ -149,7 +149,7 @@ test("the Vietnamese titles keep one fixed order, whatever order the data is in"
   const titles = part => [...part[3].matchAll(/<h3[^>]*>(.*?)<\/h3>/gsu)].map(([, title]) => title);
   assert.deepEqual(titles(parts[1]), ["1. Cấu tạo chữ", "2. Phân biệt chữ dễ nhầm", "3. Thứ tự nét và cách viết"]);
   assert.deepEqual(titles(parts[2]), ["1. Từ tiêu biểu", "2. Sự thay đổi của tự hình qua các thời kỳ",
-    "3. Nguồn gốc chữ và nghĩa ban đầu", "4. Sự mở rộng ý nghĩa", "5. Cách đọc cổ", "6. Các chữ Hán liên quan",
+    "3. Nguồn gốc chữ và nghĩa ban đầu", "4. Nghĩa mở rộng", "5. Cách đọc cổ", "6. Các chữ Hán liên quan",
     "7. Cách phân tích khác"]);
   assert.deepEqual([...render(draft, "en").html.matchAll(/data-label="([^"]*)"/gu)].map(([, label]) => label),
     ["I. Character Overview", "II. Structure and Writing", "III. Related Words and Character History"]);
