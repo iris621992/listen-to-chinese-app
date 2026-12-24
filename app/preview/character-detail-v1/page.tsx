@@ -30,7 +30,9 @@ export default async function CharacterDetailDesignPreviewPage({ searchParams }:
     ? (await import("./dong-v6.character-v2.fixture.json")).default
     : sample === "qing-v2" && !handoff && !sourceOrigin
       ? (await import("./qing-demo.character-v2.fixture.json")).default
-      : undefined;
+      : sample === "hao-v2" && !handoff && !sourceOrigin
+        ? (await import("./hao-demo.character-v2.fixture.json")).default
+        : undefined;
   const overview = readCharacterOverview(fixture?.character);
   const relations = fixture && "relations" in fixture && Array.isArray(fixture.relations) ? fixture.relations : [];
   const vocabularyLinks = overview
@@ -49,7 +51,7 @@ export default async function CharacterDetailDesignPreviewPage({ searchParams }:
           character={fixture.character}
           relations={relations}
           vocabularyLinks={vocabularyLinks}
-          sources={fixture.sources.map(({ title, url }) => ({ title, url }))}
+          sources={fixture.sources.map(source => ({ title: source.title, url: "url" in source ? source.url : undefined }))}
           overview={overview}
         />
       ) : (

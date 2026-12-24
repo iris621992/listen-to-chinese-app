@@ -6,10 +6,11 @@ import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterL
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
 import {
-  ComponentCards, ConfusableTable, confusableLines, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview,
+  ComponentCards, ConfusableTable, confusableLines, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview, ReadingOverview,
   StrokeTable, WordTable, GF0023_STROKES, gf0023StrokeOrder, gf0023StrokeRows, representativeWords, type VocabularyLinks,
 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
+import { readingComparison, readingGroups } from "./readingGroups";
 import { characterFrameLabels } from "./characterFrameLabels";
 import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
@@ -52,9 +53,13 @@ const partHeadings = {
 };
 
 // Numbered blocks inside one part; a block without content takes no number.
-function NumberedBlocks({ blocks, lang }: { blocks: { title: string; content: ReactNode }[]; lang: string }) {
-  return <>{blocks.map(({ title, content }, index) =>
-    <div key={title}><h3 lang={lang}>{index + 1}. {title}</h3>{content}</div>)}</>;
+// A block that shares its heading's row (the reading tabs) receives the heading and places it itself.
+type NumberedBlock = { title: string; content: ReactNode | ((heading: ReactNode) => ReactNode) };
+function NumberedBlocks({ blocks, lang }: { blocks: NumberedBlock[]; lang: string }) {
+  return <>{blocks.map(({ title, content }, index) => {
+    const heading = <h3 lang={lang}>{index + 1}. {title}</h3>;
+    return <div key={title}>{typeof content === "function" ? content(heading) : <>{heading}{content}</>}</div>;
+  })}</>;
 }
 
 const object = (value: unknown): Record<string, unknown> =>
@@ -147,6 +152,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     .filter(reading => !reading.reading_status || reading.reading_status === "current");
   const readingOrientations = currentReadings.flatMap(reading => rows(present(reading.semantic_orientations).items));
   const allOrientations = [...orientations, ...readingOrientations];
+  const readingSets = readingGroups(character);
   const hasWords = (item: Record<string, unknown>) => Array.isArray(item.representative_relation_refs) && item.representative_relation_refs.length > 0;
   const deepBlocks = (keys: string[]) => keys.flatMap(key => {
     const titles = deepNames[key];
@@ -155,7 +161,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     if (!content.length && !diagram) return [];
     return [{ title: titles[labelLocale], content: <>
       {diagram && <MeaningDiagram development={development} orientations={allOrientations} relations={relations}
-        locale={locale} labels={labelLocale} links={vocabularyLinks} />}
+        groups={readingSets} locale={locale} labels={labelLocale} links={vocabularyLinks} />}
       {key === "historical_forms" ? <HistoricalForms items={rows(present(history[key]).items)} locale={locale} labels={labelLocale}
         glyph={selectedForm.glyph} forms={overview.forms} />
         : content.map((note, index) => <CharacterMarkdown key={index} markdown={note} />)}
@@ -204,10 +210,12 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     overview: true,
     content: (
       <>
-        {(wideOrientations.length > 0 || readingNotes.length > 0) && <h3 lang={labelLocale}>{titles.meaning}</h3>}
-        <MeaningOverview orientations={[...orientations, ...readingOrientations.filter(hasWords)]} relations={relations}
-          locale={locale} labels={labelLocale} links={vocabularyLinks} />
-        {readingNotes.map(({ pinyin, paragraphs }, index) => <div key={index}>
+        {(wideOrientations.length > 0 || readingNotes.length > 0 || readingSets.length > 0) && <h3 lang={labelLocale}>{titles.meaning}</h3>}
+        <MeaningOverview orientations={readingSets.length ? orientations : [...orientations, ...readingOrientations.filter(hasWords)]}
+          relations={relations} locale={locale} labels={labelLocale} links={vocabularyLinks} />
+        {readingSets.length > 0 && <ReadingOverview groups={readingSets} comparison={readingComparison(character, readingSets, locale)}
+          relations={relations} locale={locale} labels={labelLocale} links={vocabularyLinks} />}
+        {!readingSets.length && readingNotes.map(({ pinyin, paragraphs }, index) => <div key={index}>
           {overview.readings.length > 1 && <h4>{pinyin}</h4>}
           {paragraphs.map((paragraph, line) => <CharacterMarkdown key={line} markdown={paragraph} />)}
         </div>)}
@@ -272,9 +280,9 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   if (structureBlocks.length) sections.push({
     id: "construction", label: `II. ${titles.structure}`, content: <NumberedBlocks blocks={structureBlocks} lang={labelLocale} />,
   });
-  const moreBlocks: { title: string; content: ReactNode }[] = [];
+  const moreBlocks: NumberedBlock[] = [];
   if (words.length) moreBlocks.push({
-    title: titles.words, content: <WordTable words={words} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
+    title: titles.words, content: heading => <WordTable heading={heading} words={words} groups={readingSets} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
   });
   moreBlocks.push(...deepBlocks(historyKeys));
   if (relatedMarkdown || related.length) moreBlocks.push({
@@ -317,7 +325,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
           </button>
         ))
         : script && <span>{script}</span>}
-      summary={!showingReview && !wideOrientations.length && summary ? <CharacterMarkdownInline text={summary} /> : undefined}
+      summary={!showingReview && !readingSets.length && !wideOrientations.length && summary ? <CharacterMarkdownInline text={summary} /> : undefined}
       cue={!showingReview && cue ? <CharacterMarkdownInline text={cue} /> : undefined}
       review={showingReview ? frame.reviewNote : undefined}
       locale={locale}

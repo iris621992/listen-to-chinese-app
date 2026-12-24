@@ -1,9 +1,13 @@
+import type { ReactNode } from "react";
 import CharacterGlyphArt from "./CharacterGlyphArt";
 import { regularStageGlyph } from "./regularStageGlyph";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
+import { ReadingCards, ReadingComparisonBlock, ReadingLabel, ReadingTabs } from "./CharacterReadings";
+import type { ReadingComparison, ReadingGroup } from "./readingGroups";
 import { buildMeaningTrees, leafCount, type MeaningNode } from "./meaningTree";
 import styles from "./CharacterPresentation.module.css";
+import readingStyles from "./CharacterReadings.module.css";
 
 type Row = Record<string, unknown>;
 const object = (value: unknown): Row =>
@@ -199,6 +203,7 @@ export function FormulaCard({ glyph, components, strokeCount, locale, labels = l
 }
 
 // A word is a link only when its Vocabulary page is known; otherwise plain text.
+// Words written alike but read differently (好学 hǎo xué / hàoxué) are keyed by word and pinyin.
 export type VocabularyLinks = Record<string, string>;
 
 // lookup_text holds the written form only (Extension v2.1). Older drafts wrote "懂得 dǒngde": keep the
@@ -210,12 +215,12 @@ function wordOf(relation: Row | undefined) {
   return lookup.match(LEGACY_LOOKUP)?.[1] ?? lookup;
 }
 
-function Word({ text, links }: { text: string; links?: VocabularyLinks }) {
-  const href = links?.[text];
+function Word({ text, pinyin, links }: { text: string; pinyin?: string; links?: VocabularyLinks }) {
+  const href = links?.[`${text} ${pinyin}`] ?? links?.[text];
   return href ? <a lang="zh" href={href}>{text}</a> : <span lang="zh">{text}</span>;
 }
 
-type Example = { word: string; gloss: string };
+type Example = { word: string; gloss: string; pinyin?: string };
 
 // Look-alike rows show contrast.example_words as plain text (Extension v2.1). example_relation_refs is
 // still read for older drafts.
@@ -224,10 +229,10 @@ export function confusableLines(relations: Row[], locale: OverviewLocale) {
   return relations.filter(relation => relation.contrast).map(relation => {
     const contrast = object(relation.contrast);
     const words: Example[] = (Array.isArray(contrast.example_words) ? contrast.example_words : []).map(object)
-      .map(word => ({ word: string(word.text), gloss: text(word.gloss, locale) }));
+      .map(word => ({ word: string(word.text), pinyin: string(word.pinyin), gloss: text(word.gloss, locale) }));
     const linked: Example[] = (Array.isArray(contrast.example_relation_refs) ? contrast.example_relation_refs : [])
       .map(key => byKey.get(string(key))).filter((example): example is Row => Boolean(example && wordOf(example)))
-      .map(example => ({ word: wordOf(example), gloss: text(example.relation_note, locale) }));
+      .map(example => ({ word: wordOf(example), pinyin: pinyinOf(example), gloss: text(example.relation_note, locale) }));
     return {
       glyph: wordOf(relation), pinyin: pinyinOf(relation),
       feature: text(contrast.distinguishing_feature, locale),
@@ -257,7 +262,7 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetFe
   const ui = copy2[labels];
   const showPinyin = lines.some(line => line.pinyin);
   // The target row shows the same "word — meaning" shape as the look-alike rows.
-  const asExample = (relation: Row | undefined): Example => ({ word: wordOf(relation), gloss: text(relation?.relation_note, locale) });
+  const asExample = (relation: Row | undefined): Example => ({ word: wordOf(relation), pinyin: relation && pinyinOf(relation), gloss: text(relation?.relation_note, locale) });
   const chosen = targetExampleRefs.map(key => asExample(byKey.get(string(key)))).filter(example => example.word);
   const ownWords = (chosen.length ? chosen
     : [asExample(relations.find(relation => relation.relation_type === "representative_vocabulary"))]).filter(example => example.word);
@@ -282,7 +287,7 @@ export function ConfusableTable({ glyph, pinyin, components, relations, targetFe
 
 function Examples({ examples, links }: { examples: Example[]; links?: VocabularyLinks }) {
   return <>{examples.map((example, index) => <span key={index}>
-    {index > 0 && " · "}<Word text={example.word} links={links} />
+    {index > 0 && " · "}<Word text={example.word} pinyin={example.pinyin} links={links} />
     {example.gloss && example.gloss !== example.word && <> — {example.gloss}</>}</span>)}</>;
 }
 
@@ -291,8 +296,8 @@ const MAX_WIDE_LEAVES = 6;
 
 // Meaning-extension diagram: a centre meaning and its branches, from structured keys only.
 // Items whose centre is a branch of another item are drawn as deeper levels of that item's diagram.
-export function MeaningDiagram({ development, orientations, relations, locale, labels = locale, links }: {
-  development: Row[]; orientations: Row[]; relations: Row[]; locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
+export function MeaningDiagram({ development, orientations, relations, groups = [], locale, labels = locale, links }: {
+  groups?: readonly ReadingGroup[]; development: Row[]; orientations: Row[]; relations: Row[]; locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
   const orientationByKey = new Map(orientations.map(item => [string(item.orientation_key), item]));
   const relationByKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
@@ -300,7 +305,7 @@ export function MeaningDiagram({ development, orientations, relations, locale, l
   const trees = buildMeaningTrees(development, new Set(orientationByKey.keys()));
   if (!trees.length) return null;
   const wordsOf = (orientation: Row) => (Array.isArray(orientation.representative_relation_refs) ? orientation.representative_relation_refs : [])
-    .map(key => wordOf(relationByKey.get(string(key)))).filter(Boolean);
+    .flatMap(key => spokenWord(relationByKey.get(string(key))));
   const meaning = (key: string) => {
     const orientation = orientationByKey.get(key)!;
     return <><strong><CharacterMarkdownInline text={text(orientation, locale)} /></strong>
@@ -311,9 +316,11 @@ export function MeaningDiagram({ development, orientations, relations, locale, l
     {node.children.length > 0 && <ul>{node.children.map(treeNode)}</ul>}
   </li>;
   return <>{trees.map(({ root, items }, index) => {
+    const reading = groups.findIndex(group => group.orientations.some(item => string(item.orientation_key) === root.key));
     const nested = root.children.some(child => child.children.length > 0);
     return (
       <figure key={index} className={styles.diagram}>
+        {reading >= 0 && <ReadingLabel index={reading} pinyin={groups[reading].pinyin} />}
         {nested ? <ul className={`${styles.tree} ${leafCount(root) <= MAX_WIDE_LEAVES ? styles.treeWide : ""}`}>{treeNode(root)}</ul> : <>
           <div className={styles.center}>{meaning(root.key)}</div>
           <div aria-hidden="true" className={styles.down}>↓</div>
@@ -326,15 +333,18 @@ export function MeaningDiagram({ development, orientations, relations, locale, l
   })}</>;
 }
 
-function Words({ words, links, separator }: { words: string[]; links?: VocabularyLinks; separator: string }) {
+function Words({ words, links, separator }: { words: SpokenWord[]; links?: VocabularyLinks; separator: string }) {
   return words.length > 0 && <small lang="zh">{words.map((word, index) => <span key={index}>
-    {index > 0 && separator}<Word text={word} links={links} /></span>)}</small>;
+    {index > 0 && separator}<Word text={word.word} pinyin={word.pinyin} links={links} /></span>)}</small>;
 }
 
 const pinyinOf = (relation: Row) => {
   const descriptor = object(object(relation.target_ref).target_descriptor);
   return string(descriptor.pinyin) || string(string(descriptor.lookup_text).match(LEGACY_LOOKUP)?.[2]);
 };
+type SpokenWord = { word: string; pinyin: string };
+const spokenWord = (relation: Row | undefined): SpokenWord[] =>
+  relation && wordOf(relation) ? [{ word: wordOf(relation), pinyin: pinyinOf(relation) }] : [];
 const refsOf = (orientation: Row) => Array.isArray(orientation.representative_relation_refs)
   ? orientation.representative_relation_refs : [];
 
@@ -342,37 +352,90 @@ const refsOf = (orientation: Row) => Array.isArray(orientation.representative_re
 export function MeaningOverview({ orientations, relations, locale, labels = locale, links }: {
   orientations: Row[]; relations: Row[]; locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
-  const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
-  const items = orientations.map(item => ({
-    body: text(item, locale), words: refsOf(item).map(key => wordOf(byKey.get(string(key)))).filter(Boolean),
-  })).filter(item => item.body);
+  const items = meaningRows(orientations, relations, locale);
   const first = items.findIndex(item => item.words.length);
-  const ui = copy2[labels];
   return <>{items.map((item, index) => !item.words.length ? <CharacterMarkdown key={index} markdown={item.body} />
-    : index === first && <div key={index} className="character-content-table"><table>
-      <thead lang={labels}><tr><th scope="col">{ui.meaning}</th><th scope="col">{ui.representative}</th></tr></thead>
-      <tbody>{items.filter(row => row.words.length).map((row, rowIndex) => <tr key={rowIndex}>
+    : index === first && <MeaningTable key={index} groups={[{ rows: items.filter(row => row.words.length) }]} labels={labels} links={links} />)}</>;
+}
+
+type MeaningRow = { body: string; words: SpokenWord[] };
+function meaningRows(orientations: Row[], relations: Row[], locale: OverviewLocale): MeaningRow[] {
+  const byKey = new Map(relations.map(relation => [string(relation.relation_key), relation]));
+  return orientations.map(item => ({
+    body: text(item, locale), words: refsOf(item).flatMap(key => spokenWord(byKey.get(string(key)))),
+  })).filter(item => item.body);
+}
+
+// A group with a reading starts with a row that names it; without one the rows stand alone.
+function GroupHeading({ reading, columns }: { reading?: Reading; columns: number }) {
+  return reading ? <tr><th scope="rowgroup" colSpan={columns} className={readingStyles.row} data-reading={reading.index % 4}><ReadingLabel {...reading} /></th></tr> : null;
+}
+type Reading = { index: number; pinyin: string };
+
+function MeaningTable({ groups, labels, links }: {
+  groups: { reading?: Reading; rows: MeaningRow[] }[]; labels: OverviewLocale; links?: VocabularyLinks;
+}) {
+  const ui = copy2[labels];
+  return <div className="character-content-table"><table>
+    <thead lang={labels}><tr><th scope="col">{ui.meaning}</th><th scope="col">{ui.representative}</th></tr></thead>
+    {groups.map((group, index) => <tbody key={index}>
+      <GroupHeading reading={group.reading} columns={2} />
+      {group.rows.map((row, rowIndex) => <tr key={rowIndex}>
         <td><CharacterMarkdownInline text={row.body} /></td>
         <td lang="zh">{row.words.map((word, wordIndex) => <span key={wordIndex}>
-          {wordIndex > 0 && "、"}<Word text={word} links={links} /></span>)}</td></tr>)}</tbody>
-    </table></div>)}</>;
+          {wordIndex > 0 && "、"}<Word text={word.word} pinyin={word.pinyin} links={links} /></span>)}</td></tr>)}
+    </tbody>)}
+  </table></div>;
+}
+
+// A character with several readings: one card per reading, then every meaning under its own reading.
+export function ReadingOverview({ groups, comparison, relations, locale, labels = locale, links }: {
+  groups: readonly ReadingGroup[]; comparison: ReadingComparison; relations: Row[];
+  locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
+}) {
+  const meanings = groups.map(group => meaningRows(group.orientations, relations, locale));
+  const words = groups.map((group, index) => {
+    const own = meanings[index].flatMap(row => row.words.slice(0, 1).map(item => item.word));
+    const listed = relations.filter(relation => group.words.has(string(relation.relation_key))).map(wordOf);
+    return [...new Set([...own, ...listed])].filter(Boolean).slice(0, 3);
+  });
+  const tables = groups.map(({ pinyin }, index) => ({
+    reading: { index, pinyin }, rows: meanings[index].filter(row => row.words.length),
+  })).filter(group => group.rows.length);
+  return <>
+    <ReadingCards groups={groups} locale={locale} labels={labels} words={words}
+      notes={meanings.map(items => items.filter(row => !row.words.length).map(row => row.body))} />
+    <ReadingComparisonBlock comparison={comparison} labels={labels} />
+    {tables.length > 0 && <MeaningTable groups={tables} labels={labels} links={links} />}
+  </>;
 }
 
 export const representativeWords = (relations: Row[], locale: OverviewLocale) => relations
   .filter(relation => relation.relation_type === "representative_vocabulary" && wordOf(relation))
-  .map(relation => ({ word: wordOf(relation), pinyin: pinyinOf(relation), gloss: text(relation.relation_note, locale) }))
+  .map(relation => ({ key: string(relation.relation_key), word: wordOf(relation), pinyin: pinyinOf(relation), gloss: text(relation.relation_note, locale) }))
   .filter(item => item.gloss);
 
-export function WordTable({ words, locale, labels = locale, links }: {
-  words: { word: string; pinyin: string; gloss: string }[]; locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
+export function WordTable({ heading, words, groups = [], locale, labels = locale, links }: {
+  heading?: ReactNode; words: ReturnType<typeof representativeWords>; groups?: readonly ReadingGroup[];
+  locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
   const ui = copy2[labels];
-  return <div className="character-content-table"><table>
-    <thead lang={labels}><tr><th scope="col">{ui.representative}</th>{words.some(item => item.pinyin) && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
-    <tbody>{words.map(({ word, pinyin, gloss }) => <tr key={word}><td><Word text={word} links={links} /></td>
-      {words.some(item => item.pinyin) && <td className="character-pinyin">{pinyin}</td>}
+  const showPinyin = words.some(item => item.pinyin);
+  const table = (rows: typeof words) => <div className="character-content-table"><table>
+    <thead lang={labels}><tr><th scope="col">{ui.representative}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
+    <tbody>{rows.map(({ word, pinyin, gloss }, index) => <tr key={index}><td><Word text={word} pinyin={pinyin} links={links} /></td>
+      {showPinyin && <td className="character-pinyin">{pinyin}</td>}
       <td><CharacterMarkdownInline text={gloss} /></td></tr>)}</tbody>
   </table></div>;
+  const tabs = groups.map((group, index) => ({ index, pinyin: group.pinyin, words: words.filter(item => group.words.has(item.key)) }))
+    .filter(tab => tab.words.length);
+  if (!tabs.length) return <>{heading}{table(words)}</>;
+  // A word no reading claims is never hidden behind a tab: it stays in view below them.
+  const unclaimed = words.filter(item => !groups.some(group => group.words.has(item.key)));
+  return <>
+    <ReadingTabs heading={heading} label={ui.representative} tabs={tabs.map(tab => ({ index: tab.index, pinyin: tab.pinyin, content: table(tab.words) }))} />
+    {unclaimed.length > 0 && table(unclaimed)}
+  </>;
 }
 
 // Stages in the order they were authored; items without a form role are ordinary paragraphs.

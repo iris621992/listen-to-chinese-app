@@ -13,6 +13,8 @@ type Form = {
 export type CharacterOverview = {
   forms: Form[];
   readings: { pinyin: string; hanViet: string[]; explanations: Partial<Record<OverviewLocale, string>>[] }[];
+  /** Rare, literary, surname and similar readings: named on the page, but never taught as a main reading. */
+  otherReadings?: { pinyin: string; status: string }[];
 };
 
 const object = (value: unknown): Record<string, unknown> =>
@@ -85,5 +87,12 @@ export function readCharacterOverview(value: unknown): CharacterOverview | null 
     return [{ pinyin, hanViet: [...new Set(hanViet)], explanations }];
   });
 
-  return { forms: [...byGlyph.values()], readings };
+  // A published lesson lists them apart from reading_contexts; a draft package does not.
+  const otherReadings = [...objects(character.reading_contexts), ...objects(character.other_readings)].flatMap(reading => {
+    const pinyin = text(reading.pinyin);
+    const status = text(reading.reading_status);
+    return pinyin && status && status !== "current" && status !== "historical_reference" ? [{ pinyin, status }] : [];
+  });
+
+  return { forms: [...byGlyph.values()], readings, otherReadings };
 }

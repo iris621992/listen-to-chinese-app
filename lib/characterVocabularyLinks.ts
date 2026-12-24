@@ -14,14 +14,15 @@ const object = (value: unknown): Row =>
 const string = (value: unknown) => typeof value === "string" ? value.normalize("NFC").trim() : "";
 const pinyinKey = (value: string) => value.toLowerCase().replace(/[\s'’-]/gu, "");
 
-// Every word on the lesson that could have a Vocabulary page, with its authored pinyin if any.
+// Every word on the lesson that could have a Vocabulary page, with each pinyin authored for it.
 function lessonWords(relations: unknown) {
-  const words = new Map<string, string>();
+  const words = new Map<string, Set<string>>();
   for (const relation of Array.isArray(relations) ? relations.map(object) : []) {
     const target = object(object(relation.target_ref).target_descriptor);
     const word = string(target.lookup_text);
     if (target.family !== "vocabulary" || !word) continue;
-    words.set(word, words.get(word) || string(target.pinyin));
+    const pinyin = string(target.pinyin);
+    words.set(word, new Set([...words.get(word) ?? [], ...pinyin ? [pinyin] : []]));
   }
   return words;
 }
@@ -77,8 +78,12 @@ export async function loadCharacterVocabularyLinks({ glyphs, relations, locale, 
   await Promise.allSettled([...shared.map(readAll), ...others.map(word => readPage(word, 0))]);
 
   const suffix = new URLSearchParams(query).toString();
-  return Object.fromEntries([...words].flatMap(([word, pinyin]) => {
-    const entry = matchEntry(word, pinyin, entries);
-    return entry ? [[word, `/knowledge/vocabulary/${entry.publicId}${suffix ? `?${suffix}` : ""}`]] : [];
+  return Object.fromEntries([...words].flatMap(([word, readings]) => {
+    const link = (key: string, entry?: Entry) =>
+      entry ? [[key, `/knowledge/vocabulary/${entry.publicId}${suffix ? `?${suffix}` : ""}`]] : [];
+    if (readings.size < 2) return link(word, matchEntry(word, [...readings][0] ?? "", entries));
+    // Written alike, read differently: each reading links only to the entry with that same pinyin.
+    return [...readings].flatMap(pinyin => link(`${word} ${pinyin}`, [...entries.values()].find(entry =>
+      entry.form === word && pinyinKey(entry.pinyin) === pinyinKey(pinyin))));
   }));
 }

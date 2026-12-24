@@ -1,0 +1,41 @@
+/* One colour per reading. Only four are needed; a fifth reading starts again from the first. */
+.card,.label,.row,.tabs button,.pair li{--reading:#2f6b52;--reading-soft:#eef5f0;--reading-line:#cfe0d5}
+:is(.card,.label,.row,.tabs button,.pair li)[data-reading="1"]{--reading:#a0492a;--reading-soft:#fbf1ea;--reading-line:#ecd5c6}
+:is(.card,.label,.row,.tabs button,.pair li)[data-reading="2"]{--reading:#3d5f8f;--reading-soft:#eff3f9;--reading-line:#d0dbea}
+:is(.card,.label,.row,.tabs button,.pair li)[data-reading="3"]{--reading:#7a4b7f;--reading-soft:#f6f0f7;--reading-line:#e0d0e2}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:12px 0 16px}
+.card{padding:15px 18px;border:1px solid var(--reading-line);border-radius:12px;background:var(--reading-soft)}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
+.heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.heading strong{color:var(--reading);font-size:26px;line-height:1.3;font-weight:700}
+.heading span{color:#5c645c;font-size:14px}
+.card .words{color:var(--reading);font-size:18px}
+
+table tbody th.row{background:var(--reading-soft)}
+.label{color:var(--reading);font-weight:700;white-space:nowrap}
+
+.tip{margin:0 0 16px;padding:13px 17px;border-left:4px solid #596a4e;border-radius:8px;background:#f7f4ed}
+.tip b{color:#405244;font-size:14px}.tip p{margin:4px 0 0}
+
+.pair{margin:0 0 18px}
+.pair ul{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.pair li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px 18px;align-items:baseline;margin:0;padding:10px 15px;border-left:4px solid var(--reading);border-radius:8px;background:var(--reading-soft)}
+.pair li strong{color:var(--reading)}
+.example{font-size:18px}.example b{color:var(--reading);font-weight:700}
+@media(max-width:620px){.pair li{grid-template-columns:minmax(0,1fr)}}
+
+/* The tabs sit at the right end of the heading; when there is no room they take the next line. */
+.tabRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:20px 0 4px}
+.tabRow.tabRow h3{margin:0}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%;padding:4px;border:1px solid #e2ddd3;border-radius:11px;background:#f8f5ee}
+.tabs button{min-width:76px;min-height:40px;padding:4px 18px;border:0;border-radius:8px;background:transparent;color:var(--reading);font:inherit;font-weight:700;cursor:pointer}
+.tabs button:hover{background:var(--reading-soft)}
+.tabs button[aria-selected="true"]{background:var(--reading);color:#fff}
+.tabs button:focus-visible{outline:3px solid rgba(89,106,78,.35);outline-offset:2px}
+/* Word, pinyin and meaning are short enough to fit a phone without scrolling sideways. */
+.panel :global(.character-content-table) table{min-width:0}
+@media(max-width:480px){
+  .panel :global(.character-content-table) :is(th,td){padding:9px 8px}
+  .panel :global(.character-content-table) thead th{white-space:normal}
+}
