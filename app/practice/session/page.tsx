@@ -44,6 +44,6 @@ export default async function PracticeSessionPage({ searchParams }: {
     : vi ? "Luyện tổng hợp" : "Mixed practice";
   return <main className={styles.page} lang={locale}>
     <SessionRunner locale={locale} context={context} title={title} titleIsChinese={showNames} signedIn={learner !== null}
-      questions={exercises.map((exercise) => ({ exercise, options: shuffled([exercise.answer, ...exercise.others]) }))} />
+      questions={shuffled(exercises).map((exercise) => ({ exercise, options: shuffled([exercise.answer, ...exercise.others]) }))} />
   </main>;
 }

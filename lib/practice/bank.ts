@@ -26,9 +26,9 @@ export const practiceTotal = unstable_cache(async (id: string) => {
   return counts.reduce((sum, { count }) => sum + count, 0);
 }, ["practice-total.v1"], { revalidate: 300 });
 
-/** A set in random order. Groups belong to the signed-in learner, so those are read with their session. */
+/** A set drawn at random. It is read with the learner's session, if any, so that questions they have not answered come first. */
 export async function drawExercises({ families, skills, targets, group, size }: SessionChoice): Promise<Exercise[]> {
-  const client = group ? await createServerAuthClient() : createServerSupabaseClient();
+  const client = await createServerAuthClient();
   return answer(client.rpc("practice_draw_v1", {
     p_families: families, p_skills: skills, p_subjects: targets, p_group: group, p_size: size,
   }));
