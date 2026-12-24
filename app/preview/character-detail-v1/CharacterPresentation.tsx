@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import CharacterGlyphArt from "./CharacterGlyphArt";
 import { regularStageGlyph } from "./regularStageGlyph";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
@@ -414,8 +415,8 @@ export const representativeWords = (relations: Row[], locale: OverviewLocale) =>
   .map(relation => ({ key: string(relation.relation_key), word: wordOf(relation), pinyin: pinyinOf(relation), gloss: text(relation.relation_note, locale) }))
   .filter(item => item.gloss);
 
-export function WordTable({ words, groups = [], locale, labels = locale, links }: {
-  words: ReturnType<typeof representativeWords>; groups?: readonly ReadingGroup[];
+export function WordTable({ heading, words, groups = [], locale, labels = locale, links }: {
+  heading?: ReactNode; words: ReturnType<typeof representativeWords>; groups?: readonly ReadingGroup[];
   locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
   const ui = copy2[labels];
@@ -428,11 +429,11 @@ export function WordTable({ words, groups = [], locale, labels = locale, links }
   </table></div>;
   const tabs = groups.map((group, index) => ({ index, pinyin: group.pinyin, words: words.filter(item => group.words.has(item.key)) }))
     .filter(tab => tab.words.length);
-  if (!tabs.length) return table(words);
+  if (!tabs.length) return <>{heading}{table(words)}</>;
   // A word no reading claims is never hidden behind a tab: it stays in view below them.
   const unclaimed = words.filter(item => !groups.some(group => group.words.has(item.key)));
   return <>
-    <ReadingTabs label={ui.representative} tabs={tabs.map(tab => ({ index: tab.index, pinyin: tab.pinyin, content: table(tab.words) }))} />
+    <ReadingTabs heading={heading} label={ui.representative} tabs={tabs.map(tab => ({ index: tab.index, pinyin: tab.pinyin, content: table(tab.words) }))} />
     {unclaimed.length > 0 && table(unclaimed)}
   </>;
 }

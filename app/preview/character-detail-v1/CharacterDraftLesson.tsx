@@ -53,9 +53,13 @@ const partHeadings = {
 };
 
 // Numbered blocks inside one part; a block without content takes no number.
-function NumberedBlocks({ blocks, lang }: { blocks: { title: string; content: ReactNode }[]; lang: string }) {
-  return <>{blocks.map(({ title, content }, index) =>
-    <div key={title}><h3 lang={lang}>{index + 1}. {title}</h3>{content}</div>)}</>;
+// A block that shares its heading's row (the reading tabs) receives the heading and places it itself.
+type NumberedBlock = { title: string; content: ReactNode | ((heading: ReactNode) => ReactNode) };
+function NumberedBlocks({ blocks, lang }: { blocks: NumberedBlock[]; lang: string }) {
+  return <>{blocks.map(({ title, content }, index) => {
+    const heading = <h3 lang={lang}>{index + 1}. {title}</h3>;
+    return <div key={title}>{typeof content === "function" ? content(heading) : <>{heading}{content}</>}</div>;
+  })}</>;
 }
 
 const object = (value: unknown): Record<string, unknown> =>
@@ -276,9 +280,9 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
   if (structureBlocks.length) sections.push({
     id: "construction", label: `II. ${titles.structure}`, content: <NumberedBlocks blocks={structureBlocks} lang={labelLocale} />,
   });
-  const moreBlocks: { title: string; content: ReactNode }[] = [];
+  const moreBlocks: NumberedBlock[] = [];
   if (words.length) moreBlocks.push({
-    title: titles.words, content: <WordTable words={words} groups={readingSets} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
+    title: titles.words, content: heading => <WordTable heading={heading} words={words} groups={readingSets} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
   });
   moreBlocks.push(...deepBlocks(historyKeys));
   if (relatedMarkdown || related.length) moreBlocks.push({

@@ -53,7 +53,7 @@ export function ReadingComparisonBlock({ comparison, labels }: { comparison: Rea
 }
 
 /** One tab per reading. Every panel stays in the page, so links and page search still know its words. */
-export function ReadingTabs({ label, tabs }: { label: string; tabs: { index: number; pinyin: string; content: ReactNode }[] }) {
+export function ReadingTabs({ heading, label, tabs }: { heading?: ReactNode; label: string; tabs: { index: number; pinyin: string; content: ReactNode }[] }) {
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [selected, setSelected] = useState(0);
@@ -66,10 +66,10 @@ export function ReadingTabs({ label, tabs }: { label: string; tabs: { index: num
     buttons.current[next]?.focus();
   };
   return <>
-    <div className={styles.tabs} role="tablist" aria-label={label}>{tabs.map((tab, index) =>
+    <div className={styles.tabRow}>{heading}<div className={styles.tabs} role="tablist" aria-label={label}>{tabs.map((tab, index) =>
       <button key={tab.index} type="button" role="tab" lang="zh-Latn" data-reading={tab.index % 4}
         ref={element => { buttons.current[index] = element; }} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`}
-        aria-selected={index === active} tabIndex={index === active ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={move}>{tab.pinyin}</button>)}</div>
+        aria-selected={index === active} tabIndex={index === active ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={move}>{tab.pinyin}</button>)}</div></div>
     {tabs.map((tab, index) => <div key={tab.index} role="tabpanel" className={styles.panel} id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`}
       hidden={index !== active}>{tab.content}</div>)}
   </>;

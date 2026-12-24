@@ -25,7 +25,10 @@ table tbody th.row{background:var(--reading-soft)}
 .example{font-size:18px}.example b{color:var(--reading);font-weight:700}
 @media(max-width:620px){.pair li{grid-template-columns:minmax(0,1fr)}}
 
-.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%;margin:4px 0 2px;padding:4px;border:1px solid #e2ddd3;border-radius:11px;background:#f8f5ee}
+/* The tabs sit at the right end of the heading; when there is no room they take the next line. */
+.tabRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:20px 0 4px}
+.tabRow.tabRow h3{margin:0}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%;padding:4px;border:1px solid #e2ddd3;border-radius:11px;background:#f8f5ee}
 .tabs button{min-width:76px;min-height:40px;padding:4px 18px;border:0;border-radius:8px;background:transparent;color:var(--reading);font:inherit;font-weight:700;cursor:pointer}
 .tabs button:hover{background:var(--reading-soft)}
 .tabs button[aria-selected="true"]{background:var(--reading);color:#fff}
