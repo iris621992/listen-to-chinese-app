@@ -588,50 +588,42 @@
 @container (max-width: 460px) { .collocationList { grid-template-columns: 1fr; } .distinctionCard, .distinctionCard + .distinctionCard { border: 1px solid #e0dbd1; border-radius: 8px; } .distinctionCard + .distinctionCard { margin-top: 8px; } }
 
 /* v5 structured Word Comparison only. Legacy 懂 card styles are unchanged.
-   Dimensions and every contrast-example pair share one A/B three-column grid. */
+   Each word pair is one framed table: dimensions, paired examples and
+   single-sentence examples share the same columns. */
 .v5StructuredComparison .distinctionIntro {
-  background: #e8f0e2;
-  border: 1px solid #d1e0ca;
-  color: #304d34;
+  margin: 8px 0 12px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #394f45;
 }
 .v5StructuredComparison .distinctionCard { background: #e4eee0; border-color: #c9d9c2; }
 .v5StructuredComparison .distinctionCard + .distinctionCard { background: #f6e6d6; border-color: #e5cbb5; }
-/* Shared v5 comparison sections: one geometry and palette for every pair.
-   Content roles remain distinct even when their visual treatment is consistent. */
-.comparisonSection,
-.comparisonExamplesRegion {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
+.comparisonFrame {
   min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-subtle, #ddd2bb);
+  border-radius: 8px;
 }
+.distinctionCompareGrid + .comparisonFrame,
+.comparisonFrame + .comparisonFrame { margin-top: 12px; }
 .comparisonSectionHeading {
   margin: 0;
-  color: #574b38;
+  padding: 9px 12px;
   background: #f2ead9;
-  border: 1px solid #ddd2bb;
-  border-radius: 8px;
-  padding: 7px 11px;
+  color: #574b38;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.55;
-}
-.comparisonContentSections {
-  display: grid;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle, #ddd2bb);
-  border-radius: 8px;
 }
 .comparisonContentSection {
   display: grid;
   min-width: 0;
   gap: 5px;
   padding: 12px;
-  background: #f9f8f3;
-}
-.comparisonContentSection + .comparisonContentSection {
   border-top: 1px solid var(--border-subtle, #ddd2bb);
+  background: #f9f8f3;
 }
 .comparisonContentSectionHeading {
   margin: 0;
@@ -649,32 +641,14 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-.comparisonExamplesRegion .comparisonRows {
-  border-color: #ddd2bb;
-}
-.comparisonExamplesRegion .comparisonContextExamples {
-  margin: 0;
-}
-.comparisonExamplesRegion .comparisonContextExamples .exampleItem {
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-.comparisonRows {
-  display: grid;
-  width: 100%;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  border: 1px solid var(--border-subtle, #ddd2bb);
-  border-radius: 8px;
-}
 .comparisonRow {
   display: grid;
   grid-template-columns: minmax(90px, 0.8fr) repeat(2, minmax(0, 1.8fr));
 }
-.comparisonRow + .comparisonRow { border-top: 1px solid var(--border-subtle, #ddd2bb); }
+.comparisonPairs .comparisonRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.comparisonRow + .comparisonRow,
+[role="rowgroup"] + [role="rowgroup"] > .comparisonRow:first-child,
+.comparisonPairs > .comparisonRow:first-child { border-top: 1px solid var(--border-subtle, #ddd2bb); }
 .comparisonRow > * {
   min-width: 0;
   padding: 11px 12px;
@@ -684,18 +658,16 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.comparisonRow > :not(:first-child) { border-left: 1px solid var(--border-subtle, #ddd2bb); }
-.comparisonRowLabel {
-  background: var(--surface-subtle, #f2ead9);
-  color: var(--brand-brown, #7b603b);
-  font-weight: 650;
-}
-.comparisonRow > :nth-child(2) { background: #e4eee0; color: #304d34; }
-.comparisonRow > :nth-child(3) { background: #f6e6d6; color: #62432f; }
-.comparisonRow:first-child > :nth-child(2) { background: #d6e5ce; }
-.comparisonRow:first-child > :nth-child(3) { background: #f0d9c3; }
-.comparisonRow:first-child > :nth-child(2),
-.comparisonRow:first-child > :nth-child(3) { font-weight: 700; }
+.comparisonRow > :not(:first-child) { border-inline-start: 1px solid var(--border-subtle, #ddd2bb); }
+.comparisonCorner,
+.comparisonRowLabel { background: var(--surface-subtle, #f2ead9); }
+.comparisonRow > .comparisonCorner { color: #574b38; font-weight: 700; }
+.comparisonRow > .comparisonRowLabel { color: var(--brand-brown, #7b603b); font-weight: 650; }
+.comparisonRow > [data-side="source"] { background: #e4eee0; color: #304d34; }
+.comparisonRow > [data-side="target"] { background: #f6e6d6; color: #62432f; }
+.comparisonRow[data-comparison-header] > [data-side="source"] { background: #d6e5ce; }
+.comparisonRow[data-comparison-header] > [data-side="target"] { background: #f0d9c3; }
+.comparisonGuidance { margin: 3px 0 0; }
 .comparisonCellExamples {
   display: grid;
   align-content: start;
@@ -705,18 +677,19 @@
   font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
   font-weight: 650;
 }
-.comparisonContextExamples {
+.comparisonRow > .comparisonContextExamples {
   display: grid;
-  gap: 10px;
-  padding: 12px;
-  background: #e8f0e2;
-  border: 1px solid #d1e0ca;
-  border-radius: 8px;
+  grid-column: span 2;
+  gap: 12px;
+  background: #f9f8f3;
+  color: #304d34;
 }
 .comparisonClosingNote {
-  margin: 0;
-  padding: 4px 2px 0;
-  color: #394f45;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #edf4f8;
+  color: #345a70;
   font-size: 16px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -725,12 +698,13 @@
    One grid row keeps the source and target divider heights synchronized. */
 @container (max-width: 620px) {
   .comparisonRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .comparisonRow > :first-child {
+  .comparisonRow > .comparisonCorner,
+  .comparisonRow > .comparisonRowLabel {
     grid-column: 1 / -1;
-    padding: 7px 10px;
+    padding: 7px 12px;
   }
-  .comparisonRow > :nth-child(2) { border-left: 0; }
-  .comparisonRow > :nth-child(3) { border-left: 1px solid var(--border-subtle, #ddd2bb); }
+  .comparisonRow > [data-side="source"],
+  .comparisonRow > .comparisonContextExamples { border-inline-start: 0; }
 }
 
 /* Word Comparison shared dashed-row alignment v3.

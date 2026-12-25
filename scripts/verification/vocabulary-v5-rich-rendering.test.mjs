@@ -110,14 +110,13 @@ test("new authored Vocabulary v5 comparison rows are visible by default, while l
 test("every structured v5 pair uses one shared table geometry for row dimensions and paired examples",async()=>{
   const rich=await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx");
   const style=await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.module.css");
-  assert.match(rich,/distinction\.comparisonRows\.length > 0 \? \(/);
+  assert.match(rich,/const hasRows = distinction\.comparisonRows\.length > 0/);
   assert.match(rich,/const hasExamples = contrast\.length > 0 \|\| distinction\.contextExamples\.length > 0/);
-  assert.match(rich,/distinction\.comparisonRows\.map\(row =>/);
+  assert.match(rich,/distinction\.comparisonRows\.map\(\(row\) =>/);
   assert.match(rich,/contrast\.map\(\(example, index\) =>/);
   assert.match(rich,/data-comparison-contrast-examples="true"/);
   assert.doesNotMatch(rich,/zhContrastsInRows/);
-  assert.match(rich,/!zh && example\.sourceTranslation/);
-  assert.match(rich,/!zh && example\.targetTranslation/);
+  assert.match(rich,/!zh && translation/);
   assert.match(style,/grid-template-columns: minmax\(90px, 0\.8fr\) repeat\(2, minmax\(0, 1\.8fr\)\)/);
   assert.match(style,/@container \(max-width: 620px\)/);
   assert.match(style,/\.v5StructuredComparison \.distinctionIntro/);
@@ -155,13 +154,17 @@ test("different vocabulary pairs, counts and ZH/VI/EN locales render paired exam
     labels:{quickDistinction:"Phân biệt từ"},
   }));
   const vi=render(entry("认识","vi",["Trọng tâm"],["A","B"]));
-  assert.equal((vi.match(/class="comparisonRow"/g)??[]).length,5);
+  // One header, one dimension and two paired examples: the header is not repeated.
+  assert.equal((vi.match(/class="comparisonRow"/g)??[]).length,4);
+  assert.equal((vi.match(/role="table"/g)??[]).length,1);
+  assert.match(vi,/Ví dụ 1/);
+  assert.match(vi,/Ví dụ 2/);
   assert.equal((vi.match(/data-comparison-contrast-examples="true"/g)??[]).length,2);
   assert.match(vi,/VI source A/);
   assert.match(vi,/VI target B/);
   assert.match(vi,/Ví dụ/);
   const en=render(entry("了解","en",["Focus","Scope","Context"],["C"]));
-  assert.equal((en.match(/class="comparisonRow"/g)??[]).length,6);
+  assert.equal((en.match(/class="comparisonRow"/g)??[]).length,5);
   assert.match(en,/Examples/);
   const zh=render(entry("懂得","zh",["侧重点"],["D"]));
   assert.match(zh,/例子/);
@@ -171,7 +174,16 @@ test("different vocabulary pairs, counts and ZH/VI/EN locales render paired exam
     closingNote:"Lời kết độc lập",
     contextExamples:[{chinese:"这是另外一个例子。",pinyin:"Zhè shì lìngwài yí ge lìzi.",translation:"Ví dụ riêng."}],
   }));
-  assert.equal((sparse.match(/class="comparisonRow"/g)??[]).length,2);
+  assert.equal((sparse.match(/class="comparisonRow"/g)??[]).length,3);
+  assert.doesNotMatch(sparse,/comparisonRowLabel|comparisonCorner/);
+  const repeated=render(entry("旁边","vi",["Ý nghĩa"],["F"],{sourceUseWhen:"Source  0 ",targetUseWhen:"Target 0"}));
+  assert.equal((repeated.match(/Source\s+0/g)??[]).length,1);
+  assert.equal((repeated.match(/Target 0/g)??[]).length,1);
+  const separate=render(entry("旁边","vi",["Ý nghĩa"],["F"],{sourceUseWhen:"Gợi ý riêng",targetUseWhen:"Target 0"}));
+  assert.match(separate,/data-side="source"><strong>知道<\/strong><p class="comparisonGuidance"><span>Gợi ý riêng/);
+  assert.equal((separate.match(/Target 0/g)??[]).length,1);
+  for(const html of [vi,en,zh,sparse,repeated,separate])
+    assert.doesNotMatch(html,/<div[^>]*role="(?:rowheader|columnheader)"[^>]*>(?:<strong><\/strong>)?<\/div>/,"no empty heading cell");
   assert.match(sparse,/Lời kết độc lập/);
   assert.match(sparse,/Ví dụ riêng/);
   const old=render(entry("懂","vi",[],["legacy"],{
@@ -221,13 +233,14 @@ test("approved Knowledge PR #124 uses common differences/examples sections witho
     assert.equal((html.match(/data-comparison-contrast-examples="true"/g)??[]).length,1);
     assert.equal((html.match(/data-comparison-context-examples="true"/g)??[]).length,1);
     assert.equal((html.match(/class="comparisonRow"/g)??[]).length,5);
+    assert.equal((html.match(/role="table"/g)??[]).length,1);
     assert.match(html,/我知道这件事，但不太了解具体情况。/);
     assert.match(html,/Lời kết。|Lời kết\./);
   }
   const css=await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.module.css");
-  assert.match(css,/\.comparisonExamplesRegion/);
+  assert.match(css,/\.comparisonFrame \{/);
   assert.match(css,/\.comparisonSectionHeading/);
-  assert.match(css,/\.comparisonExamplesRegion \.comparisonContextExamples \.exampleItem/);
+  assert.match(css,/\.comparisonContextExamples \{[^}]*grid-column: span 2;/);
 });
 
 
@@ -328,11 +341,12 @@ test("sections render full-width ordered copy with common ground, examples and c
       .split('data-comparison-section="examples"')[0];
     assert.doesNotMatch(differencesRegion,/class="comparisonRowLabel"/);
     assert.doesNotMatch(differencesRegion,/role="table"/);
-    // Paired examples deliberately retain the existing aligned A/B grid.
-    assert.match(html,/class="comparisonRowLabel"/);
+    // Paired examples keep the aligned A/B grid, without an empty label column.
+    assert.match(html,/class="comparisonPairs"/);
+    assert.doesNotMatch(html,/class="comparisonRowLabel"/);
   }
   const css=await read("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.module.css");
-  assert.match(css,/\.comparisonContentSections \{/);
+  assert.match(css,/\.comparisonContentSection \{/);
   assert.match(css,/\.comparisonContentSectionHeading \{/);
   assert.match(css,/\.comparisonContentSectionText \{/);
   assert.match(css,/\.comparisonRow \{[\s\S]*?grid-template-columns:/);
