@@ -7,7 +7,6 @@ import { ReadingCards, ReadingComparisonBlock, ReadingLabel, ReadingTabs } from 
 import type { ReadingComparison, ReadingGroup } from "./readingGroups";
 import { buildMeaningTrees, leafCount, type MeaningNode } from "./meaningTree";
 import styles from "./CharacterPresentation.module.css";
-import readingStyles from "./CharacterReadings.module.css";
 
 type Row = Record<string, unknown>;
 const object = (value: unknown): Row =>
@@ -142,9 +141,9 @@ export function StrokeTable({ code, strokeRows, locale, labels = locale }: { cod
 }
 
 const copy2 = {
-  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },
-  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义方向", representative: "代表词语", gloss: "简明说明", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", formula: "构形公式" },
-  en: { character: "Character", feature: "How to tell apart", words: "Example words", meaning: "What it conveys", representative: "Representative words", gloss: "Brief meaning", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", formula: "Formula" },
+  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", byReading: "Ý nghĩa theo từng âm", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },
+  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义方向", representative: "代表词语", gloss: "简明说明", byReading: "各读音的意义", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", formula: "构形公式" },
+  en: { character: "Character", feature: "How to tell apart", words: "Example words", meaning: "What it conveys", representative: "Representative words", gloss: "Brief meaning", byReading: "Meanings by Reading", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", formula: "Formula" },
 };
 
 const positionLabel: Record<string, Record<OverviewLocale, string>> = {
@@ -355,7 +354,7 @@ export function MeaningOverview({ orientations, relations, locale, labels = loca
   const items = meaningRows(orientations, relations, locale);
   const first = items.findIndex(item => item.words.length);
   return <>{items.map((item, index) => !item.words.length ? <CharacterMarkdown key={index} markdown={item.body} />
-    : index === first && <MeaningTable key={index} groups={[{ rows: items.filter(row => row.words.length) }]} labels={labels} links={links} />)}</>;
+    : index === first && <MeaningTable key={index} rows={items.filter(row => row.words.length)} labels={labels} links={links} />)}</>;
 }
 
 type MeaningRow = { body: string; words: SpokenWord[] };
@@ -366,47 +365,51 @@ function meaningRows(orientations: Row[], relations: Row[], locale: OverviewLoca
   })).filter(item => item.body);
 }
 
-// A group with a reading starts with a row that names it; without one the rows stand alone.
-function GroupHeading({ reading, columns }: { reading?: Reading; columns: number }) {
-  return reading ? <tr><th scope="rowgroup" colSpan={columns} className={readingStyles.row} data-reading={reading.index % 4}><ReadingLabel {...reading} /></th></tr> : null;
-}
-type Reading = { index: number; pinyin: string };
-
-function MeaningTable({ groups, labels, links }: {
-  groups: { reading?: Reading; rows: MeaningRow[] }[]; labels: OverviewLocale; links?: VocabularyLinks;
-}) {
+function MeaningTable({ rows, labels, links }: { rows: MeaningRow[]; labels: OverviewLocale; links?: VocabularyLinks }) {
   const ui = copy2[labels];
   return <div className="character-content-table"><table>
     <thead lang={labels}><tr><th scope="col">{ui.meaning}</th><th scope="col">{ui.representative}</th></tr></thead>
-    {groups.map((group, index) => <tbody key={index}>
-      <GroupHeading reading={group.reading} columns={2} />
-      {group.rows.map((row, rowIndex) => <tr key={rowIndex}>
-        <td><CharacterMarkdownInline text={row.body} /></td>
-        <td lang="zh">{row.words.map((word, wordIndex) => <span key={wordIndex}>
-          {wordIndex > 0 && "、"}<Word text={word.word} pinyin={word.pinyin} links={links} /></span>)}</td></tr>)}
-    </tbody>)}
+    <tbody>{rows.map((row, rowIndex) => <tr key={rowIndex}>
+      <td><CharacterMarkdownInline text={row.body} /></td>
+      <td lang="zh">{row.words.map((word, wordIndex) => <span key={wordIndex} className={styles.tableWord}>
+        <Word text={word.word} pinyin={word.pinyin} links={links} />{wordIndex < row.words.length - 1 && "、"}</span>)}</td></tr>)}</tbody>
   </table></div>;
 }
 
-// A character with several readings: one card per reading, then every meaning under its own reading.
+// The first paragraph of a reading's notes sums it up on its card. Whatever follows, or a note that opens
+// with a heading, list or table, needs the full width of the page.
+function splitLead(notes: string[]) {
+  const [first = "", ...others] = notes;
+  const [lead, ...rest] = first.trim().split(/\n\s*\n/u);
+  if (/^\s*(?:[-*]\s|[|#]|\d+\.\s)/mu.test(lead)) return { lead: "", rest: notes };
+  return { lead, rest: [rest.join("\n\n"), ...others].filter(Boolean) };
+}
+
+// A character with several readings: a short card per reading, then the meanings and notes of one reading at a time.
 export function ReadingOverview({ groups, comparison, relations, locale, labels = locale, links }: {
   groups: readonly ReadingGroup[]; comparison: ReadingComparison; relations: Row[];
   locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
-  const meanings = groups.map(group => meaningRows(group.orientations, relations, locale));
-  const words = groups.map((group, index) => {
-    const own = meanings[index].flatMap(row => row.words.slice(0, 1).map(item => item.word));
+  const ui = copy2[labels];
+  const readings = groups.map((group, index) => {
+    const meanings = meaningRows(group.orientations, relations, locale);
+    const rows = meanings.filter(row => row.words.length);
+    const own = rows.flatMap(row => row.words.slice(0, 1).map(item => item.word));
     const listed = relations.filter(relation => group.words.has(string(relation.relation_key))).map(wordOf);
-    return [...new Set([...own, ...listed])].filter(Boolean).slice(0, 3);
+    return { index, pinyin: group.pinyin, rows, words: [...new Set([...own, ...listed])].filter(Boolean).slice(0, 3),
+      ...splitLead(meanings.filter(row => !row.words.length).map(row => row.body)) };
   });
-  const tables = groups.map(({ pinyin }, index) => ({
-    reading: { index, pinyin }, rows: meanings[index].filter(row => row.words.length),
-  })).filter(group => group.rows.length);
+  const tabs = readings.filter(reading => reading.rows.length || reading.rest.length).map(({ index, pinyin, rows, rest }) => ({
+    index, pinyin, content: <>
+      {rows.length > 0 && <MeaningTable rows={rows} labels={labels} links={links} />}
+      {rest.map((note, line) => <CharacterMarkdown key={line} markdown={note} />)}
+    </>,
+  }));
   return <>
-    <ReadingCards groups={groups} locale={locale} labels={labels} words={words}
-      notes={meanings.map(items => items.filter(row => !row.words.length).map(row => row.body))} />
+    <ReadingCards groups={groups} locale={locale} labels={labels}
+      words={readings.map(reading => reading.words)} leads={readings.map(reading => reading.lead)} />
     <ReadingComparisonBlock comparison={comparison} labels={labels} />
-    {tables.length > 0 && <MeaningTable groups={tables} labels={labels} links={links} />}
+    {tabs.length > 0 && <ReadingTabs heading={<h3 lang={labels}>{ui.byReading}</h3>} label={ui.byReading} tabs={tabs} />}
   </>;
 }
 

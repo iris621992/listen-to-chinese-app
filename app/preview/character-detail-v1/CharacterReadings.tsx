@@ -18,15 +18,15 @@ export function ReadingLabel({ index, pinyin }: { index: number; pinyin: string 
   return <span className={styles.label} data-reading={index % 4} lang="zh-Latn">{pinyin}</span>;
 }
 
-export function ReadingCards({ groups, notes, words, locale, labels }: {
-  groups: readonly ReadingGroup[]; notes: readonly string[][]; words: readonly string[][];
+export function ReadingCards({ groups, leads, words, locale, labels }: {
+  groups: readonly ReadingGroup[]; leads: readonly string[]; words: readonly string[][];
   locale: OverviewLocale; labels: OverviewLocale;
 }) {
   return <div className={styles.cards}>{groups.map((group, index) => <div key={group.key} className={styles.card} data-reading={index % 4}>
     <p className={styles.heading}><strong lang="zh-Latn">{group.pinyin}</strong>
       <span lang={labels}>{[toneName(group.pinyin, labels),
         locale === "vi" && group.hanViet.length ? `${copy[labels].hanViet}: ${group.hanViet.join(", ")}` : ""].filter(Boolean).join(" · ")}</span></p>
-    {notes[index].map((note, line) => <CharacterMarkdown key={line} markdown={note} />)}
+    {leads[index] && <CharacterMarkdown markdown={leads[index]} />}
     {words[index].length > 0 && <p className={styles.words} lang="zh">{words[index].join(" · ")}</p>}
   </div>)}</div>;
 }

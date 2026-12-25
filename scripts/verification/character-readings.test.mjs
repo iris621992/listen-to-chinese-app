@@ -44,29 +44,47 @@ const hao = () => JSON.parse(readFileSync(resolve(folder, "hao-demo.character-v2
 const render = (draft, vocabularyLinks) => renderToStaticMarkup(createElement(CharacterDraftLesson,
   { draft, overview: readCharacterOverview(draft.character), vocabularyLinks }));
 const plain = html => html.replace(/<[^>]+>/gu, "");
-// The rows under each reading heading of the table that starts with the given column heading.
-function grouped(html, heading) {
-  const table = html.match(/<table[^>]*>.*?<\/table>/gsu).find(item => plain(item).startsWith(heading));
-  return [...table.matchAll(/<tbody>(.*?)<\/tbody>/gsu)].map(([, body]) => ({
-    reading: plain(body.match(/<th scope="rowgroup".*?<\/th>/su)?.[0] ?? ""), text: plain(body),
-  }));
-}
-
-// The representative words: one tab and one panel per reading.
-const wordTabs = html => [...html.matchAll(/<button[^>]*role="tab"[^>]*>(.*?)<\/button>/gsu)].map(([, name], index) => {
-  const panel = html.split('role="tabpanel"')[index + 1];
-  return { reading: name, hidden: panel.slice(0, panel.indexOf(">")).includes("hidden"), text: plain(panel.match(/<table>.*?<\/table>/su)[0]) };
+// The tables that start with the given column heading.
+const tables = (html, heading) => html.match(/<table[^>]*>.*?<\/table>/gsu).map(plain).filter(item => item.startsWith(heading));
+// One tab and one panel per reading, in each tab list on the page.
+const tabLists = html => html.split('role="tablist"').slice(1).map(part => {
+  const names = [...part.matchAll(/<button[^>]*role="tab"[^>]*>(.*?)<\/button>/gsu)].map(match => match[1]);
+  return names.map((reading, index) => {
+    const panel = part.split('role="tabpanel"')[index + 1];
+    const end = index === names.length - 1 ? panel.indexOf("</table>") : panel.length;
+    return { reading, hidden: panel.slice(0, panel.indexOf(">")).includes("hidden"), text: plain(panel.slice(panel.indexOf(">") + 1, end)) };
+  });
 });
+const meaningTabs = html => tabLists(html)[0];
+const wordTabs = html => tabLists(html)[1];
 
 test("every meaning and word of 好 stands under its own reading", () => {
   const html = render(hao());
-  assert.deepEqual(wordTabs(html).map(tab => tab.hidden), [false, true]);
-  for (const [heading, groups] of [["Ý nghĩa", grouped(html, "Ý nghĩa")], ["Từ tiêu biểu", wordTabs(html)]]) {
+  for (const [heading, groups] of [["Ý nghĩa", meaningTabs(html)], ["Từ tiêu biểu", wordTabs(html)]]) {
+    assert.deepEqual(groups.map(group => group.hidden), [false, true], heading);
     assert.deepEqual(groups.map(group => group.reading), ["hǎo", "hào"], heading);
     assert.ok(groups[0].text.includes("好吃") && !groups[0].text.includes("好客"), heading);
     assert.ok(groups[1].text.includes("好客") && !groups[1].text.includes("好吃"), heading);
     // Written alike, so it belongs to both.
     assert.ok(groups.every(group => group.text.includes("好学")), heading);
+  }
+});
+
+test("a card keeps only the opening paragraph; longer notes and tables go to that reading's panel", () => {
+  const summary = "Tốt đẹp, dễ làm.";
+  const table = "| Phương ngữ | Phổ thông |\n| --- | --- |\n| 我好进来吗？ | 我可以进来吗？ |";
+  const cards = html => html.slice(html.indexOf('class="cards"'), html.indexOf('role="tablist"'));
+  // The notes may be one text or several.
+  for (const notes of [[`${summary}\n\nCòn dùng với ý “để tiện”.\n\n${table}`], [summary, "Còn dùng với ý “để tiện”.", table]]) {
+    const draft = hao();
+    const { items } = draft.character.reading_contexts[0].semantic_orientations;
+    items.splice(0, 1, ...notes.map((vi, index) => ({ orientation_key: `ori.note.${index}`, canonical_zh: vi, localizations: { vi } })));
+    const html = render(draft);
+    assert.match(plain(cards(html)), /Tốt đẹp, dễ làm\./u);
+    assert.doesNotMatch(cards(html), /để tiện|<table/u);
+    const [three, four] = meaningTabs(html);
+    assert.match(three.text, /để tiện.*我可以进来吗/su);
+    assert.doesNotMatch(four.text, /để tiện|进来/u);
   }
 });
 
@@ -79,7 +97,7 @@ test("the tip and the 好学 comparison follow the content language, and are opt
   delete draft.character.reading_comparison;
   const html = render(draft);
   assert.doesNotMatch(plain(html), /Mẹo chọn âm|Cùng viết/u);
-  assert.equal(grouped(html, "Ý nghĩa").length, 2);
+  assert.equal(tables(html, "Ý nghĩa").length, 2);
 });
 
 test("the two 好学 link to different entries", () => {
@@ -95,15 +113,15 @@ test("a word no reading claims stays visible below the tabs", () => {
   three.representative_vocabulary.items = three.representative_vocabulary.items.filter(key => key !== "rel.hao.zhihao");
   const html = render(draft);
   assert.ok(wordTabs(html).every(tab => !tab.text.includes("只好")));
-  assert.ok(plain(html.split('role="tabpanel"')[2].split("</table>")[1]).includes("只好"));
+  assert.ok(plain(html.split('role="tabpanel"').at(-1).split("</table>")[1]).includes("只好"));
 });
 
 test("a character with one reading keeps its ungrouped page", () => {
   const draft = hao();
   draft.character.reading_contexts.pop();
   const html = render(draft);
-  assert.doesNotMatch(html, /rowgroup|data-reading|role="tab"/u);
-  assert.equal(grouped(html, "Ý nghĩa").length, 1);
+  assert.doesNotMatch(html, /data-reading|role="tab"/u);
+  assert.equal(tables(html, "Ý nghĩa").length, 1);
 });
 
 test("a surname reading is named in the facts and gets no group", () => {
@@ -111,7 +129,7 @@ test("a surname reading is named in the facts and gets no group", () => {
   draft.character.reading_contexts[1].reading_status = "surname";
   const html = render(draft);
   assert.match(plain(html), /Âm đọc kháchào \(dùng làm họ\)/u);
-  assert.doesNotMatch(html, /rowgroup/u);
+  assert.doesNotMatch(html, /role="tab"/u);
   // A published lesson carries that reading apart from the current ones.
   const [three, four] = draft.character.reading_contexts;
   draft.character.reading_contexts = [three];
