@@ -1,7 +1,7 @@
 import { getLearnerLocale } from "@/lib/learnerLocaleRegistry";
 
 const VOCABULARY_PUBLIC_ID_PATTERN = /^vocab_[a-f0-9]{64}$/u;
-const SEARCH_PROJECTION_CONTRACT = "K1B_VOCABULARY_PUBLIC_PROJECTION_V1";
+export const SEARCH_PROJECTION_CONTRACT = "K1B_VOCABULARY_PUBLIC_PROJECTION_V1";
 const MAX_QUERY_LENGTH = 80;
 const RESULT_LIMIT = 30;
 
@@ -31,7 +31,7 @@ const asArray = (value: unknown): unknown[] => Array.isArray(value) ? value : []
 const stringValue = (value: unknown): string | null =>
   typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 
-function parseSearchItem(value: unknown): VocabularySearchItem | null {
+export function parseSearchItem(value: unknown): VocabularySearchItem | null {
   const row = asObject(value);
   if (!row) return null;
 

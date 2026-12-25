@@ -26,10 +26,10 @@ export default async function CharacterPage({ params, searchParams }: {
     glyphs: overview.forms.map(form => form.glyph), relations: publication.lesson.relations,
     locale: language, query: learnerContext,
   });
-  const catalog = new URLSearchParams({ ...learnerContext, family: "characters" });
+  const catalog = new URLSearchParams(learnerContext).toString();
   return <div className={surface.surface} data-character-revision={publication.revision}>
     <Suspense fallback={null}><VocabularyDetailSearch /></Suspense>
     <PublishedCharacterLesson characterKey={characterKey} locale={resolveInterfaceLocale(query.uiLang, query.lang).code} lesson={publication.lesson} overview={overview} vocabularyLinks={vocabularyLinks} learnerContext={learnerContext}
-      catalogHref={`/knowledge?${catalog}`} />
+      catalogHref={`/knowledge/characters${catalog ? `?${catalog}` : ""}`} />
   </div>;
 }
