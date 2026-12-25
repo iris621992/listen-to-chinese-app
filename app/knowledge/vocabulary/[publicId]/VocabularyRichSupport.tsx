@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import VocabularyRichText, { VocabularyRichInline } from "./VocabularyRichText";
 import type {
@@ -9,11 +10,13 @@ import type {
   VocabularyReadingItem,
   VocabularyRelationTarget,
 } from "@/lib/vocabularyDetail";
+import type { VocabularyWordLinks } from "@/lib/vocabularyWordLinks";
 import styles from "./VocabularyRichSupport.module.css";
 
 type Props = {
   item: VocabularyReadingItem;
   sourceExpression: string;
+  wordLinks?: VocabularyWordLinks;
   labels: {
     usage: string;
     nuanceContext: string;
@@ -57,17 +60,29 @@ function LearnerExample({ example }: { example: VocabularyExample }) {
   );
 }
 
+/** The word itself, linked to its own page when that page is published. */
+function LinkedWord({ word, pinyin, wordLinks }: {
+  word: string;
+  pinyin?: string | null;
+  wordLinks?: VocabularyWordLinks;
+}) {
+  const href = wordLinks?.[`${word} ${pinyin}`] ?? wordLinks?.[word];
+  return href ? <Link href={href} className={styles.wordLink}>{word}</Link> : word;
+}
+
 function RelationTarget({
   target,
   sourceRelationContext,
+  wordLinks,
 }: {
   target: VocabularyRelationTarget;
+  wordLinks?: VocabularyWordLinks;
   sourceRelationContext?: string | null;
 }) {
   return (
     <div className={styles.relationItem}>
       <div>
-        <strong>{target.displayForm}</strong>
+        <strong><LinkedWord word={target.displayForm} pinyin={target.pronunciation} wordLinks={wordLinks} /></strong>
         <span> · {target.pronunciation} — {target.shortLabel}</span>
       </div>
       {sourceRelationContext ? (
@@ -109,7 +124,9 @@ function RelationGroup({
   relations,
   relationType,
   label,
+  wordLinks,
 }: {
+  wordLinks?: VocabularyWordLinks;
   relations: VocabularyLexicalRelation[];
   relationType: VocabularyLexicalRelation["relationType"];
   label: string;
@@ -125,6 +142,7 @@ function RelationGroup({
             key={relation.target.displayForm + relation.target.pronunciation + index}
             target={relation.target}
             sourceRelationContext={relation.sourceRelationContext}
+            wordLinks={wordLinks}
           />
         ))}
       </div>
@@ -146,7 +164,9 @@ function StructuredComparison({
   distinction,
   sourceExpression,
   targetDisplayForm,
+  wordLinks,
 }: {
+  wordLinks?: VocabularyWordLinks;
   distinction: VocabularyQuickDistinction;
   sourceExpression: string;
   targetDisplayForm: string;
@@ -169,9 +189,12 @@ function StructuredComparison({
     ...distinction.comparisonRows.map((row) => row.targetText),
   );
 
+  const targetWord = (
+    <LinkedWord word={targetDisplayForm} pinyin={distinction.participant?.pronunciation} wordLinks={wordLinks} />
+  );
   const wordHeader = (side: "source" | "target", term: string, guidance: string | null) => (
     <div role="columnheader" data-side={side}>
-      <strong>{term}</strong>
+      <strong>{side === "target" ? targetWord : term}</strong>
       {guidance ? <p className={styles.comparisonGuidance}><ComparisonInline text={guidance} /></p> : null}
     </div>
   );
@@ -235,7 +258,7 @@ function StructuredComparison({
             {sourceGuidance ? <p className={styles.distinctionUse}><ComparisonInline text={sourceGuidance} /></p> : null}
           </section>
           <section className={styles.distinctionCard}>
-            <strong className={styles.distinctionTerm}>{targetDisplayForm}</strong>
+            <strong className={styles.distinctionTerm}>{targetWord}</strong>
             {targetGuidance ? <p className={styles.distinctionUse}><ComparisonInline text={targetGuidance} /></p> : null}
           </section>
         </div>
@@ -302,7 +325,7 @@ function StructuredComparison({
   );
 }
 
-export default function VocabularyRichSupport({ item, sourceExpression, labels }: Props) {
+export default function VocabularyRichSupport({ item, sourceExpression, wordLinks, labels }: Props) {
   const [examplesExpanded, setExamplesExpanded] = useState(false);
   const [collocationsExpanded, setCollocationsExpanded] = useState(false);
   const visibleExamples = examplesExpanded ? item.examples : item.examples.slice(0, 3);
@@ -505,9 +528,9 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
         </section>
       ) : null}
 
-      <RelationGroup relations={item.lexicalRelations} relationType="synonym" label={labels.synonyms} />
-      <RelationGroup relations={item.lexicalRelations} relationType="near_synonym" label={labels.nearSynonyms} />
-      <RelationGroup relations={item.lexicalRelations} relationType="antonym" label={labels.antonyms} />
+      <RelationGroup relations={item.lexicalRelations} relationType="synonym" label={labels.synonyms} wordLinks={wordLinks} />
+      <RelationGroup relations={item.lexicalRelations} relationType="near_synonym" label={labels.nearSynonyms} wordLinks={wordLinks} />
+      <RelationGroup relations={item.lexicalRelations} relationType="antonym" label={labels.antonyms} wordLinks={wordLinks} />
 
       {item.relatedWords.length > 0 ? (
         <section className={styles.supportBlock} data-vocabulary-module="related-words">
@@ -517,6 +540,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
               <RelationTarget
                 key={related.target.displayForm + related.target.pronunciation + index}
                 target={related.target}
+                wordLinks={wordLinks}
               />
             ))}
           </div>
@@ -542,6 +566,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
                     distinction={distinction}
                     sourceExpression={sourceExpression}
                     targetDisplayForm={targetDisplayForm}
+                    wordLinks={wordLinks}
                   />
                 );
               }
@@ -549,7 +574,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
               if (!structured) {
                 return (
                   <div key={distinction.publicId} className={styles.distinctionItem}>
-                    <strong>{targetDisplayForm}</strong>
+                    <strong><LinkedWord word={targetDisplayForm} pinyin={distinction.participant?.pronunciation} wordLinks={wordLinks} /></strong>
                     {distinction.learnerExplanation ? <p><LearnerInline text={distinction.learnerExplanation} /></p> : null}
                   </div>
                 );
@@ -580,7 +605,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
                     </section>
                     <section className={styles.distinctionCard}>
                       <div className={styles.distinctionCardHeading}>
-                        <strong className={styles.distinctionTerm}>{targetDisplayForm}</strong>
+                        <strong className={styles.distinctionTerm}><LinkedWord word={targetDisplayForm} pinyin={distinction.participant?.pronunciation} wordLinks={wordLinks} /></strong>
                       </div>
                       <p className={styles.distinctionUse}><LearnerInline text={distinction.targetUseWhen!} /></p>
                       <div className={styles.distinctionExamples}>
