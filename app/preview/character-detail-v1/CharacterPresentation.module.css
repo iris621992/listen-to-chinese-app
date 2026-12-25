@@ -3,6 +3,8 @@
 .cards .card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; }
 .cards .card .glyph { width: 64px; height: 64px; display: grid; place-items: center; }
 .cardBody { min-width: 0; }
+/* A line breaks between words, never inside one. */
+.tableWord { display: inline-block; }
 .center small > span, .branches small > span, .treeNode small > span { display: inline-block; }
 .cardBody p { margin: 8px 0; }
 .glyph { display: grid; place-items: center; flex: 0 0 72px; height: 72px; border-radius: 12px; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 38px; line-height: 1; }
