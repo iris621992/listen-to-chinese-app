@@ -351,3 +351,46 @@ test("sections render full-width ordered copy with common ground, examples and c
   assert.match(css,/\.comparisonContentSectionText \{/);
   assert.match(css,/\.comparisonRow \{[\s\S]*?grid-template-columns:/);
 });
+
+test("words with their own published page are links; the others stay plain text",async()=>{
+  const React=require("react");
+  const target=(displayForm,pronunciation)=>({displayForm,pronunciation,shortLabel:"nghĩa",contentLocale:"vi"});
+  const item={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
+    usageContext:"",socialContext:"",pragmaticExplanation:"",translationEquivalents:[],
+    collocations:[],classifiers:[],constructions:[],examples:[],
+    lexicalRelations:[{relationType:"near_synonym",target:target("懂","dǒng"),sourceRelationContext:null},
+      {relationType:"antonym",target:target("恨","hèn"),sourceRelationContext:null}],
+    relatedWords:[{target:target("知道","zhīdào")}],commonMistakes:[],memoryTip:"",knowledgeLinks:[],practiceLinks:[],
+    quickDistinctions:[{publicId:"q",targetExpression:"认识",contentLocale:"vi",participant:null,learnerExplanation:"",
+      sourceUseWhen:"",targetUseWhen:"",contrastExamples:[],contextExamples:[],closingNote:"",
+      comparisonRows:[{rowKey:"r",label:"Ý nghĩa",sourceText:"a",targetText:"b"}]}]};
+
+  // Synonyms, related words and compared words are looked up; the entry never links to itself.
+  let asked;
+  const {loadVocabularyWordLinks}=await compile("lib/vocabularyWordLinks.ts",name=>{
+    assert.equal(name,"@/lib/characterVocabularyLinks");
+    return {loadCharacterVocabularyLinks:async input=>{asked=input;return {};}};
+  });
+  await loadVocabularyWordLinks({displayForm:"知道",forms:[{text:"知道"}],pronunciations:[{readingItems:[item]}]},"vi",{uiLang:"vi"});
+  assert.deepEqual(Array.from(asked.relations,row=>row.target_ref.target_descriptor.lookup_text),["懂","恨","认识"]);
+  assert.deepEqual(Array.from(asked.glyphs),["知","道"]);
+
+  const support=await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx",name=>{
+    if(name.endsWith("VocabularyRichSupport.module.css"))
+      return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
+    if(name==="next/link")
+      return {__esModule:true,default:({href,children})=>React.createElement("a",{href},children)};
+    if(name==="./VocabularyRichText")
+      return {__esModule:true,default:({text})=>React.createElement("span",null,text),
+        VocabularyRichInline:({text})=>React.createElement("span",null,text)};
+    return require(name);
+  });
+  const render=wordLinks=>renderToStaticMarkup(React.createElement(support.default,{
+    item,sourceExpression:"爱",wordLinks,labels:{quickDistinction:"Phân biệt từ"}}));
+  const html=render({懂:"/knowledge/vocabulary/a","知道 zhīdào":"/knowledge/vocabulary/b",认识:"/knowledge/vocabulary/c"});
+  assert.match(html,/<strong><a href="\/knowledge\/vocabulary\/a">懂<\/a><\/strong>/);
+  assert.match(html,/<strong><a href="\/knowledge\/vocabulary\/b">知道<\/a><\/strong>/);
+  assert.match(html,/<strong><a href="\/knowledge\/vocabulary\/c">认识<\/a><\/strong>/);
+  assert.match(html,/<strong>恨<\/strong>/);
+  assert.doesNotMatch(render(undefined),/<a /);
+});

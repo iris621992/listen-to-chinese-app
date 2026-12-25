@@ -22,6 +22,7 @@ import {
   knowledgeLanguageUserLabel,
   vocabularyDetailLabelsFor,
 } from "./VocabularyDetailLabels";
+import type { VocabularyWordLinks } from "@/lib/vocabularyWordLinks";
 import styles from "./VocabularyDetail.module.css";
 
 type VocabularyNavItem = {
@@ -117,6 +118,7 @@ type VocabularyDetailViewProps = {
   knowledgeLanguage: KnowledgeLanguage;
   learnerContextQuery: Record<string, string>;
   practiceLink?: ReactNode;
+  wordLinks?: VocabularyWordLinks;
 };
 
 export default function VocabularyDetailView({
@@ -127,6 +129,7 @@ export default function VocabularyDetailView({
   knowledgeLanguage,
   learnerContextQuery,
   practiceLink,
+  wordLinks,
 }: VocabularyDetailViewProps) {
   const labels = vocabularyDetailLabelsFor(interfaceLocaleCode);
   const showHanViet = interfaceLocaleCode === "vi" && knowledgeLanguage === "user";
@@ -472,6 +475,7 @@ export default function VocabularyDetailView({
                                       <VocabularyRichSupport
                                         item={item}
                                         sourceExpression={detail.displayForm}
+                                        wordLinks={wordLinks}
                                         labels={{
                                           usage: labels.usageNote,
                                           nuanceContext: labels.nuanceContext,

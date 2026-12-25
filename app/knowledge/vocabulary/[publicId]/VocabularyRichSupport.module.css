@@ -779,3 +779,5 @@
   .richTextTable { min-width: 450px; }
   .richTextList { padding-left: 26px; }
 }
+.wordLink { color: inherit; text-decoration: underline; text-decoration-color: #a9bfae; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.wordLink:hover { text-decoration-color: currentColor; }
