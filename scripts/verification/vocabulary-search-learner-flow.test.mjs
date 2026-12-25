@@ -36,7 +36,9 @@ test("Knowledge Search is canonical at /knowledge and uses the public Vocabulary
   assert.doesNotMatch(knowledgePage, /Knowledge Hub/u);
   assert.doesNotMatch(knowledgePage, HARD_CODED_VOCAB_ID);
 
-  assert.match(legacySearchPage, /redirect\(serialized \? `\/knowledge\?\$\{serialized\}` : "\/knowledge"\)/u);
+  // The old search address is now the Vocabulary page, but links that carry a search still reach their results.
+  assert.match(legacySearchPage, /SEARCH_PARAMS = \["q", "family", "searchBy"\]/u);
+  assert.match(legacySearchPage, /redirect\(`\/knowledge\?\$\{params\}`\)/u);
   assert.match(legacySearchPage, /URLSearchParams/u);
   assert.match(legacySearchPage, /params\.append\(key, item\)/u);
 

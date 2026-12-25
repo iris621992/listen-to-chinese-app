@@ -5,6 +5,8 @@ import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { searchPublishedCharacters } from "@/lib/publishedCharacters";
 import { loadVocabularySearch, normalizeSearchBy } from "@/lib/vocabularySearch";
 import { posLabel } from "@/lib/vocabularyPosLabels";
+import FamilyTabs from "./_library/FamilyTabs";
+import KnowledgeLanding from "./_library/KnowledgeLanding";
 import VocabularySearchForm from "./vocabulary/VocabularySearchForm";
 import styles from "./vocabulary/VocabularySearch.module.css";
 
@@ -274,6 +276,10 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
   const characterSelected = selectedFamilies.includes("characters");
   const unsupportedSelected = selectedFamilies.some(family => family !== "vocabulary" && family !== "characters");
   const rawQuery = query?.q?.trim() ?? "";
+  const libraryLocale = interfaceLocale.code === "vi" ? "vi" : "en";
+  if (!rawQuery && selectedFamilies.length === 0) {
+    return <KnowledgeLanding locale={libraryLocale} context={learnerContextQuery} />;
+  }
   const [result, characterResult] = await Promise.all([
     vocabularySelected ? loadVocabularySearch(rawQuery, interfaceLocale.code, searchBy) : null,
     characterSelected || (selectedFamilies.length === 0 && rawQuery)
@@ -283,7 +289,8 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
   const characterItems = characterResult?.items ?? [];
 
 
-  return (
+  return (<>
+    <FamilyTabs locale={libraryLocale} context={learnerContextQuery} current="all" />
     <main className={styles.page} dir={interfaceLocale.direction}>
       <div className={styles.shell}>
         <nav className={styles.breadcrumb} aria-label={`${labels.knowledge} / ${labels.breadcrumbSearch}`}>
@@ -464,5 +471,5 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
         </section>
       </div>
     </main>
-  );
+  </>);
 }

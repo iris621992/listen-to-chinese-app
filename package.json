@@ -12,7 +12,7 @@
     "test:knowledge-language": "node --test scripts/verification/knowledge-language-web-consumer.test.mjs",
     "test:vocabulary-detail": "node --test scripts/verification/vocabulary-detail-learner-surface.test.mjs scripts/verification/vocabulary-detail-header-nav-authority.test.mjs scripts/verification/vocabulary-reading-scoped-pos-navigation.test.mjs scripts/verification/vocabulary-draft-preview-bridge.test.mjs scripts/verification/vocabulary-v12-runtime-reconciliation.test.mjs scripts/verification/vocabulary-v5-rich-rendering.test.mjs scripts/verification/vocabulary-character-fallback-execution.test.mjs",
     "test:character-detail": "node --test scripts/verification/character-confusable-table.test.mjs scripts/verification/character-content-language.test.mjs scripts/verification/character-meaning-tree.test.mjs scripts/verification/character-published-reader.test.mjs scripts/verification/character-readings.test.mjs scripts/verification/character-regular-stage-glyph.test.mjs scripts/verification/character-vocabulary-links.test.mjs",
-    "test:vocabulary-search": "node --test scripts/verification/vocabulary-search-learner-flow.test.mjs",
+    "test:vocabulary-search": "node --test scripts/verification/vocabulary-search-learner-flow.test.mjs scripts/verification/knowledge-library.test.mjs",
     "test:db001": "node --test scripts/verification/db001-application-cutover.test.mjs",
     "test:supabase-config": "node --test scripts/verification/supabase-public-config.test.mjs",
     "test:hc1": "node --test scripts/verification/hc1-locale-context-boundary.test.mjs",
@@ -37,6 +37,7 @@
     "@supabase/ssr": "0.12.0",
     "@supabase/supabase-js": "2.108.2",
     "hanzi-writer": "3.7.3",
+    "lxgw-wenkai-gb-web": "1.530.0",
     "next": "16.5.3",
     "react": "19.2.7",
     "react-dom": "19.2.7"
