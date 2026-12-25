@@ -5,6 +5,7 @@ import VocabularyRichText, { VocabularyRichInline } from "./VocabularyRichText";
 import type {
   VocabularyExample,
   VocabularyLexicalRelation,
+  VocabularyQuickDistinction,
   VocabularyReadingItem,
   VocabularyRelationTarget,
 } from "@/lib/vocabularyDetail";
@@ -80,7 +81,7 @@ function RelationTarget({
 
 
 function normalizedLearnerProse(value: string | null | undefined): string | null {
-  const normalized = value?.replace(/\\s+/gu, " ").trim();
+  const normalized = value?.replace(/\s+/gu, " ").trim();
   return normalized || null;
 }
 
@@ -128,6 +129,176 @@ function RelationGroup({
         ))}
       </div>
     </section>
+  );
+}
+
+const COMPARISON_LABELS = {
+  zh: { differences: "主要区别", examples: "例子", moreExamples: "其他例子" },
+  vi: { differences: "Khác biệt chính", examples: "Ví dụ", moreExamples: "Ví dụ khác" },
+  en: { differences: "Key differences", examples: "Examples", moreExamples: "More examples" },
+};
+
+/**
+ * One table per word pair: dimensions, paired examples and single-sentence
+ * examples share the same columns, so the two words are named only once.
+ */
+function StructuredComparison({
+  distinction,
+  sourceExpression,
+  targetDisplayForm,
+}: {
+  distinction: VocabularyQuickDistinction;
+  sourceExpression: string;
+  targetDisplayForm: string;
+}) {
+  const locale = distinction.contentLocale;
+  const zh = locale === "zh";
+  const copy = COMPARISON_LABELS[locale === "zh" || locale === "vi" ? locale : "en"];
+  const contrast = distinction.contrastExamples;
+  const hasRows = distinction.comparisonRows.length > 0;
+  const hasExamples = contrast.length > 0 || distinction.contextExamples.length > 0;
+  const hasSections = distinction.presentationMode === "sections" && (distinction.contentSections?.length ?? 0) > 0;
+
+  // Authors often repeat the short guidance as a table row. Show it once.
+  const sourceGuidance = distinctLearnerProse(
+    distinction.sourceUseWhen,
+    ...distinction.comparisonRows.map((row) => row.sourceText),
+  );
+  const targetGuidance = distinctLearnerProse(
+    distinction.targetUseWhen,
+    ...distinction.comparisonRows.map((row) => row.targetText),
+  );
+
+  const wordHeader = (side: "source" | "target", term: string, guidance: string | null) => (
+    <div role="columnheader" data-side={side}>
+      <strong>{term}</strong>
+      {guidance ? <p className={styles.comparisonGuidance}><ComparisonInline text={guidance} /></p> : null}
+    </div>
+  );
+  const exampleCell = (
+    side: "source" | "target",
+    expression: string,
+    pinyin: string | null,
+    translation: string | null,
+  ) => (
+    <div role="cell" data-side={side} className={styles.comparisonCellExamples}>
+      <b>{expression}</b>
+      {pinyin ? <small className={styles.distinctionPinyin}>{pinyin}</small> : null}
+      {!zh && translation ? <small className={styles.distinctionTranslation}><ComparisonInline text={translation} /></small> : null}
+    </div>
+  );
+
+  const contrastRows = contrast.map((example, index) => (
+    <div className={styles.comparisonRow} role="row" key={`contrast-${index}`} data-comparison-contrast-examples="true">
+      {hasRows ? (
+        <div className={styles.comparisonRowLabel} role="rowheader">
+          <strong>{contrast.length > 1 ? `${copy.examples} ${index + 1}` : copy.examples}</strong>
+        </div>
+      ) : null}
+      {exampleCell("source", example.sourceExpression, example.sourcePinyin, example.sourceTranslation)}
+      {exampleCell("target", example.targetExpression, example.targetPinyin, example.targetTranslation)}
+    </div>
+  ));
+  const contextRow = distinction.contextExamples.length > 0 ? (
+    <div className={styles.comparisonRow} role="row" data-comparison-context-examples="true">
+      {hasRows ? (
+        <div className={styles.comparisonRowLabel} role="rowheader">
+          <strong>{contrast.length > 0 ? copy.moreExamples : copy.examples}</strong>
+        </div>
+      ) : null}
+      <div role="cell" aria-colspan={2} className={styles.comparisonContextExamples}>
+        {distinction.contextExamples.map((example, index) => (
+          <div key={index} className={styles.comparisonCellExamples}>
+            <b>{example.chinese}</b>
+            <small className={styles.distinctionPinyin}>{example.pinyin}</small>
+            {example.translation ? (
+              <small className={styles.distinctionTranslation}><ComparisonInline text={example.translation} /></small>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : null;
+
+  return (
+    <details className={`${styles.structuredDistinction} ${styles.v5StructuredComparison}`} open>
+      <summary className={styles.distinctionSummary}>
+        <span>{sourceExpression}</span><span aria-hidden="true"> ↔ </span><span>{targetDisplayForm}</span>
+      </summary>
+      {distinction.learnerExplanation ? (
+        <p className={styles.distinctionIntro}><ComparisonInline text={distinction.learnerExplanation} /></p>
+      ) : null}
+      {!hasRows && (sourceGuidance || targetGuidance) ? (
+        <div className={styles.distinctionCompareGrid}>
+          <section className={styles.distinctionCard}>
+            <strong className={styles.distinctionTerm}>{sourceExpression}</strong>
+            {sourceGuidance ? <p className={styles.distinctionUse}><ComparisonInline text={sourceGuidance} /></p> : null}
+          </section>
+          <section className={styles.distinctionCard}>
+            <strong className={styles.distinctionTerm}>{targetDisplayForm}</strong>
+            {targetGuidance ? <p className={styles.distinctionUse}><ComparisonInline text={targetGuidance} /></p> : null}
+          </section>
+        </div>
+      ) : null}
+      {hasSections ? (
+        <section className={styles.comparisonFrame} data-comparison-section="differences" data-comparison-mode="sections">
+          <h5 className={styles.comparisonSectionHeading}>{copy.differences}</h5>
+          {distinction.contentSections!.map((section) => (
+            <article key={section.sectionKey} className={styles.comparisonContentSection} data-comparison-content-section={section.sectionKey}>
+              <h6 className={styles.comparisonContentSectionHeading}><ComparisonInline text={section.heading} /></h6>
+              <div className={styles.comparisonContentSectionText}><ComparisonInline text={section.text} /></div>
+            </article>
+          ))}
+        </section>
+      ) : null}
+      {hasRows ? (
+        <div className={styles.comparisonFrame} role="table" aria-label={`${sourceExpression} / ${targetDisplayForm}`}>
+          <div role="rowgroup" data-comparison-section="differences">
+            <div className={styles.comparisonRow} role="row" data-comparison-header="true">
+              <div className={styles.comparisonCorner} role="columnheader">{copy.differences}</div>
+              {wordHeader("source", sourceExpression, sourceGuidance)}
+              {wordHeader("target", targetDisplayForm, targetGuidance)}
+            </div>
+            {distinction.comparisonRows.map((row) => (
+              <div className={styles.comparisonRow} role="row" key={row.rowKey}>
+                <div className={styles.comparisonRowLabel} role="rowheader"><strong>{row.label}</strong></div>
+                <div role="cell" data-side="source"><ComparisonInline text={row.sourceText} /></div>
+                <div role="cell" data-side="target"><ComparisonInline text={row.targetText} /></div>
+              </div>
+            ))}
+          </div>
+          {hasExamples ? (
+            <div role="rowgroup" data-comparison-section="examples">
+              {contrastRows}
+              {contextRow}
+            </div>
+          ) : null}
+        </div>
+      ) : hasExamples ? (
+        <section className={styles.comparisonFrame} data-comparison-section="examples">
+          <h5 className={styles.comparisonSectionHeading}>{copy.examples}</h5>
+          <div
+            className={styles.comparisonPairs}
+            role="table"
+            aria-label={`${sourceExpression} / ${targetDisplayForm} — ${copy.examples}`}
+          >
+            {contrast.length > 0 ? (
+              <div className={styles.comparisonRow} role="row" data-comparison-header="true">
+                {wordHeader("source", sourceExpression, null)}
+                {wordHeader("target", targetDisplayForm, null)}
+              </div>
+            ) : null}
+            {contrastRows}
+            {contextRow}
+          </div>
+        </section>
+      ) : null}
+      {distinction.closingNote ? (
+        <p className={styles.comparisonClosingNote} data-comparison-closing-note="true">
+          <ComparisonInline text={distinction.closingNote} />
+        </p>
+      ) : null}
+    </details>
   );
 }
 
@@ -365,115 +536,13 @@ export default function VocabularyRichSupport({ item, sourceExpression, labels }
                 || distinction.presentationMode === "sections"
                 || distinction.contextExamples.length > 0 || Boolean(distinction.closingNote);
               if (hasExtendedComparison) {
-                const zh = distinction.contentLocale === "zh";
-                const differencesLabel = zh ? "主要区别" : distinction.contentLocale === "vi" ? "Khác biệt chính" : "Key differences";
-                const examplesLabel = zh ? "例子" : distinction.contentLocale === "vi" ? "Ví dụ" : "Examples";
-                const contrast = distinction.contrastExamples;
-                const hasExamples = contrast.length > 0 || distinction.contextExamples.length > 0;
                 return (
-                  <details key={distinction.publicId} className={`${styles.structuredDistinction} ${styles.v5StructuredComparison}`} open>
-                    <summary className={styles.distinctionSummary}>
-                      <span>{sourceExpression}</span><span aria-hidden="true"> ↔ </span><span>{targetDisplayForm}</span>
-                    </summary>
-                    {distinction.learnerExplanation ? (
-                      <p className={styles.distinctionIntro}><ComparisonInline text={distinction.learnerExplanation} /></p>
-                    ) : null}
-                    {distinction.sourceUseWhen || distinction.targetUseWhen ? (
-                      <div className={styles.distinctionCompareGrid}>
-                        <section className={styles.distinctionCard}>
-                          <strong className={styles.distinctionTerm}>{sourceExpression}</strong>
-                          {distinction.sourceUseWhen ? (
-                            <p className={styles.distinctionUse}><ComparisonInline text={distinction.sourceUseWhen} /></p>
-                          ) : null}
-                        </section>
-                        <section className={styles.distinctionCard}>
-                          <strong className={styles.distinctionTerm}>{targetDisplayForm}</strong>
-                          {distinction.targetUseWhen ? (
-                            <p className={styles.distinctionUse}><ComparisonInline text={distinction.targetUseWhen} /></p>
-                          ) : null}
-                        </section>
-                      </div>
-                    ) : null}
-                    {distinction.comparisonRows.length > 0 ? (
-                      <section className={styles.comparisonSection} data-comparison-section="differences">
-                        <h5 className={styles.comparisonSectionHeading}>{differencesLabel}</h5>
-                        <div className={styles.comparisonRows} role="table" aria-label={sourceExpression + " / " + targetDisplayForm}>
-                          <div className={styles.comparisonRow} role="row">
-                            <div role="columnheader" aria-hidden="true" />
-                            <div role="columnheader"><strong>{sourceExpression}</strong></div>
-                            <div role="columnheader"><strong>{targetDisplayForm}</strong></div>
-                          </div>
-                          {distinction.comparisonRows.map(row => (
-                            <div className={styles.comparisonRow} role="row" key={row.rowKey}>
-                              <div className={styles.comparisonRowLabel} role="rowheader"><strong>{row.label}</strong></div>
-                              <div role="cell"><ComparisonInline text={row.sourceText} /></div>
-                              <div role="cell"><ComparisonInline text={row.targetText} /></div>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-                    {distinction.presentationMode === "sections" && (distinction.contentSections?.length ?? 0) > 0 ? (
-                      <section className={styles.comparisonSection} data-comparison-section="differences" data-comparison-mode="sections">
-                        <h5 className={styles.comparisonSectionHeading}>{differencesLabel}</h5>
-                        <div className={styles.comparisonContentSections}>
-                          {distinction.contentSections!.map(section => (
-                            <article key={section.sectionKey} className={styles.comparisonContentSection} data-comparison-content-section={section.sectionKey}>
-                              <h6 className={styles.comparisonContentSectionHeading}><ComparisonInline text={section.heading} /></h6>
-                              <div className={styles.comparisonContentSectionText}><ComparisonInline text={section.text} /></div>
-                            </article>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-                    {hasExamples ? (
-                      <section className={styles.comparisonExamplesRegion} data-comparison-section="examples">
-                        <h5 className={styles.comparisonSectionHeading}>{examplesLabel}</h5>
-                        {contrast.length > 0 ? (
-                          <div className={styles.comparisonRows} role="table" aria-label={sourceExpression + " / " + targetDisplayForm + " — " + examplesLabel}>
-                            <div className={styles.comparisonRow} role="row">
-                              <div role="columnheader" aria-hidden="true" />
-                              <div role="columnheader"><strong>{sourceExpression}</strong></div>
-                              <div role="columnheader"><strong>{targetDisplayForm}</strong></div>
-                            </div>
-                            {contrast.map((example, index) => (
-                              <div className={styles.comparisonRow} role="row" key={`contrast-${index}`} data-comparison-contrast-examples="true">
-                                <div className={styles.comparisonRowLabel} role="rowheader" aria-hidden="true" />
-                                <div role="cell" className={styles.comparisonCellExamples}>
-                                  <b>{example.sourceExpression}</b>
-                                  {example.sourcePinyin ? <small className={styles.distinctionPinyin}>{example.sourcePinyin}</small> : null}
-                                  {!zh && example.sourceTranslation ? <small className={styles.distinctionTranslation}><ComparisonInline text={example.sourceTranslation} /></small> : null}
-                                </div>
-                                <div role="cell" className={styles.comparisonCellExamples}>
-                                  <b>{example.targetExpression}</b>
-                                  {example.targetPinyin ? <small className={styles.distinctionPinyin}>{example.targetPinyin}</small> : null}
-                                  {!zh && example.targetTranslation ? <small className={styles.distinctionTranslation}><ComparisonInline text={example.targetTranslation} /></small> : null}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : null}
-                        {distinction.contextExamples.length > 0 ? (
-                          <div className={styles.comparisonContextExamples} data-comparison-context-examples="true">
-                            {distinction.contextExamples.map((example, index) => (
-                              <div key={index} className={styles.exampleItem}>
-                                <span className={styles.exampleChinese}>{example.chinese}</span>
-                                <span className={styles.examplePinyin}>{example.pinyin}</span>
-                                {example.translation ? (
-                                  <span className={styles.exampleTranslation}><ComparisonInline text={example.translation} /></span>
-                                ) : null}
-                              </div>
-                            ))}
-                          </div>
-                        ) : null}
-                      </section>
-                    ) : null}
-                    {distinction.closingNote ? (
-                      <p className={styles.comparisonClosingNote} data-comparison-closing-note="true">
-                        <ComparisonInline text={distinction.closingNote} />
-                      </p>
-                    ) : null}
-                  </details>
+                  <StructuredComparison
+                    key={distinction.publicId}
+                    distinction={distinction}
+                    sourceExpression={sourceExpression}
+                    targetDisplayForm={targetDisplayForm}
+                  />
                 );
               }
               const structured = Boolean(distinction.sourceUseWhen && distinction.targetUseWhen);
