@@ -65,7 +65,7 @@ const COPY: Record<LibraryLocale, LibraryCopy> = {
     landing: {
       hero: { eyebrow: "Kiến thức", title: "Tìm đúng điều bạn cần hiểu.", body: "Bắt đầu từ một từ, một chữ Hán hay bất kỳ điều gì bạn đang chưa chắc." },
       panel: { title: "Bạn đang thắc mắc điều gì?", body: "Tìm trong toàn bộ thư viện bằng chữ Hán, pinyin hoặc ý nghĩa.", placeholder: "Nhập chữ Hán, pinyin hoặc ý nghĩa…", suggestions: ["好", "知道", "thích"] },
-      families: { eyebrow: "Thư viện YunChinese", title: "Mỗi loại kiến thức trả lời một kiểu thắc mắc.", body: "Chưa biết nên tìm gì thì chọn một loại để xem bên trong có những gì." },
+      families: { eyebrow: "Thư viện YunChinese", title: "Khám phá theo chuyên mục", body: "Chọn chuyên mục phù hợp với nội dung bạn muốn tra cứu hoặc tìm hiểu." },
       practice: { body: "Khi chưa chắc một điểm nào đó, bạn có thể luyện rồi quay lại phần giải thích liên quan.", cta: "Làm bài tập" },
     },
     characters: {
@@ -115,7 +115,7 @@ const COPY: Record<LibraryLocale, LibraryCopy> = {
     landing: {
       hero: { eyebrow: "Knowledge", title: "Find exactly what you need to understand.", body: "Start with a word, a character, or anything you are not quite sure about." },
       panel: { title: "What are you wondering about?", body: "Search the whole library by Chinese characters, pinyin, or meaning.", placeholder: "Enter characters, pinyin, or meaning…", suggestions: ["好", "知道", "like"] },
-      families: { eyebrow: "The YunChinese library", title: "Each kind of knowledge answers a different question.", body: "Not sure what to search for? Pick one and see what is inside." },
+      families: { eyebrow: "The YunChinese library", title: "Browse by category", body: "Choose the category that fits what you want to look up or explore." },
       practice: { body: "When something is unclear, practise it, then go back to the explanation.", cta: "Start practising" },
     },
     characters: {
