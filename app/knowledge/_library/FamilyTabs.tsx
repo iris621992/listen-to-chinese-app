@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { FAMILIES, libraryCopy, type FamilyKey } from "./copy";
+import { libraryCopy, type FamilyKey } from "./copy";
 import type { LearnerContext } from "./context";
+import { openFamilies } from "./families";
 import type { LibraryLocale } from "@/lib/knowledgeLibrary";
 import styles from "./Library.module.css";
 
 /** The second menu of the library: one tab for each kind of knowledge. */
-export default function FamilyTabs({ locale, context, current }: {
+export default async function FamilyTabs({ locale, context, current }: {
   locale: LibraryLocale; context: LearnerContext; current?: FamilyKey | "all";
 }) {
   const copy = libraryCopy(locale);
@@ -16,7 +17,7 @@ export default function FamilyTabs({ locale, context, current }: {
           {copy.tabs.all}
         </Link>
       </li>
-      {FAMILIES.map(({ key, path }) => <li key={key}>
+      {(await openFamilies()).map(({ key, path }) => <li key={key}>
         {path
           ? <Link href={{ pathname: path, query: context }} aria-current={current === key ? "page" : undefined}>
             {copy.families[key].name}

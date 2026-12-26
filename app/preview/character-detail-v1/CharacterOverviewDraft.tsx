@@ -4,18 +4,12 @@ import { useEffect, useState } from "react";
 import { readCharacterOverview, type CharacterOverview } from "./characterOverview";
 import CharacterDraftLesson from "./CharacterDraftLesson";
 import { characterFrameLabels } from "./characterFrameLabels";
+import { trustedAdminOrigin } from "../trustedAdminOrigin";
 import { useCharacterContentLanguage } from "./useCharacterContentLanguage";
 import styles from "./CharacterDesignPreview.module.css";
 
 const TIMEOUT_MS = 12000;
 const HANDOFF = /^[a-f0-9-]{36}$/u;
-
-function trustedAdminOrigin(origin: string) {
-  return origin === "https://admin.yunchinese.com"
-    || origin === "https://listen-to-chinese-staging.vercel.app"
-    || /^https:\/\/listen-to-chinese-staging-[a-z0-9]+-listening-chinese-with-me\.vercel\.app$/u.test(origin)
-    || (process.env.NODE_ENV === "development" && origin === "http://127.0.0.1:3087");
-}
 
 export default function CharacterOverviewDraft({ handoff, sourceOrigin }: {
   handoff: string;

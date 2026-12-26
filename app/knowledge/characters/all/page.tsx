@@ -27,12 +27,12 @@ export default async function AllCharactersPage({ searchParams }: { searchParams
   const byPinyin = new Intl.Collator("en");
   return <EntryBrowser family="characters" locale={locale} context={context} modes={modes}
     items={characters && [...characters].sort((left, right) => byPinyin.compare(left.pinyin[0] ?? "", right.pinyin[0] ?? ""))}
-    view={{ by: one("by"), value: one("value"), page: one("page") }} gridClass={styles.characterGrid}>
-    {character => <Link key={character.key} href={{ pathname: `/knowledge/characters/${character.key}`, query: context }}
+    view={{ by: one("by"), value: one("value"), page: one("page") }}>
+    {shown => <div className={styles.characterGrid}>{shown.map(character => <Link key={character.key} href={{ pathname: `/knowledge/characters/${character.key}`, query: context }}
       className={styles.characterCard}>
       <span lang="zh" className={styles.glyph}>{character.glyph}</span>
       <strong>{character.pinyin.join(", ")}</strong>
       <span>{vi ? character.hanViet.join(", ") : character.strokes ? copy.strokes(character.strokes) : ""}</span>
-    </Link>}
+    </Link>)}</div>}
   </EntryBrowser>;
 }

@@ -101,6 +101,20 @@ export async function listCharacters(locale: LibraryLocale): Listed<LibraryChara
   }
 }
 
+/** The published entries of the given characters, in the given order. Those without one are left out. */
+export async function readCharacters(glyphs: readonly string[], locale: LibraryLocale): Promise<LibraryCharacter[]> {
+  if (!glyphs.length) return [];
+  try {
+    const { createServerSupabaseClient } = await import("@/lib/supabase/server");
+    const { data } = await createServerSupabaseClient().from("hanzi_character_current_publications_v2")
+      .select(CHARACTER_COLUMNS).in("primary_glyph", glyphs);
+    const characters = (data ?? []).flatMap(row => parseCharacter(row, locale) ?? []);
+    return glyphs.flatMap(glyph => characters.find(character => character.glyph === glyph) ?? []);
+  } catch {
+    return [];
+  }
+}
+
 /** Every published word. The search function lists them all when it is given no query. */
 export async function listWords(locale: LibraryLocale): Listed<VocabularySearchItem> {
   try {

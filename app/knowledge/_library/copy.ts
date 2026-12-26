@@ -1,7 +1,9 @@
+import type { GRAMMAR_GROUPS } from "@/lib/grammarPage";
 import type { LibraryLocale } from "@/lib/knowledgeLibrary";
 
 export type FamilyKey = "vocabulary" | "characters" | "grammar" | "comparisons" | "idioms" | "allusions";
 
+type GrammarGroupKey = typeof GRAMMAR_GROUPS[number]["key"];
 type FamilyCopy = { name: string; body: string; cta: string };
 type HeadCopy = { eyebrow: string; title: string; body: string };
 type LandingCopy = {
@@ -34,13 +36,20 @@ export type LibraryCopy = {
     strokes: (count: number) => string;
   };
   vocabulary: FamilyPageCopy;
+  grammar: FamilyPageCopy & {
+    groups: HeadCopy & { bodies: Record<GrammarGroupKey, string>; see: (total: number) => string };
+    foundations: HeadCopy;
+    question: (left: string, right: string) => string;
+    modes: { group: string; character: string; foundation: string };
+    legend: readonly (readonly [string, string])[];
+  };
 };
 
-/** Families in the order learners see them. Those without a page have no published entries yet. */
+/** Families in the order learners see them. Those without a page have no published entries yet; see `openFamilies`. */
 export const FAMILIES: readonly { key: FamilyKey; glyph: string; chinese: string; path?: string }[] = [
   { key: "vocabulary", glyph: "词", chinese: "词汇", path: "/knowledge/vocabulary" },
   { key: "characters", glyph: "字", chinese: "汉字", path: "/knowledge/characters" },
-  { key: "grammar", glyph: "法", chinese: "语法" },
+  { key: "grammar", glyph: "法", chinese: "语法", path: "/knowledge/grammar" },
   { key: "comparisons", glyph: "辨", chinese: "辨析" },
   { key: "idioms", glyph: "成", chinese: "成语" },
   { key: "allusions", glyph: "典", chinese: "典故" },
@@ -96,6 +105,41 @@ const COPY: Record<LibraryLocale, LibraryCopy> = {
       list: { title: "Xem từ theo cách bạn cần.", modes: "Cách xem", all: "Tất cả", pages: "Chia trang", count: (total) => `${total.toLocaleString("vi-VN")} từ` },
       practice: { body: "Luyện nghĩa trong câu, chọn từ theo ngữ cảnh và những lỗi hay gặp.", cta: "Luyện từ vựng" },
     },
+    grammar: {
+      hero: { eyebrow: "Thư viện ngữ pháp", title: "Muốn nói ý này, dùng cấu trúc nào?", body: "Cấu trúc, cách dùng, ví dụ và những lỗi người học thường gặp." },
+      panel: { title: "Bạn đang gặp cấu trúc nào?", body: "Gõ chữ Hán, pinyin, hoặc điều bạn muốn nói bằng tiếng Việt.", placeholder: "Nhập chữ Hán, pinyin hoặc ý nghĩa…", suggestions: ["把", "suiran", "so sánh", "nếu"] },
+      shortcuts: [
+        { by: "group", title: "Ý muốn nói", body: "Chọn theo nhóm" },
+        { by: "character", title: "Chữ trong câu", body: "把, 就, 得, 了…" },
+      ],
+      groups: {
+        eyebrow: "Tra theo ý", title: "Bạn muốn nói điều gì?", body: "Mỗi nhóm gom những cấu trúc cùng diễn đạt một loại ý.",
+        see: (total) => `Xem ${total} cấu trúc`,
+        bodies: {
+          sentence_parts: "Chủ ngữ, định ngữ, trạng ngữ và chữ 的, 地, 得",
+          sentence_types: "Câu chữ 把, câu bị động, câu nhờ ai làm gì",
+          asking_negating: "Hỏi, nói không, nhờ vả, khuyên ngăn, khen chê",
+          time: "Đã, đang, sắp xảy ra và kéo dài bao lâu",
+          place_result: "Ở đâu, đi hướng nào, làm xong ra sao",
+          quantity: "Đếm, ước chừng và chọn lượng từ",
+          degree: "Hơn, kém, bằng nhau và mức độ cao",
+          possibility: "Có thể, muốn, phải, có lẽ",
+          people_basis: "Với ai, cho ai, đối với ai, dựa vào đâu",
+          linking: "Nếu thì, tuy nhưng, vì nên, không những mà còn",
+          opinion: "Theo tôi, nói cách khác, tóm lại",
+          fixed: "Khuôn có sẵn, chỉ cần thay từ vào",
+          paragraph: "Sắp xếp ý và nối các câu thành đoạn",
+        },
+      },
+      entries: { eyebrow: "Trong thư viện", title: "Khám phá những cấu trúc nổi bật", body: "Từ công thức, cách dùng đến ví dụ và những lỗi thường gặp.", first: "Mới thêm", read: (form) => `Đọc bài ${form}`, all: "Xem tất cả cấu trúc" },
+      contrast: { eyebrow: "Dễ nhầm", title: "Gần giống nhau, chọn cấu trúc nào?", body: "Những chỗ hay lẫn, lấy từ các bài trong thư viện.", source: (form) => `Đọc bài ${form}` },
+      question: (left, right) => `Dùng ${left} hay ${right}?`,
+      foundations: { eyebrow: "Kiến thức nền", title: "Chủ ngữ, bổ ngữ là gì?", body: "Những khái niệm hay xuất hiện trong các bài ngữ pháp, giải thích ngắn gọn." },
+      modes: { group: "Ý muốn nói", character: "Chữ trong câu", foundation: "Kiến thức nền" },
+      legend: [["S", "chủ ngữ"], ["V", "động từ"], ["O", "tân ngữ"]],
+      list: { title: "Tìm cấu trúc theo cách bạn cần.", modes: "Cách xem", all: "Tất cả", pages: "Chia trang", count: (total) => `${total.toLocaleString("vi-VN")} mục` },
+      practice: { body: "Khi chưa chắc một điểm nào đó, bạn có thể luyện rồi quay lại phần giải thích liên quan.", cta: "Làm bài tập" },
+    },
   },
   en: {
     tabs: { label: "Kinds of knowledge", all: "All", soon: "Coming soon" },
@@ -145,6 +189,41 @@ const COPY: Record<LibraryLocale, LibraryCopy> = {
       contrast: { eyebrow: "Easy to mix up", title: "Both can mean “like”. Which one fits?", body: "Taken from the word comparison in the 喜欢 entry.", source: (form) => `Read about ${form}` },
       list: { title: "Browse words the way you need.", modes: "Browse by", all: "All", pages: "Pages", count: (total) => total === 1 ? "1 word" : `${total.toLocaleString("en-US")} words` },
       practice: { body: "Practise meaning in sentences, choosing words in context, and common mistakes.", cta: "Practise vocabulary" },
+    },
+    grammar: {
+      hero: { eyebrow: "Grammar library", title: "You know what to say. Which pattern says it?", body: "Patterns, usage, examples, and the mistakes learners often make." },
+      panel: { title: "Which pattern did you come across?", body: "Type characters, pinyin, or what you want to say in English.", placeholder: "Enter characters, pinyin, or meaning…", suggestions: ["把", "suiran", "comparison", "if"] },
+      shortcuts: [
+        { by: "group", title: "What you want to say", body: "Browse by group" },
+        { by: "character", title: "A character you saw", body: "把, 就, 得, 了…" },
+      ],
+      groups: {
+        eyebrow: "Browse by idea", title: "What do you want to say?", body: "Each group holds the patterns that express one kind of idea.",
+        see: (total) => total === 1 ? "See 1 pattern" : `See ${total} patterns`,
+        bodies: {
+          sentence_parts: "Subjects, modifiers, and 的, 地, 得",
+          sentence_types: "把 sentences, passives, asking someone to act",
+          asking_negating: "Questions, saying no, requests, advice, praise",
+          time: "Done, under way, about to happen, and for how long",
+          place_result: "Where, which way, and how it turned out",
+          quantity: "Counting, estimating, and measure words",
+          degree: "More, less, the same, and very",
+          possibility: "Can, want, must, perhaps",
+          people_basis: "With whom, for whom, towards whom, based on what",
+          linking: "If, although, because, not only but also",
+          opinion: "In my view, in other words, all in all",
+          fixed: "Ready-made frames to fill with your own words",
+          paragraph: "Ordering ideas and joining sentences",
+        },
+      },
+      entries: { eyebrow: "In the library", title: "Explore featured patterns", body: "From the pattern and its use to examples and common mistakes.", first: "Just added", read: (form) => `Read about ${form}`, all: "See all patterns" },
+      contrast: { eyebrow: "Easy to mix up", title: "They are close. Which pattern fits?", body: "Common mix-ups, taken from the lessons in the library.", source: (form) => `Read about ${form}` },
+      question: (left, right) => `${left} or ${right}?`,
+      foundations: { eyebrow: "The basics", title: "What is a subject or a complement?", body: "Ideas that keep coming up in the grammar pages, explained briefly." },
+      modes: { group: "What you want to say", character: "Characters", foundation: "The basics" },
+      legend: [["S", "subject"], ["V", "verb"], ["O", "object"]],
+      list: { title: "Find a pattern the way you need.", modes: "Browse by", all: "All", pages: "Pages", count: (total) => total === 1 ? "1 entry" : `${total.toLocaleString("en-US")} entries` },
+      practice: { body: "When something is unclear, practise it, then go back to the explanation.", cta: "Start practising" },
     },
   },
 };

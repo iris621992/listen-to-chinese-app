@@ -40,7 +40,7 @@ export function SectionHead({ eyebrow, title, body }: Head) {
 
 /** Searches the library. Results open on the Knowledge search page, limited to one family when it is given. */
 export function LibrarySearch({ context, family, placeholder, submit, suggestions }: {
-  context: LearnerContext; family?: "vocabulary" | "characters";
+  context: LearnerContext; family?: "vocabulary" | "characters" | "grammar";
   placeholder: string; submit: string; suggestions: readonly string[];
 }) {
   const scope = family ? { ...context, family } : context;
@@ -68,7 +68,7 @@ export function Shortcuts({ path, context, items }: {
   </div>;
 }
 
-export type Entry = { id: string; href: string; form: string; reading: string; extra?: string; meaning: string };
+export type Entry = { id: string; href: string; form: string; reading: string; extra?: string; meaning: string; glyphClass?: string };
 
 /** A few entries to start from, the first one large. */
 export function EntryCards({ entries, context, first, read, glyphClass }: {
@@ -77,10 +77,11 @@ export function EntryCards({ entries, context, first, read, glyphClass }: {
   return <div className={styles.entries}>
     {entries.map((entry, index) => {
       const lead = index === 0;
+      const form = entry.glyphClass ?? glyphClass;
       return <Link key={entry.id} href={{ pathname: entry.href, query: context }} className={lead ? styles.leadEntry : styles.entry}>
-        {lead && <span aria-hidden="true" lang="zh" className={`${styles.shade} ${glyphClass}`}>{entry.form}</span>}
+        {lead && <span aria-hidden="true" lang="zh" className={`${styles.shade} ${form}`}>{entry.form}</span>}
         {lead && <span className={styles.leadLabel}>{first}</span>}
-        <span lang="zh" className={`${styles.form} ${glyphClass}`}>{entry.form}</span>
+        <span lang="zh" className={`${styles.form} ${form}`}>{entry.form}</span>
         <strong className={styles.reading}>{entry.reading}</strong>
         {entry.extra && <strong className={styles.extra}>{entry.extra}</strong>}
         <span className={styles.meaning}>{entry.meaning}</span>

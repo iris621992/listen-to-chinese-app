@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { LibraryLocale } from "@/lib/knowledgeLibrary";
 import { practiceHref } from "@/lib/practice/session";
-import { FAMILIES, libraryCopy } from "./copy";
+import { libraryCopy } from "./copy";
 import type { LearnerContext } from "./context";
+import { openFamilies } from "./families";
 import FamilyTabs from "./FamilyTabs";
 import { Band, Hero, LibraryPage, LibrarySearch, PracticeBanner, SectionHead } from "./parts";
 import styles from "./Library.module.css";
 
 /** The front page of the library, shown at /knowledge until something is searched. */
-export default function KnowledgeLanding({ locale, context }: { locale: LibraryLocale; context: LearnerContext }) {
+export default async function KnowledgeLanding({ locale, context }: { locale: LibraryLocale; context: LearnerContext }) {
   const copy = libraryCopy(locale);
   const { hero, panel, families, practice } = copy.landing;
   return <LibraryPage locale={locale} tabs={<FamilyTabs locale={locale} context={context} current="all" />}>
@@ -18,7 +19,7 @@ export default function KnowledgeLanding({ locale, context }: { locale: LibraryL
     <Band tone="warm">
       <SectionHead {...families} />
       <div className={styles.families}>
-        {FAMILIES.map(({ key, glyph, chinese, path }) => {
+        {(await openFamilies()).map(({ key, glyph, chinese, path }) => {
           const { name, body, cta } = copy.families[key];
           const content = <>
             <span className={styles.familyGlyph} lang="zh" aria-hidden="true">{glyph}</span>
