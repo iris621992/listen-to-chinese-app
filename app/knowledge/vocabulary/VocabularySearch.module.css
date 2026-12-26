@@ -518,6 +518,18 @@
   flex-wrap: wrap;
 }
 
+.resultPattern {
+  color: #282c26;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.resultPattern [lang="zh"] {
+  font-family: var(--yc-font-zh);
+}
+
 .resultHanzi {
   color: #282c26;
   font-family: var(--yc-font-zh);

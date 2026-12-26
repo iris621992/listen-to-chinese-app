@@ -2,11 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
+import { inLanguage } from "@/lib/grammarText";
 import { searchPublishedCharacters } from "@/lib/publishedCharacters";
+import { isGrammarOpen, listGrammar, searchGrammar } from "@/lib/publishedGrammar";
 import { loadVocabularySearch, normalizeSearchBy } from "@/lib/vocabularySearch";
 import { posLabel } from "@/lib/vocabularyPosLabels";
 import FamilyTabs from "./_library/FamilyTabs";
 import KnowledgeLanding from "./_library/KnowledgeLanding";
+import { libraryCopy } from "./_library/copy";
+import { Mixed } from "./grammar/ChineseText";
 import VocabularySearchForm from "./vocabulary/VocabularySearchForm";
 import styles from "./vocabulary/VocabularySearch.module.css";
 
@@ -196,6 +200,8 @@ const LABELS: Record<string, Labels> = {
   },
 };
 
+const MOST_GRAMMAR_RESULTS = 40;
+
 const labelFor = (localeCode: string) => LABELS[localeCode] ?? LABELS.en;
 
 const normalizeFamilies = (value: string | string[] | undefined) => {
@@ -274,19 +280,24 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
   const searchBy = normalizeSearchBy(query?.searchBy);
   const vocabularySelected = selectedFamilies.length === 0 || selectedFamilies.includes("vocabulary");
   const characterSelected = selectedFamilies.includes("characters");
-  const unsupportedSelected = selectedFamilies.some(family => family !== "vocabulary" && family !== "characters");
+  const grammarOpen = await isGrammarOpen();
+  const grammarSelected = grammarOpen && selectedFamilies.includes("grammar");
+  const unsupportedSelected = selectedFamilies.some(family => family !== "vocabulary" && family !== "characters"
+    && !(family === "grammar" && grammarOpen));
   const rawQuery = query?.q?.trim() ?? "";
   const libraryLocale = interfaceLocale.code === "vi" ? "vi" : "en";
   if (!rawQuery && selectedFamilies.length === 0) {
     return <KnowledgeLanding locale={libraryLocale} context={learnerContextQuery} />;
   }
-  const [result, characterResult] = await Promise.all([
+  const [result, characterResult, grammarPages] = await Promise.all([
     vocabularySelected ? loadVocabularySearch(rawQuery, interfaceLocale.code, searchBy) : null,
     characterSelected || (selectedFamilies.length === 0 && rawQuery)
       ? searchPublishedCharacters(rawQuery, searchBy) : null,
+    grammarSelected || (grammarOpen && selectedFamilies.length === 0) ? listGrammar() : null,
   ]);
   const searchQuery = result?.query ?? rawQuery;
   const characterItems = characterResult?.items ?? [];
+  const grammarItems = searchGrammar(grammarPages ?? [], rawQuery, searchBy).slice(0, MOST_GRAMMAR_RESULTS);
 
 
   return (<>
@@ -362,11 +373,40 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
               </Link>)}
             </div>
           </section>}
+          {grammarItems.length > 0 && <section className={styles.group}>
+            <div className={styles.groupHead}>
+              <h2 className={styles.groupTitle}><span className={styles.groupIcon} aria-hidden="true">法</span>
+                {labels.families.grammar}</h2>
+              <div className={styles.groupLine} />
+              <span className={styles.groupCount}>{grammarItems.length}</span>
+            </div>
+            <div className={styles.resultList}>
+              {grammarItems.map(item => <Link key={item.key} className={styles.resultCard}
+                href={{
+                  pathname: `/knowledge/grammar/${item.key}`,
+                  query: {
+                    ...learnerContextQuery,
+                    ...(searchQuery ? { q: searchQuery, ...(selectedFamilies.length ? { family: selectedFamilies } : {}), searchBy } : {}),
+                  },
+                }}>
+                <div className={styles.resultMain}>
+                  <div className={styles.resultTitleRow}>
+                    <span className={styles.resultPattern}><Mixed>{item.foundation ? inLanguage(item.title, libraryLocale) : item.formula}</Mixed></span>
+                  </div>
+                  <div className={styles.resultSummary}><Mixed>{item.foundation
+                    ? inLanguage(item.use, libraryLocale) : inLanguage(item.title, libraryLocale)}</Mixed></div>
+                </div>
+                <span className={styles.resultArrow} aria-hidden="true"><ArrowIcon /></span>
+              </Link>)}
+            </div>
+          </section>}
+          {grammarSelected && !grammarPages &&
+            <SearchState kind="error" symbol="!" title={labels.families.grammar} body={libraryCopy(libraryLocale).unavailable} />}
           {characterSelected && characterResult?.unavailable &&
             <SearchState kind="error" symbol="!" title={labels.families.characters}
               body={interfaceLocale.code === "vi" ? "Chưa tải được danh sách Hán tự." : "Character entries could not be loaded."} />}
-          {!vocabularySelected && characterSelected ? (
-            characterResult && !characterResult.unavailable && characterItems.length === 0
+          {!vocabularySelected && (characterSelected || grammarSelected) ? (
+            !characterResult?.unavailable && !(grammarSelected && !grammarPages) && characterItems.length + grammarItems.length === 0
               ? <SearchState kind="empty" symbol="∅" title={labels.emptyTitle} body={labels.emptyBody} />
               : null
           ) : !rawQuery ? (
@@ -394,7 +434,7 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
           ) : result?.status === "DATABASE_ERROR" || result?.status === "INVALID_INPUT" ? (
             <SearchState kind="error" symbol="!" title={labels.unavailableTitle} body={labels.unavailableBody} />
           ) : result?.items.length === 0 ? (
-            characterItems.length > 0 ? null
+            characterItems.length + grammarItems.length > 0 ? null
               : <SearchState kind="empty" symbol="∅" title={labels.emptyTitle} body={labels.emptyBody} />
           ) : result ? (
             <>

@@ -17,27 +17,32 @@ export type Mode<T> = {
   values: (item: T) => readonly string[];
   label?: (value: string) => string;
   order?: (left: string, right: string) => number;
+  /** The part of the family this way of browsing covers. Without it, everything. */
+  includes?: (item: T) => boolean;
+  /** Long names stand in one row that scrolls on a phone, each with how many entries it holds. */
+  counted?: boolean;
 };
 
 /** A whole family on numbered pages. The view lives in the address, so it can be shared and works without scripts. */
-export default function EntryBrowser<T>({ family, locale, context, items, modes, view, gridClass, children }: {
-  family: "characters" | "vocabulary";
+export default function EntryBrowser<T>({ family, locale, context, items, modes, view, search, children }: {
+  family: "characters" | "vocabulary" | "grammar";
   locale: LibraryLocale;
   context: LearnerContext;
   items: readonly T[] | null;
   modes: readonly Mode<T>[];
   view: { by?: string; value?: string; page?: string };
-  gridClass: string;
-  children: (item: T) => ReactNode;
+  search?: ReactNode;
+  children: (items: readonly T[], by: string) => ReactNode;
 }) {
   const copy = libraryCopy(locale);
   const { list } = copy[family];
   const path = `/knowledge/${family}`;
   const mode = modes.find(({ by }) => by === view.by) ?? modes[0];
   const label = mode.label ?? ((value: string) => value);
-  const values = [...new Set((items ?? []).flatMap(mode.values))].sort(mode.order);
+  const covered = (items ?? []).filter(item => !mode.includes || mode.includes(item));
+  const values = [...new Set(covered.flatMap(mode.values))].sort(mode.order);
   const value = values.find(candidate => candidate === view.value);
-  const found = (items ?? []).filter(item => !value || mode.values(item).includes(value));
+  const found = covered.filter(item => !value || mode.values(item).includes(value));
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.trunc(Number(view.page)) || 1));
   const link = (query: { by: string; value?: string; page?: number }) => ({
@@ -58,17 +63,19 @@ export default function EntryBrowser<T>({ family, locale, context, items, modes,
             aria-current={by === mode.by ? "true" : undefined}>{name}</Link>)}
         </nav>
       </div>
+      {search}
       {!items ? <Notice>{copy.unavailable}</Notice> : !items.length ? <Notice>{copy.empty}</Notice> : <>
-        <nav className={styles.values} aria-label={mode.name}>
+        {values.length > 0 && <nav className={mode.counted ? `${styles.values} ${styles.valuesRow}` : styles.values} aria-label={mode.name}>
           <Link href={link({ by: mode.by })} scroll={false} aria-current={value ? undefined : "true"}>{list.all}</Link>
           {values.map(candidate => <Link key={candidate} href={link({ by: mode.by, value: candidate })} scroll={false}
-            aria-current={candidate === value ? "true" : undefined}>{label(candidate)}</Link>)}
-        </nav>
+            aria-current={candidate === value ? "true" : undefined}>{label(candidate)}
+            {mode.counted && <small>{covered.filter(item => mode.values(item).includes(candidate)).length}</small>}</Link>)}
+        </nav>}
         <div className={styles.found}>
-          <h2>{value ? `${mode.name}: ${label(value)}` : list.all}</h2>
+          <h2>{value ? mode.counted ? label(value) : `${mode.name}: ${label(value)}` : mode.includes ? mode.name : list.all}</h2>
           <span>{list.count(found.length)}</span>
         </div>
-        <div className={gridClass}>{found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(children)}</div>
+        {children(found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), mode.by)}
         {pages > 1 && <nav className={styles.pages} aria-label={list.pages}>
           {pageNumbers(page, pages).map((number, index) => number === null
             ? <span key={`gap-${index}`} aria-hidden="true">…</span>

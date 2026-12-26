@@ -24,14 +24,14 @@ export default async function AllWordsPage({ searchParams }: { searchParams: Lib
   const byPinyin = new Intl.Collator("en");
   return <EntryBrowser family="vocabulary" locale={locale} context={context} modes={modes}
     items={words && [...words].sort((left, right) => byPinyin.compare(left.pronunciation, right.pronunciation))}
-    view={{ by: one("by"), value: one("value"), page: one("page") }} gridClass={styles.wordGrid}>
-    {word => <Link key={word.publicId} href={{ pathname: `/knowledge/vocabulary/${word.publicId}`, query: context }}
+    view={{ by: one("by"), value: one("value"), page: one("page") }}>
+    {shown => <div className={styles.wordGrid}>{shown.map(word => <Link key={word.publicId} href={{ pathname: `/knowledge/vocabulary/${word.publicId}`, query: context }}
       className={styles.wordCard}>
       <span className={styles.wordHead}>
         <span lang="zh" className={styles.word}>{word.displayForm}</span><strong>{word.pronunciation}</strong>
       </span>
       <span>{word.learnerSummary}</span>
       <small>{posLabel(word.partOfSpeechCode, locale)}</small>
-    </Link>}
+    </Link>)}</div>}
   </EntryBrowser>;
 }
