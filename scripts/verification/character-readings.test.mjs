@@ -136,3 +136,25 @@ test("a surname reading is named in the facts and gets no group", () => {
   draft.character.other_readings = [{ pinyin: four.pinyin, reading_status: "surname" }];
   assert.match(plain(render(draft)), /Âm đọc kháchào \(dùng làm họ\)/u);
 });
+
+test("the structure fact is a diagram with the parts, not the name in words", () => {
+  const { default: CharacterStructure } = load(resolve(folder, "CharacterStructure.tsx"));
+  const render = (code, name, formula) => renderToStaticMarkup(createElement(CharacterStructure, { code, name, formula }));
+  const visible = html => html.replace(/<title>.*?<\/title>/gu, "").replace(/<[^>]+>/gu, "");
+  const count = html => html.match(/<rect/gu)?.length ?? 0;
+
+  const single = render("single", "Độc thể", "不");
+  assert.equal(visible(single), "不");
+  assert.equal(count(single), 1);
+  assert.match(single, /aria-label="Độc thể"/u);
+
+  // The sign already written in the formula is drawn, not repeated.
+  const written = render("left_right", "Trái–phải", "⿰女子");
+  assert.equal(visible(written), "女子");
+  assert.equal(count(written), 2);
+  assert.equal(visible(render("left_right", "Trái–phải", "清 = 氵 + 青")), "清 = 氵 + 青");
+
+  // The open side of a partial enclosure is only known from the formula; without it the name stays.
+  assert.equal(visible(render("semi_enclosure", "Bao quanh một phần", "⿺辶文")), "辶文");
+  assert.equal(visible(render("semi_enclosure", "Bao quanh một phần", "辶 + 文")), "Bao quanh một phần · 辶 + 文");
+});
