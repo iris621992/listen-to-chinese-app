@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { characterStructureLabel } from "@/app/preview/character-detail-v1/CharacterOverviewTable";
+import CharacterStructure from "@/app/preview/character-detail-v1/CharacterStructure";
 import type { VocabularyCharacterOccurrence } from "@/lib/vocabularyCharacterDelivery";
 import CharacterWritingPreview from "./CharacterWritingPreview";
 import styles from "./VocabularyCharacterRail.module.css";
@@ -97,10 +99,6 @@ function quickPreviewLabels(labels: Labels): QuickPreviewLabels {
   };
 }
 
-function learnerStructureValue(occurrence: VocabularyCharacterOccurrence) {
-  return occurrence.character.structureFormula;
-}
-
 export default function VocabularyCharacterRail({
   occurrences,
   labels,
@@ -187,7 +185,10 @@ function CharacterSurface({
   const selectedOccurrenceKey = occurrenceKey(selectedOccurrence);
   const character = selectedOccurrence.character;
   const previewLabels = quickPreviewLabels(labels);
-  const structureValue = learnerStructureValue(selectedOccurrence);
+  const structureName = characterStructureLabel(
+    { structureCode: character.structureCode, structureLabel: null },
+    labels.characters === "Hán tự" ? "vi" : "en",
+  );
   const titleId = `${anchorId}-title`;
 
   return (
@@ -262,10 +263,12 @@ function CharacterSurface({
                   </div>
                 ) : null}
 
-                {structureValue ? (
+                {structureName || character.structureFormula ? (
                   <div className={styles.characterFactLine}>
                     <span>{previewLabels.structure}: </span>
-                    <strong className={styles.structureValue}>{structureValue}</strong>
+                    <strong className={styles.structureValue}>
+                      <CharacterStructure code={character.structureCode} name={structureName} formula={character.structureFormula} />
+                    </strong>
                   </div>
                 ) : null}
 
