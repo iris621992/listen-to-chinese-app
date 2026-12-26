@@ -42,7 +42,7 @@ export function characterScriptLabel(scripts: string[], locale: OverviewLocale) 
     : scripts[0] === "simplified" ? ui.simplified : "";
 }
 
-export function characterStructureLabel(form: OverviewForm, locale: OverviewLocale) {
+export function characterStructureLabel(form: Pick<OverviewForm, "structureCode" | "structureLabel">, locale: OverviewLocale) {
   const index = locale === "vi" ? 0 : locale === "zh" ? 1 : 2;
   return (form.structureCode ? structures[form.structureCode]?.[index] : undefined) ?? form.structureLabel;
 }

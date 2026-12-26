@@ -8,6 +8,7 @@ import {
 } from "@/lib/knowledgeLanguage";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { withVocabularyCharacterDisplayFallback, loadVocabularyCharacterDelivery } from "@/lib/vocabularyCharacterDelivery";
+import { loadPublishedCharacterOverviews, withPublishedCharacterFacts } from "@/lib/vocabularyCharacterFacts";
 import { loadVocabularyDetail } from "@/lib/vocabularyDetail";
 import { loadVocabularyWordLinks } from "@/lib/vocabularyWordLinks";
 import VocabularyDetailView from "./VocabularyDetailView";
@@ -61,16 +62,22 @@ export default async function VocabularyDetailPage({ params, searchParams }: Pro
     );
   }
 
-  const wordLinks = await loadVocabularyWordLinks(result.detail, interfaceLocale.code, learnerContextQuery);
   const projectedCharacters = withVocabularyCharacterDisplayFallback(
     result.detail,
     characterResult.status === "FOUND" ? characterResult.characters : [],
+  );
+  const [wordLinks, characterOverviews] = await Promise.all([
+    loadVocabularyWordLinks(result.detail, interfaceLocale.code, learnerContextQuery),
+    loadPublishedCharacterOverviews(projectedCharacters.map((row) => row.character.glyph)),
+  ]);
+  const characters = withPublishedCharacterFacts(
+    projectedCharacters, characterOverviews, result.detail.hanViet?.text ?? null,
   );
 
   return (
     <VocabularyDetailView
       detail={result.detail}
-      characters={projectedCharacters}
+      characters={characters}
       interfaceLocaleCode={interfaceLocale.code}
       interfaceDirection={interfaceLocale.direction}
       knowledgeLanguage={knowledgeLanguage}
