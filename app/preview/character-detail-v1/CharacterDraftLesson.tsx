@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import CharacterOverviewTable, { characterScriptLabel, characterStructureLabel } from "./CharacterOverviewTable";
+import CharacterStructure from "./CharacterStructure";
 import CharacterLessonLayout, { type CharacterLessonSection } from "./CharacterLessonLayout";
 import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSections } from "./CharacterLearnerReview";
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
@@ -336,7 +337,9 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
       facts={[
         { label: frame.pinyin, value: pinyin },
         { label: frame.hanViet, value: hanViet },
-        { label: frame.structure, value: [characterStructureLabel(selectedForm, userLanguage), selectedForm.components].filter(Boolean).join(" · ") },
+        { label: frame.structure, value: (selectedForm.structureCode || selectedForm.structureLabel || selectedForm.components)
+          && <CharacterStructure code={selectedForm.structureCode} name={characterStructureLabel(selectedForm, userLanguage)}
+            formula={selectedForm.components} /> },
         { label: frame.radical, value: selectedForm.radical },
         { label: frame.strokes, value: selectedForm.strokeCount },
       ]}

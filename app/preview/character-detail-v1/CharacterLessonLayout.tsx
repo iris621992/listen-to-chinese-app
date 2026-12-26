@@ -60,7 +60,7 @@ export default function CharacterLessonLayout({
   sections: CharacterLessonSection[];
   writingFormLabel: string;
   sourceStrokeIndices?: readonly number[];
-  facts: { label: string; value: string | number | null }[];
+  facts: { label: string; value: ReactNode }[];
   contentTestId?: string;
   knowledgeHref: string;
   characterCatalogHref?: string;

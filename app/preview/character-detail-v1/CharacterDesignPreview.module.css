@@ -124,6 +124,8 @@
 .compactTopRow .languageChoice{flex:0 0 auto;padding:2px}
 .compactTopRow .languageChoice button{min-height:30px;padding:2px 9px}
 .rightRail div.factLine{display:grid}
+.structureFact{display:inline-flex;gap:9px;align-items:center}
+.structureFact svg{flex:0 0 auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 /* Table cells break between words, not inside them ("Ch/ữ", "Pinyi/n"); column headings stay on one line. Wide tables scroll in their wrapper. */
 .chineseContent table :is(th,td){overflow-wrap:normal}
 .chineseContent table thead th{white-space:nowrap;text-align:center}
