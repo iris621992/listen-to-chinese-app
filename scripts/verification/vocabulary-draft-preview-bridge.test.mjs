@@ -41,6 +41,10 @@ test("Draft, published Preview and public Learner share canonical-first multi-gl
   assert.match(previewBridge, /withVocabularyCharacterDisplayFallback\(detail, projected\)/);
   assert.match(previewBridge, /\[state, interfaceLocale\.code, knowledgeLanguage, detail\]/);
   assert.match(publicPage, /withVocabularyCharacterDisplayFallback\(/);
+  for (const source of [previewBridge, publicPage]) {
+    assert.match(source, /loadPublishedCharacterOverviews\(/);
+    assert.match(source, /withPublishedCharacterFacts\(/);
+  }
   assert.match(delivery, /export function buildVocabularyCharacterFallback/);
   assert.match(delivery, /export function withVocabularyCharacterDisplayFallback/);
   assert.match(delivery, /const HAN_CHARACTER_PATTERN/);

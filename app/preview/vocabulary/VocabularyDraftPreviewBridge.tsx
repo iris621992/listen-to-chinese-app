@@ -11,6 +11,8 @@ import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { validatedAdminPreviewOrigin } from "@/lib/vocabularyAdminPreviewOrigin";
 import VocabularyDetailView from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailView";
 import { withVocabularyCharacterDisplayFallback } from "@/lib/vocabularyCharacterDelivery";
+import { loadPublishedCharacterOverviews, withPublishedCharacterFacts } from "@/lib/vocabularyCharacterFacts";
+import type { CharacterOverview } from "@/app/preview/character-detail-v1/characterOverview";
 import {
   parseVocabularyDraftPreviewCharacters,
   parseVocabularyDraftPreviewPayload,
@@ -251,7 +253,7 @@ export default function VocabularyDraftPreviewBridge() {
     );
   }, [state, interfaceLocale.code, knowledgeLanguage]);
 
-  const characters = useMemo(() => {
+  const previewCharacters = useMemo(() => {
     if (state.status !== "READY") return [];
     const locale = contentLocaleFor(
       interfaceLocale.code,
@@ -263,6 +265,22 @@ export default function VocabularyDraftPreviewBridge() {
     // Reuse the public Learner's canonical-first, missing-glyph-only fallback.
     return detail ? withVocabularyCharacterDisplayFallback(detail, projected) : projected;
   }, [state, interfaceLocale.code, knowledgeLanguage, detail]);
+
+  // Same published Character facts as the public page. Only the glyphs are looked up; the draft stays in this tab.
+  const [characterOverviews, setCharacterOverviews] = useState<CharacterOverview[]>([]);
+  const glyphs = previewCharacters.map((row) => row.character.glyph).join("");
+  useEffect(() => {
+    if (!glyphs) return;
+    let active = true;
+    void loadPublishedCharacterOverviews(Array.from(glyphs)).then((overviews) => {
+      if (active) setCharacterOverviews(overviews);
+    });
+    return () => { active = false; };
+  }, [glyphs]);
+  const characters = useMemo(
+    () => withPublishedCharacterFacts(previewCharacters, characterOverviews, detail?.hanViet?.text ?? null),
+    [previewCharacters, characterOverviews, detail],
+  );
 
   const learnerContextQuery = preservedLearnerContextQuery({
     uiLang: searchParams.get("uiLang") ?? undefined,
