@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import VocabularyRichText, { VocabularyRichInline } from "./VocabularyRichText";
 import type {
   VocabularyExample,
@@ -10,6 +10,7 @@ import type {
   VocabularyReadingItem,
   VocabularyRelationTarget,
 } from "@/lib/vocabularyDetail";
+import { exampleTurns } from "@/lib/exampleTurns";
 import type { VocabularyWordLinks } from "@/lib/vocabularyWordLinks";
 import styles from "./VocabularyRichSupport.module.css";
 
@@ -48,16 +49,40 @@ function ComparisonInline({ text }: { text: string }) {
 function LearnerExample({ example }: { example: VocabularyExample }) {
   return (
     <div className={styles.exampleItem}>
-      <span className={styles.exampleChinese}>{example.chineseText}</span>
-      {example.pinyinText ? (
-        <span className={styles.examplePinyin}>{example.pinyinText}</span>
-      ) : null}
-      {example.translationText ? (
-        <span className={styles.exampleTranslation}><LearnerInline text={example.translationText} /></span>
-      ) : null}
+      {exampleTurns(example.chineseText, example.pinyinText, example.translationText).map((turn, index) => (
+        <Fragment key={index}>
+          <span className={styles.exampleChinese} data-example-turn={index}>{turn.chinese}</span>
+          {turn.pinyin ? <span className={styles.examplePinyin}>{turn.pinyin}</span> : null}
+          {turn.translation ? (
+            <span className={styles.exampleTranslation}><LearnerInline text={turn.translation} /></span>
+          ) : null}
+        </Fragment>
+      ))}
       {example.learnerExplanation ? <small><LearnerInline text={example.learnerExplanation} /></small> : null}
     </div>
   );
+}
+
+/** Expression, pinyin and translation of a comparison or mistake example, one speaker after another. */
+function CompactExample({ expression, pinyin, translation, prefix = "", kind = "distinction" }: {
+  expression: string;
+  pinyin?: string | null;
+  translation?: string | null;
+  prefix?: string;
+  kind?: "distinction" | "mistake";
+}) {
+  const mistake = kind === "mistake";
+  return exampleTurns(expression, pinyin, translation).map((turn, index) => (
+    <Fragment key={index}>
+      <b className={mistake ? styles.mistakeExpression : undefined} data-example-turn={index}>
+        {index === 0 ? prefix : ""}{turn.chinese}
+      </b>
+      {turn.pinyin ? <small className={mistake ? styles.mistakePinyin : styles.distinctionPinyin}>{turn.pinyin}</small> : null}
+      {turn.translation ? (
+        <small className={mistake ? styles.mistakeTranslation : styles.distinctionTranslation}><ComparisonInline text={turn.translation} /></small>
+      ) : null}
+    </Fragment>
+  ));
 }
 
 /** The word itself, linked to its own page when that page is published. */
@@ -205,9 +230,7 @@ function StructuredComparison({
     translation: string | null,
   ) => (
     <div role="cell" data-side={side} className={styles.comparisonCellExamples}>
-      <b>{expression}</b>
-      {pinyin ? <small className={styles.distinctionPinyin}>{pinyin}</small> : null}
-      {!zh && translation ? <small className={styles.distinctionTranslation}><ComparisonInline text={translation} /></small> : null}
+      <CompactExample expression={expression} pinyin={pinyin} translation={!zh && translation ? translation : null} />
     </div>
   );
 
@@ -232,11 +255,7 @@ function StructuredComparison({
       <div role="cell" aria-colspan={2} className={styles.comparisonContextExamples}>
         {distinction.contextExamples.map((example, index) => (
           <div key={index} className={styles.comparisonCellExamples}>
-            <b>{example.chinese}</b>
-            <small className={styles.distinctionPinyin}>{example.pinyin}</small>
-            {example.translation ? (
-              <small className={styles.distinctionTranslation}><ComparisonInline text={example.translation} /></small>
-            ) : null}
+            <CompactExample expression={example.chinese} pinyin={example.pinyin} translation={example.translation} />
           </div>
         ))}
       </div>
@@ -596,9 +615,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, wordLink
                       <div className={styles.distinctionExamples}>
                         {distinction.contrastExamples.map((example, index) => (
                           <span key={distinction.publicId + "-source-" + index}>
-                            <b>{example.sourceExpression}</b>
-                            {example.sourcePinyin ? <small className={styles.distinctionPinyin}>{example.sourcePinyin}</small> : null}
-                            {example.sourceTranslation ? <small className={styles.distinctionTranslation}>{example.sourceTranslation}</small> : null}
+                            <CompactExample expression={example.sourceExpression} pinyin={example.sourcePinyin} translation={example.sourceTranslation} />
                           </span>
                         ))}
                       </div>
@@ -611,9 +628,7 @@ export default function VocabularyRichSupport({ item, sourceExpression, wordLink
                       <div className={styles.distinctionExamples}>
                         {distinction.contrastExamples.map((example, index) => (
                           <span key={distinction.publicId + "-target-" + index}>
-                            <b>{example.targetExpression}</b>
-                            {example.targetPinyin ? <small className={styles.distinctionPinyin}>{example.targetPinyin}</small> : null}
-                            {example.targetTranslation ? <small className={styles.distinctionTranslation}>{example.targetTranslation}</small> : null}
+                            <CompactExample expression={example.targetExpression} pinyin={example.targetPinyin} translation={example.targetTranslation} />
                           </span>
                         ))}
                       </div>
@@ -635,16 +650,12 @@ export default function VocabularyRichSupport({ item, sourceExpression, wordLink
                 <div className={styles.mistakeContrast}>
                   {mistake.incorrectExpression ? (
                     <span>
-                      <b className={styles.mistakeExpression}>✕ {mistake.incorrectExpression}</b>
-                      {mistake.incorrectPinyin ? <small className={styles.mistakePinyin}>{mistake.incorrectPinyin}</small> : null}
-                      {mistake.incorrectTranslation ? <small className={styles.mistakeTranslation}>{mistake.incorrectTranslation}</small> : null}
+                      <CompactExample kind="mistake" prefix="✕ " expression={mistake.incorrectExpression} pinyin={mistake.incorrectPinyin} translation={mistake.incorrectTranslation} />
                     </span>
                   ) : null}
                   {mistake.correctExpression ? (
                     <strong>
-                      <b className={styles.mistakeExpression}>✓ {mistake.correctExpression}</b>
-                      {mistake.correctPinyin ? <small className={styles.mistakePinyin}>{mistake.correctPinyin}</small> : null}
-                      {mistake.correctTranslation ? <small className={styles.mistakeTranslation}>{mistake.correctTranslation}</small> : null}
+                      <CompactExample kind="mistake" prefix="✓ " expression={mistake.correctExpression} pinyin={mistake.correctPinyin} translation={mistake.correctTranslation} />
                     </strong>
                   ) : null}
                 </div>

@@ -22,6 +22,7 @@ async function compile(sourcePath, resolve) {
   });
   return module.exports;
 }
+const exampleTurnsModule = await compile("lib/exampleTurns.ts", () => { throw Error("pure helper must not import"); });
 async function getRendering() {
   const parser = await compile("lib/vocabularyRichTextBlocks.ts", () => { throw Error("pure parser must not import"); });
   const components = await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichText.tsx", name => {
@@ -135,6 +136,7 @@ test("different vocabulary pairs, counts and ZH/VI/EN locales render paired exam
     if(name==="./VocabularyRichText")
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -202,6 +204,7 @@ test("approved Knowledge PR #124 uses common differences/examples sections witho
     if(name==="./VocabularyRichText")
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -303,6 +306,7 @@ test("sections render full-width ordered copy with common ground, examples and c
     if(name==="./VocabularyRichText")
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -383,6 +387,7 @@ test("words with their own published page are links; the others stay plain text"
     if(name==="./VocabularyRichText")
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     return require(name);
   });
   const render=wordLinks=>renderToStaticMarkup(React.createElement(support.default,{
@@ -393,4 +398,37 @@ test("words with their own published page are links; the others stay plain text"
   assert.match(html,/<strong><a href="\/knowledge\/vocabulary\/c">认识<\/a><\/strong>/);
   assert.match(html,/<strong>恨<\/strong>/);
   assert.doesNotMatch(render(undefined),/<a /);
+});
+
+test("dialogue examples show each speaker's pinyin and translation under that speaker's line",async()=>{
+  const React=require("react");
+  const support=await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx",name=>{
+    if(name.endsWith("VocabularyRichSupport.module.css"))
+      return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
+    if(name==="./VocabularyRichText")
+      return {__esModule:true,default:({text})=>text,VocabularyRichInline:({text})=>text};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    return require(name);
+  });
+  const example={publicId:"e",chineseText:"A：谢谢你！\nB：不客气。",pinyinText:"Xièxie nǐ!\nBú kèqi.",
+    translationText:"Cảm ơn bạn!\nKhông có gì.",learnerExplanation:""};
+  const render=item=>renderToStaticMarkup(React.createElement(support.default,{sourceExpression:"不客气",
+    labels:{example:"Ví dụ",commonMistakes:"Lỗi thường gặp"},
+    item:{publicId:"ri",usage:null,usageNote:"",fullExplanation:"",usageContext:"",socialContext:"",pragmaticExplanation:"",
+      translationEquivalents:[],collocations:[],classifiers:[],constructions:[],examples:[],lexicalRelations:[],relatedWords:[],
+      commonMistakes:[],memoryTip:"",knowledgeLinks:[],practiceLinks:[],quickDistinctions:[],...item}}));
+  const order=(html,parts)=>{
+    const at=parts.map(part=>html.indexOf(part));
+    assert.ok(at.every((value,i)=>value>=0&&(i===0||value>at[i-1])),`${parts} in ${html}`);
+  };
+  order(render({examples:[example]}),["A：谢谢你！","Xièxie nǐ!","Cảm ơn bạn!","B：不客气。","Bú kèqi.","Không có gì."]);
+  const mistake=render({commonMistakes:[{publicId:"m",incorrectExpression:"A：对不起。\nB：不客气。",incorrectPinyin:"Duìbuqǐ.\nBú kèqi.",
+    incorrectTranslation:"Xin lỗi.\nKhông có gì.",correctExpression:null,learnerExplanation:""}]});
+  order(mistake,["✕ A：对不起。","Duìbuqǐ.","Xin lỗi.","B：不客气。","Bú kèqi.","Không có gì."]);
+  assert.equal(mistake.split("✕").length,2);
+
+  // Lines that do not pair up are never matched by guesswork.
+  const {exampleTurns}=exampleTurnsModule;
+  assert.equal(exampleTurns("A：你好！\nB：你好！","Nǐ hǎo! Nǐ hǎo!",null).length,1);
+  assert.equal(exampleTurns("我知道。","Wǒ zhīdào.","Mình biết.").length,1);
 });

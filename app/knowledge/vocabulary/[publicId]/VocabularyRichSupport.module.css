@@ -96,6 +96,21 @@
   line-height: 1.6;
 }
 
+/* Dialogue: each speaker's line is followed by its own pinyin and translation. Examples whose
+   lines do not pair up stay whole but keep the author's line breaks. */
+.supportStack [data-example-turn]:not([data-example-turn="0"]) {
+  margin-top: 8px;
+}
+
+.exampleChinese,
+.examplePinyin,
+.exampleTranslation,
+.mistakeContrast :is(b, small),
+.distinctionExamples :is(b, small),
+.comparisonCellExamples :is(b, small) {
+  white-space: pre-line;
+}
+
 .translationDetails {
   padding-block: 13px;
 }
