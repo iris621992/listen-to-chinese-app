@@ -302,7 +302,7 @@
 }
 
 .classifierList {
-  max-width: 520px;
+  gap: 14px;
   padding: 11px 13px;
   border-radius: 6px;
   background: #f7f3fb;
@@ -313,7 +313,20 @@
   gap: 4px;
 }
 
-.classifierItem strong {
+.classifierHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.classifierPinyin {
+  color: #a25f3c;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.classifierHead strong {
   color: #7358a7;
   font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
   font-size: 18px;

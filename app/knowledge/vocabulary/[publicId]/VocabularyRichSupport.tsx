@@ -10,6 +10,7 @@ import type {
   VocabularyReadingItem,
   VocabularyRelationTarget,
 } from "@/lib/vocabularyDetail";
+import { splitClassifierNote } from "@/lib/classifierNote";
 import { exampleTurns } from "@/lib/exampleTurns";
 import type { VocabularyWordLinks } from "@/lib/vocabularyWordLinks";
 import styles from "./VocabularyRichSupport.module.css";
@@ -490,12 +491,20 @@ export default function VocabularyRichSupport({ item, sourceExpression, wordLink
         <section className={styles.classifierBlock} data-vocabulary-module="measure-words">
           <h4>{labels.classifiers}</h4>
           <div className={styles.classifierList}>
-            {item.classifiers.map((classifier) => (
-              <div key={classifier.publicId} className={styles.classifierItem}>
-                <strong>{classifier.expression}</strong>
-                {classifier.learnerNote ? <p><LearnerInline text={classifier.learnerNote} /></p> : null}
-              </div>
-            ))}
+            {item.classifiers.map((classifier) => {
+              const { pinyin, explanation } = splitClassifierNote(classifier.learnerNote);
+              return (
+                <div key={classifier.publicId} className={styles.classifierItem}>
+                  <div className={styles.classifierHead}>
+                    <strong lang="zh-CN">{classifier.expression}</strong>
+                    {pinyin ? <span className={styles.classifierPinyin} lang="zh-Latn">{pinyin}</span> : null}
+                  </div>
+                  {explanation ? (
+                    <LearnerProse text={explanation} keyPrefix={`${classifier.publicId}-note`} />
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </section>
       ) : null}

@@ -23,6 +23,7 @@ async function compile(sourcePath, resolve) {
   return module.exports;
 }
 const exampleTurnsModule = await compile("lib/exampleTurns.ts", () => { throw Error("pure helper must not import"); });
+const classifierNoteModule = await compile("lib/classifierNote.ts", () => { throw Error("pure helper must not import"); });
 async function getRendering() {
   const parser = await compile("lib/vocabularyRichTextBlocks.ts", () => { throw Error("pure parser must not import"); });
   const components = await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichText.tsx", name => {
@@ -137,6 +138,7 @@ test("different vocabulary pairs, counts and ZH/VI/EN locales render paired exam
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -205,6 +207,7 @@ test("approved Knowledge PR #124 uses common differences/examples sections witho
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -307,6 +310,7 @@ test("sections render full-width ordered copy with common ground, examples and c
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -388,6 +392,7 @@ test("words with their own published page are links; the others stay plain text"
       return {__esModule:true,default:({text})=>React.createElement("span",null,text),
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
     return require(name);
   });
   const render=wordLinks=>renderToStaticMarkup(React.createElement(support.default,{
@@ -408,6 +413,7 @@ test("dialogue examples show each speaker's pinyin and translation under that sp
     if(name==="./VocabularyRichText")
       return {__esModule:true,default:({text})=>text,VocabularyRichInline:({text})=>text};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
     return require(name);
   });
   const example={publicId:"e",chineseText:"A：谢谢你！\nB：不客气。",pinyinText:"Xièxie nǐ!\nBú kèqi.",
@@ -431,4 +437,35 @@ test("dialogue examples show each speaker's pinyin and translation under that sp
   const {exampleTurns}=exampleTurnsModule;
   assert.equal(exampleTurns("A：你好！\nB：你好！","Nǐ hǎo! Nǐ hǎo!",null).length,1);
   assert.equal(exampleTurns("我知道。","Wǒ zhīdào.","Mình biết.").length,1);
+});
+
+test("measure words show pinyin beside the Chinese and keep authored line breaks", async () => {
+  const {splitClassifierNote}=classifierNoteModule;
+  const split=note=>({...splitClassifierNote(note)});
+  assert.deepEqual(split("dào · Đếm từng món.\nVí dụ: 三道菜 · sān dào cài — ba món"),
+    {pinyin:"dào",explanation:"Đếm từng món.\nVí dụ: 三道菜 · sān dào cài — ba món"});
+  assert.deepEqual(split("zhǒng · 用于表示疾病的种类。"),{pinyin:"zhǒng",explanation:"用于表示疾病的种类。"});
+  assert.deepEqual(split("gè"),{pinyin:null,explanation:"gè"});
+  assert.deepEqual(split(null),{pinyin:null,explanation:null});
+  // Notes without leading pinyin stay exactly as authored.
+  for(const note of ["Lượng từ thông dụng, như “一个好爸爸”.","Example · 一个包子","Đếm theo đĩa: 一盘菜 · yī pán cài"])
+    assert.deepEqual(split(note),{pinyin:null,explanation:note});
+
+  const React=require("react");
+  const {RichText,Inline}=await getRendering();
+  const support=await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx",name=>{
+    if(name.endsWith("VocabularyRichSupport.module.css"))
+      return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
+    if(name==="./VocabularyRichText") return {__esModule:true,default:RichText,VocabularyRichInline:Inline};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
+    return require(name);
+  });
+  const html=renderToStaticMarkup(React.createElement(support.default,{sourceExpression:"菜",labels:{classifiers:"Lượng từ"},
+    item:{publicId:"ri",usage:null,usageNote:"",fullExplanation:"",usageContext:"",socialContext:"",pragmaticExplanation:"",
+      translationEquivalents:[],collocations:[],constructions:[],examples:[],lexicalRelations:[],relatedWords:[],
+      commonMistakes:[],memoryTip:"",knowledgeLinks:[],practiceLinks:[],quickDistinctions:[],
+      classifiers:[{publicId:"c",expression:"道",learnerNote:"dào · Đếm từng món.\nVí dụ: 三道菜"}]}}));
+  assert.match(html,/<strong[^>]*>道<\/strong><span[^>]*>dào<\/span>/);
+  assert.match(html,/Đếm từng món\.<br\/>Ví dụ: 三道菜/);
 });
