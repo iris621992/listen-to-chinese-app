@@ -961,7 +961,7 @@ export async function loadVocabularyDetail(
 
   try {
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-    const supabase = createServerSupabaseClient();
+    const supabase = createServerSupabaseClient({ shared: true });
     const args = {
       p_public_entry_id: publicId,
       p_locale_code: localeRequest.requestedLocaleCode,

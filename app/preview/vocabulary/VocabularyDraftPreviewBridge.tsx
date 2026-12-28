@@ -11,12 +11,13 @@ import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { validatedAdminPreviewOrigin } from "@/lib/vocabularyAdminPreviewOrigin";
 import VocabularyDetailView from "@/app/knowledge/vocabulary/[publicId]/VocabularyDetailView";
 import { withVocabularyCharacterDisplayFallback } from "@/lib/vocabularyCharacterDelivery";
-import { loadPublishedCharacterOverviews, withPublishedCharacterFacts } from "@/lib/vocabularyCharacterFacts";
+import { withPublishedCharacterFacts } from "@/lib/vocabularyCharacterFacts";
 import type { CharacterOverview } from "@/app/preview/character-detail-v1/characterOverview";
 import {
   parseVocabularyDraftPreviewCharacters,
   parseVocabularyDraftPreviewPayload,
 } from "@/lib/vocabularyDraftPreview";
+import { readCharacterOverviews } from "./actions";
 import styles from "./VocabularyDraftPreviewBridge.module.css";
 
 const HANDOFF_PATTERN = /^[a-f0-9]{32}$/u;
@@ -272,9 +273,9 @@ export default function VocabularyDraftPreviewBridge() {
   useEffect(() => {
     if (!glyphs) return;
     let active = true;
-    void loadPublishedCharacterOverviews(Array.from(glyphs)).then((overviews) => {
+    void readCharacterOverviews(Array.from(glyphs)).then((overviews) => {
       if (active) setCharacterOverviews(overviews);
-    });
+    }).catch(() => undefined);
     return () => { active = false; };
   }, [glyphs]);
   const characters = useMemo(

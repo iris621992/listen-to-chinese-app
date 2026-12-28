@@ -41,13 +41,13 @@ test("totals add up by kind of knowledge and kind of question", () => {
 test("the page never receives the whole bank", async () => {
   // Questions come from the database one set at a time, however many there are.
   assert.match(await read("lib/practice/bank.ts"), /practice_draw_v1/);
-  assert.match(await read("lib/practice/bankBrowser.ts"), /practice_find_v1/);
+  assert.match(await read("app/practice/actions.ts"), /findTargets/);
   assert.doesNotMatch(await read("app/practice/PracticeBuilder.tsx"), /practice_draw|sentence|others/);
 });
 
 test("every request for questions names the learner's language", async () => {
   // Without it the database leaves out the questions written for one language.
-  for (const path of ["lib/practice/bank.ts", "lib/practice/bankBrowser.ts"]) {
+  for (const path of ["lib/practice/bank.ts"]) {
     const source = await read(path);
     const requests = source.split("rpc(\"practice_").slice(1).filter((request) => !request.startsWith("answer_v1"));
     assert.ok(requests.length);

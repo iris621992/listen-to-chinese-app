@@ -83,7 +83,7 @@ const MAX_BATCHES = 100;
 export async function listCharacters(locale: LibraryLocale): Listed<LibraryCharacter> {
   try {
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-    const client = createServerSupabaseClient();
+    const client = createServerSupabaseClient({ shared: true });
     const rows: unknown[] = [];
     for (let batch = 0; batch < MAX_BATCHES; batch += 1) {
       const start = batch * CHARACTER_BATCH;
@@ -106,7 +106,7 @@ export async function readCharacters(glyphs: readonly string[], locale: LibraryL
   if (!glyphs.length) return [];
   try {
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-    const { data } = await createServerSupabaseClient().from("hanzi_character_current_publications_v2")
+    const { data } = await createServerSupabaseClient({ shared: true }).from("hanzi_character_current_publications_v2")
       .select(CHARACTER_COLUMNS).in("primary_glyph", glyphs);
     const characters = (data ?? []).flatMap(row => parseCharacter(row, locale) ?? []);
     return glyphs.flatMap(glyph => characters.find(character => character.glyph === glyph) ?? []);
@@ -119,7 +119,7 @@ export async function readCharacters(glyphs: readonly string[], locale: LibraryL
 export async function listWords(locale: LibraryLocale): Listed<VocabularySearchItem> {
   try {
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-    const client = createServerSupabaseClient();
+    const client = createServerSupabaseClient({ shared: true });
     const words = new Map<string, VocabularySearchItem>();
     for (let batch = 0; batch < MAX_BATCHES; batch += 1) {
       const { data, error } = await client.rpc("get_public_vocabulary_entries", {

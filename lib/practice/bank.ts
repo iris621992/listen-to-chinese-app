@@ -3,7 +3,7 @@ import { createServerAuthClient } from "@/lib/supabase/authServer";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { AccountLocale } from "@/lib/auth/accountLocale";
 import type { Exercise } from "./exercises";
-import type { CountedTarget, PracticeCount, PracticeGroups, SessionChoice } from "./session";
+import type { CountedTarget, PracticeCount, PracticeFamily, PracticeGroups, SessionChoice } from "./session";
 
 /** Every function here throws when the database cannot answer, so a failure is never cached or shown as "no questions". */
 async function answer<T>(request: PromiseLike<{ data: unknown; error: unknown }>): Promise<T> {
@@ -30,10 +30,21 @@ export const practiceTotal = unstable_cache(async (id: string, locale: AccountLo
 
 /** A set drawn at random. It is read with the learner's session, if any, so that questions they have not answered come first. */
 export async function drawExercises({ families, skills, targets, group, size }: SessionChoice, locale: AccountLocale): Promise<Exercise[]> {
-  const client = await createServerAuthClient();
+  const client = await createServerAuthClient({ content: true });
   return answer(client.rpc("practice_draw_v1", {
     p_families: families, p_skills: skills, p_subjects: targets, p_group: group, p_size: size, p_locale: locale,
   }));
+}
+
+/** Words and characters that have questions. What the learner types is not kept. */
+export async function findTargets(query: string, families: readonly PracticeFamily[], locale: AccountLocale): Promise<CountedTarget[]> {
+  return answer(createServerSupabaseClient().rpc("practice_find_v1", { p_query: query, p_families: families, p_locale: locale }));
+}
+
+/** Totals for a choice. A group belongs to the learner, so it is counted with their session. */
+export async function countQuestions(targets: readonly string[], group: string | null, locale: AccountLocale): Promise<PracticeCount[]> {
+  const client = await createServerAuthClient({ content: true });
+  return answer(client.rpc("practice_count_v1", { p_subjects: targets, p_group: group, p_locale: locale }));
 }
 
 export async function practiceGroups(locale: AccountLocale): Promise<PracticeGroups> {

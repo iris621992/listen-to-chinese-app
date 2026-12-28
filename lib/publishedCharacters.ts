@@ -21,7 +21,7 @@ export async function searchPublishedCharacters(query: string, scope: string) {
 
 export async function readPublishedCharacter(key: string) {
   if (!characterKey.test(key)) return null;
-  const { data, error } = await createServerSupabaseClient().from("hanzi_character_current_publications_v2")
+  const { data, error } = await createServerSupabaseClient({ shared: true }).from("hanzi_character_current_publications_v2")
     .select("revision, lesson").eq("character_key", key).maybeSingle();
   if (error) throw new Error("Could not load the published character.");
   if (!data?.lesson || typeof data.lesson !== "object" || Array.isArray(data.lesson)
