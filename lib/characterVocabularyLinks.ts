@@ -46,7 +46,7 @@ export async function loadCharacterVocabularyLinks({ glyphs, relations, locale, 
   const signal = AbortSignal.timeout(LOOKUP_TIMEOUT_MS);
 
   const readPage = async (text: string, offset: number) => {
-    const { data, error } = await createServerSupabaseClient().rpc("get_public_vocabulary_entries", {
+    const { data, error } = await createServerSupabaseClient({ shared: true }).rpc("get_public_vocabulary_entries", {
       p_query: text,
       p_locale_code: locale === "en" ? "en" : "vi",
       p_fallback_locale_code: "en",

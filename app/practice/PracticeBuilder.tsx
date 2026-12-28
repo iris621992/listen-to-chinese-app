@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { accountHref, type AccountLocale } from "@/lib/auth/accountLocale";
-import { countQuestions, findTargets } from "@/lib/practice/bankBrowser";
 import { FAMILY_COPY, SKILL_COPY } from "@/lib/practice/copy";
 import type { ExerciseSkill } from "@/lib/practice/exercises";
 import {
   DEFAULT_SIZE, MAX_TARGETS, SIZES, SKILLS, countFor, sessionHref,
   type CountedTarget, type LearnerContext, type PracticeCount, type PracticeFamily, type PracticeGroups,
 } from "@/lib/practice/session";
+import { countQuestions, findTargets } from "./actions";
 import styles from "./Practice.module.css";
 
 const toggled = <T,>(items: readonly T[], item: T) =>

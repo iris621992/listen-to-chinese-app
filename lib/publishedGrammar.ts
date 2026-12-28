@@ -22,7 +22,7 @@ const COLUMNS = [
   "compared:lesson->comparison->shown",
 ].join(",");
 
-const client = async () => (await import("@/lib/supabase/server")).createServerSupabaseClient();
+const client = async () => (await import("@/lib/supabase/server")).createServerSupabaseClient({ shared: true });
 
 function parseEntry(value: unknown): GrammarEntry | null {
   const row = value as Record<string, unknown>;

@@ -9,7 +9,7 @@ export async function loadPublishedCharacterOverviews(glyphs: string[]): Promise
   if (wanted.length === 0) return [];
   try {
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-    const { data, error } = await createServerSupabaseClient()
+    const { data, error } = await createServerSupabaseClient({ shared: true })
       .from("hanzi_character_current_publications_v2")
       .select("character:lesson->character")
       .overlaps("glyphs", wanted)

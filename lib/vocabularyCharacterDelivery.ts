@@ -220,7 +220,7 @@ export async function loadVocabularyCharacterDelivery(
 
   try {
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-    const supabase = createServerSupabaseClient();
+    const supabase = createServerSupabaseClient({ shared: true });
     const { data, error } = await supabase.rpc("get_public_vocabulary_entry_v4", {
       p_public_entry_id: publicId,
       p_locale_code: learnerLocale.code,
