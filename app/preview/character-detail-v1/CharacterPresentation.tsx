@@ -141,9 +141,9 @@ export function StrokeTable({ code, strokeRows, locale, labels = locale }: { cod
 }
 
 const copy2 = {
-  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", byReading: "Ý nghĩa theo từng âm", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", formula: "Công thức cấu tạo" },
-  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义方向", representative: "代表词语", gloss: "简明说明", byReading: "各读音的意义", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", formula: "构形公式" },
-  en: { character: "Character", feature: "How to tell apart", words: "Example words", meaning: "What it conveys", representative: "Representative words", gloss: "Brief meaning", byReading: "Meanings by Reading", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", formula: "Formula" },
+  vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", byReading: "Ý nghĩa theo từng âm", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", phrase: "Cụm từ hoặc ví dụ", formula: "Công thức cấu tạo" },
+  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义方向", representative: "代表词语", gloss: "简明说明", byReading: "各读音的意义", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", phrase: "组合或用例", formula: "构形公式" },
+  en: { character: "Character", feature: "How to tell apart", words: "Example words", meaning: "What it conveys", representative: "Representative words", gloss: "Brief meaning", byReading: "Meanings by Reading", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", phrase: "Phrases and uses", formula: "Formula" },
 };
 
 const positionLabel: Record<string, Record<OverviewLocale, string>> = {
@@ -160,7 +160,10 @@ const positionLabel: Record<string, Record<OverviewLocale, string>> = {
 function componentName(component: Row, locale: OverviewLocale) {
   const glyph = string(component.glyph);
   const name = text(component.display_name, locale);
-  return glyph && name.startsWith(glyph) ? name.slice(glyph.length).replace(/^\s*[—–-]\s*/u, "") : name;
+  // "女字旁" is a name of its own: the glyph is dropped only where a dash sets it apart.
+  const rest = glyph && name.startsWith(glyph) ? name.slice(glyph.length) : null;
+  if (rest === "") return "";
+  return /^\s*[—–-]/u.test(rest ?? "") ? rest!.replace(/^\s*[—–-]\s*/u, "") : name;
 }
 
 // Every tile has the same size and the same layout: glyph, then stroke count.
@@ -209,7 +212,7 @@ export type VocabularyLinks = Record<string, string>;
 // Chinese part as the word and read the rest as pinyin.
 const LEGACY_LOOKUP = /^(\S+)\s+(\S*[A-Za-zÀ-ɏ]\S*)$/u;
 
-function wordOf(relation: Row | undefined) {
+export function wordOf(relation: Row | undefined) {
   const lookup = string(object(object(relation?.target_ref).target_descriptor).lookup_text);
   return lookup.match(LEGACY_LOOKUP)?.[1] ?? lookup;
 }
@@ -337,7 +340,7 @@ function Words({ words, links, separator }: { words: SpokenWord[]; links?: Vocab
     {index > 0 && separator}<Word text={word.word} pinyin={word.pinyin} links={links} /></span>)}</small>;
 }
 
-const pinyinOf = (relation: Row) => {
+export const pinyinOf = (relation: Row) => {
   const descriptor = object(object(relation.target_ref).target_descriptor);
   return string(descriptor.pinyin) || string(string(descriptor.lookup_text).match(LEGACY_LOOKUP)?.[2]);
 };
@@ -418,26 +421,58 @@ export const representativeWords = (relations: Row[], locale: OverviewLocale) =>
   .map(relation => ({ key: string(relation.relation_key), word: wordOf(relation), pinyin: pinyinOf(relation), gloss: text(relation.relation_note, locale) }))
   .filter(item => item.gloss);
 
-export function WordTable({ heading, words, groups = [], locale, labels = locale, links }: {
-  heading?: ReactNode; words: ReturnType<typeof representativeWords>; groups?: readonly ReadingGroup[];
-  locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
+/** Phrases kept apart from the representative words: the same note on several phrases makes one row. */
+export function phraseRows(relations: Row[], locale: OverviewLocale) {
+  const found: { keys: string[]; phrases: SpokenWord[]; gloss: string }[] = [];
+  for (const relation of relations) {
+    const note = relation.relation_type === "lexical_participation" ? text(relation.relation_note, locale) : "";
+    if (!note || !wordOf(relation)) continue;
+    const row = found.find(item => item.gloss === note) ?? { keys: [], phrases: [], gloss: note };
+    if (!row.keys.length) found.push(row);
+    row.keys.push(string(relation.relation_key));
+    row.phrases.push(...spokenWord(relation));
+  }
+  // Some notes open with the very phrases of their row ("身体好、精神好: …"); the first column already shows them.
+  return found.map(row => {
+    const [opening, ...rest] = row.gloss.split(/[:：]\s*/u);
+    const repeated = rest.length > 0 && opening.replace(/\s/gu, "") === row.phrases.map(phrase => phrase.word).join("、");
+    return { ...row, gloss: repeated ? row.gloss.slice(row.gloss.search(/[:：]/u) + 1).trim() || row.gloss : row.gloss };
+  });
+}
+
+export function WordTable({ heading, words, phrases = [], groups = [], locale, labels = locale, links }: {
+  heading?: ReactNode; words: ReturnType<typeof representativeWords>; phrases?: ReturnType<typeof phraseRows>;
+  groups?: readonly ReadingGroup[]; locale: OverviewLocale; labels?: OverviewLocale; links?: VocabularyLinks;
 }) {
   const ui = copy2[labels];
   const showPinyin = words.some(item => item.pinyin);
-  const table = (rows: typeof words) => <div className="character-content-table"><table>
-    <thead lang={labels}><tr><th scope="col">{ui.representative}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
-    <tbody>{rows.map(({ word, pinyin, gloss }, index) => <tr key={index}><td><Word text={word} pinyin={pinyin} links={links} /></td>
-      {showPinyin && <td className="character-pinyin">{pinyin}</td>}
-      <td><CharacterMarkdownInline text={gloss} /></td></tr>)}</tbody>
-  </table></div>;
-  const tabs = groups.map((group, index) => ({ index, pinyin: group.pinyin, words: words.filter(item => group.words.has(item.key)) }))
-    .filter(tab => tab.words.length);
-  if (!tabs.length) return <>{heading}{table(words)}</>;
+  const table = (rows: typeof words, uses: typeof phrases) => <>
+    {rows.length > 0 && <div className="character-content-table"><table>
+      <thead lang={labels}><tr><th scope="col">{ui.representative}</th>{showPinyin && <th scope="col">Pinyin</th>}<th scope="col">{ui.gloss}</th></tr></thead>
+      <tbody>{rows.map(({ word, pinyin, gloss }, index) => <tr key={index}><td><Word text={word} pinyin={pinyin} links={links} /></td>
+        {showPinyin && <td className="character-pinyin">{pinyin}</td>}
+        <td><CharacterMarkdownInline text={gloss} /></td></tr>)}</tbody>
+    </table></div>}
+    {uses.length > 0 && <div className="character-content-table"><table>
+      <thead lang={labels}><tr><th scope="col">{ui.phrase}</th><th scope="col">{ui.meaning}</th></tr></thead>
+      <tbody>{uses.map((row, index) => <tr key={index}>
+        <td>{row.phrases.map((phrase, place) => <div key={place}><Word text={phrase.word} pinyin={phrase.pinyin} links={links} />
+          {phrase.pinyin && <> <span className="character-pinyin">{phrase.pinyin}</span></>}</div>)}</td>
+        <td><CharacterMarkdownInline text={row.gloss} /></td></tr>)}</tbody>
+    </table></div>}
+  </>;
+  const inGroup = (group: ReadingGroup) => ({
+    words: words.filter(item => group.words.has(item.key)),
+    phrases: phrases.filter(row => row.keys.some(key => group.words.has(key))),
+  });
+  const tabs = groups.map((group, index) => ({ index, pinyin: group.pinyin, ...inGroup(group) }))
+    .filter(tab => tab.words.length || tab.phrases.length);
+  if (!tabs.length) return <>{heading}{table(words, phrases)}</>;
   // A word no reading claims is never hidden behind a tab: it stays in view below them.
-  const unclaimed = words.filter(item => !groups.some(group => group.words.has(item.key)));
+  const unclaimed = (keys: string[]) => !groups.some(group => keys.some(key => group.words.has(key)));
   return <>
-    <ReadingTabs heading={heading} label={ui.representative} tabs={tabs.map(tab => ({ index: tab.index, pinyin: tab.pinyin, content: table(tab.words) }))} />
-    {unclaimed.length > 0 && table(unclaimed)}
+    <ReadingTabs heading={heading} label={ui.representative} tabs={tabs.map(tab => ({ index: tab.index, pinyin: tab.pinyin, content: table(tab.words, tab.phrases) }))} />
+    {table(words.filter(item => unclaimed([item.key])), phrases.filter(row => unclaimed(row.keys)))}
   </>;
 }
 

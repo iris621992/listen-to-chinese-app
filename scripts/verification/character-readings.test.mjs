@@ -16,8 +16,9 @@ const styles = new Proxy({}, { get: (_, name) => String(name) });
 const stubs = {
   "next/navigation": { useSearchParams: () => new URLSearchParams(query) },
   "./CharacterGlyphArt": { default: () => null },
-  "./CharacterLessonLayout": { default: ({ sections }) =>
-    sections.map(section => createElement("section", { key: section.id, id: section.id }, section.content)) },
+  "./CharacterLessonLayout": { default: ({ sections, cue, summary }) => [
+    cue && createElement("p", { key: "cue" }, cue), summary && createElement("p", { key: "summary" }, summary),
+    ...sections.map(section => createElement("section", { key: section.id, id: section.id }, section.content))] },
 };
 function load(path) {
   if (modules.has(path)) return modules.get(path).exports;
@@ -113,7 +114,9 @@ test("a word no reading claims stays visible below the tabs", () => {
   three.representative_vocabulary.items = three.representative_vocabulary.items.filter(key => key !== "rel.hao.zhihao");
   const html = render(draft);
   assert.ok(wordTabs(html).every(tab => !tab.text.includes("只好")));
-  assert.ok(plain(html.split('role="tabpanel"').at(-1).split("</table>")[1]).includes("只好"));
+  const last = wordTabs(html).at(-1).reading;
+  assert.equal(last, "hào");
+  assert.ok(plain(html.split('role="tabpanel"').at(-1).split("</table>").slice(1).join("")).includes("只好"));
 });
 
 test("a character with one reading keeps its ungrouped page", () => {
@@ -157,4 +160,84 @@ test("the structure fact is a diagram with the parts, not the name in words", ()
   // The open side of a partial enclosure is only known from the formula; without it the name stays.
   assert.equal(visible(render("semi_enclosure", "Bao quanh một phần", "⿺辶文")), "辶文");
   assert.equal(visible(render("semi_enclosure", "Bao quanh một phần", "辶 + 文")), "Bao quanh một phần · 辶 + 文");
+});
+
+const relation = (key, type, word, pinyin, zh, vi, family = "vocabulary") => ({
+  relation_key: key, relation_type: type, relation_note: { canonical_zh: zh, localizations: { vi, en: `en ${vi}` } },
+  target_ref: { resolution_state: "pending", target_descriptor: { family, lookup_text: word, pinyin } },
+});
+
+test("phrases with a note stand in their reading's tab, and one note on several phrases makes one row", () => {
+  const draft = hao();
+  draft.relations.push(
+    relation("p.1", "lexical_participation", "甲好", "jiǎ hǎo", "甲好、乙好：说明一", "甲好、乙好: Lời giải thích một"),
+    relation("p.2", "lexical_participation", "乙好", "yǐ hǎo", "甲好、乙好：说明一", "甲好、乙好: Lời giải thích một"),
+    relation("p.3", "lexical_participation", "好丙", "hào bǐng", "说明二：其余", "Lời giải thích hai: phần còn lại"),
+    relation("p.4", "lexical_participation", "丁好", "", "说明三", "Lời giải thích ba"),
+  );
+  const [three, four] = draft.character.reading_contexts;
+  for (const [reading, keys] of [[three, ["p.1", "p.2"]], [four, ["p.3"]]]) {
+    reading.representative_vocabulary = { state: "present", items: [...reading.representative_vocabulary?.items ?? [], ...keys] };
+  }
+  const html = render(draft);
+  const phrases = tables(html, "Cụm từ hoặc ví dụ");
+  assert.equal(phrases.length, 3);
+  assert.match(phrases[0], /甲好 jiǎ hǎo乙好 yǐ hǎoLời giải thích một$/u);
+  assert.match(phrases[1], /好丙 hào bǐngLời giải thích hai: phần còn lại$/u);
+  assert.match(phrases[2], /丁好Lời giải thích ba$/u);
+  assert.equal(plain(html).split("Lời giải thích một").length, 2);
+});
+
+test("a character without representative words still shows its phrases", () => {
+  const draft = hao();
+  draft.relations = [relation("p.1", "lexical_participation", "甲好", "jiǎ hǎo", "说明一", "Lời giải thích một")];
+  assert.match(plain(render(draft)), /Từ tiêu biểu.*甲好 jiǎ hǎo.*Lời giải thích một/su);
+});
+
+test("related characters are shown before their own page exists, unless a related text was written", () => {
+  const draft = hao();
+  delete draft.draft_presentation;
+  draft.relations.push(
+    relation("f.1", "character_family_membership", "孖", "mā", "说明甲", "Chữ cùng họ", "character"),
+    relation("f.2", "phonetic_series_membership", "孜", "zī", "说明乙", "Chữ cùng thanh phù", "character"),
+    relation("f.3", "form_correspondence", "孑", "jié", "说明丙", "Ghi chú kỹ thuật", "character"),
+  );
+  const html = plain(render(draft));
+  assert.match(html, /Các chữ Hán liên quan.*孖 mā.*Chữ cùng họ.*孜 zī.*Chữ cùng thanh phù/su);
+  assert.doesNotMatch(html, /Ghi chú kỹ thuật/u);
+  draft.draft_presentation = { related_markdown: { vi: "Bảng chữ liên quan đã soạn." } };
+  const authored = plain(render(draft));
+  assert.match(authored, /Bảng chữ liên quan đã soạn/u);
+  assert.doesNotMatch(authored, /Chữ cùng họ/u);
+});
+
+// Every authored text of a lesson has to be on the page, in each language.
+test("no authored text of the example lessons is missing from the page", () => {
+  const bare = value => value.replace(/<[^>]+>/gu, "").replace(/&#x27;/gu, "'").replace(/&quot;/gu, "\"").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">")
+    .replace(/&amp;/gu, "&").replace(/\[([^\]]*)\]\([^)]*\)/gu, "$1").replace(/[*`#|>\s]/gu, "");
+  for (const name of ["hao-demo", "qing-demo", "dong-v6"]) {
+    const draft = JSON.parse(readFileSync(resolve(folder, `${name}.character-v2.fixture.json`), "utf8"));
+    for (const [locale, address] of [["zh", "uiLang=vi&knowledgeLang=zh"], ["vi", "uiLang=vi"], ["en", "uiLang=en"]]) {
+      query = address;
+      const page = bare(render(draft));
+      const missing = [];
+      const visit = (value, path) => {
+        if (Array.isArray(value)) return value.forEach((item, index) => visit(item, `${path}/${index}`));
+        if (!value || typeof value !== "object") return;
+        for (const [key, entry] of Object.entries(value)) {
+          if (typeof entry !== "string") { visit(entry, `${path}/${key}`); continue; }
+          if (key !== (locale === "zh" ? "canonical_zh" : locale)) continue;
+          for (const line of entry.split("\n")) if (!/^[\s|:-]*$/u.test(line)) {
+            for (const cell of line.split("|").map(item => bare(item.replace(/^\s*(?:[-*]|\d+\.)\s+/u, "")))) {
+              if (cell && !page.includes(cell)) missing.push(`${path}: ${cell}`);
+            }
+          }
+        }
+      };
+      visit(draft.character, "character");
+      visit(draft.relations, "relations");
+      assert.deepEqual(missing, [], `${name} ${locale}`);
+    }
+  }
+  query = "uiLang=vi";
 });

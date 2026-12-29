@@ -8,7 +8,7 @@ import { CharacterMarkdown, CharacterMarkdownInline, characterLearnerReviewSecti
 import { parseVocabularyRichTextBlocks } from "@/lib/vocabularyRichTextBlocks";
 import {
   ComponentCards, ConfusableTable, confusableLines, FormulaCard, GuidanceLists, HistoricalForms, MeaningDiagram, MeaningOverview, ReadingOverview,
-  StrokeTable, WordTable, GF0023_STROKES, gf0023StrokeOrder, gf0023StrokeRows, representativeWords, type VocabularyLinks,
+  StrokeTable, WordTable, GF0023_STROKES, gf0023StrokeOrder, gf0023StrokeRows, phraseRows, pinyinOf, representativeWords, wordOf, type VocabularyLinks,
 } from "./CharacterPresentation";
 import type { CharacterOverview, OverviewLocale } from "./characterOverview";
 import { readingComparison, readingGroups } from "./readingGroups";
@@ -36,6 +36,8 @@ const deepNames: Record<string, Record<OverviewLocale, string>> = {
   classical_reference_notes: { vi:"Ghi chú cổ văn", zh:"典籍说明", en:"Classical references" },
   alternative_analyses: { vi:"Cách phân tích khác", zh:"不同解释", en:"Other analyses" },
 };
+
+const FAMILY_RELATIONS = new Set(["character_family_membership", "phonetic_series_membership"]);
 
 // The fixed order of part III: these follow the representative words, then related characters, then any other notes.
 const historyKeys = ["historical_forms", "original_meaning", "semantic_development", "historical_readings"];
@@ -187,6 +189,7 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
 
   const titles = partHeadings[labelLocale];
   const words = representativeWords(relations, locale);
+  const phrases = phraseRows(relations, locale);
   const shownComponents = components.filter(component => string(component.glyph));
   // Reading orientations with words go to the meaning table; the rest stay paragraphs under their reading.
   const readingNotes = currentReadings.flatMap(reading => string(reading.pinyin) ? [{
@@ -199,10 +202,15 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     ? selectedForm.strokeCount - radicalPart.stroke_count : null;
   const relatedMarkdown = string(object(presentation.related_markdown)[locale]);
   const related = relatedMarkdown ? [] : relations.flatMap((relation, index) => {
-    if (object(relation.target_ref).resolution_state !== "resolved"
-      || relation.contrast || relation.relation_type === "representative_vocabulary") return [];
+    const type = string(relation.relation_type);
+    // Related characters are worth reading before their own page exists; other unlinked relations are editor data.
+    if ((object(relation.target_ref).resolution_state !== "resolved" && !FAMILY_RELATIONS.has(type))
+      || relation.contrast || type === "representative_vocabulary" || type === "lexical_participation") return [];
     const note = localized(relation.relation_note, locale);
-    return note ? [<CharacterMarkdown key={index} markdown={note} />] : [];
+    const name = FAMILY_RELATIONS.has(type) ? wordOf(relation) : "";
+    const reading = pinyinOf(relation);
+    return note ? [<div key={index}>{name && <p><b lang="zh">{name}</b>{reading && <> <span className="character-pinyin">{reading}</span></>}</p>}
+      <CharacterMarkdown markdown={note} /></div>] : [];
   });
 
   const sections: CharacterLessonSection[] = [{
@@ -282,8 +290,8 @@ export default function CharacterDraftLesson({ draft, overview, characterCatalog
     id: "construction", label: `II. ${titles.structure}`, content: <NumberedBlocks blocks={structureBlocks} lang={labelLocale} />,
   });
   const moreBlocks: NumberedBlock[] = [];
-  if (words.length) moreBlocks.push({
-    title: titles.words, content: heading => <WordTable heading={heading} words={words} groups={readingSets} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
+  if (words.length || phrases.length) moreBlocks.push({
+    title: titles.words, content: heading => <WordTable heading={heading} words={words} phrases={phrases} groups={readingSets} locale={locale} labels={labelLocale} links={vocabularyLinks} />,
   });
   moreBlocks.push(...deepBlocks(historyKeys));
   if (relatedMarkdown || related.length) moreBlocks.push({
