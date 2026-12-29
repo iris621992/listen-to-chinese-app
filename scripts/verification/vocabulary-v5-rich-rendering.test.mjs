@@ -23,6 +23,7 @@ async function compile(sourcePath, resolve) {
   return module.exports;
 }
 const exampleTurnsModule = await compile("lib/exampleTurns.ts", () => { throw Error("pure helper must not import"); });
+const mistakeMarkModule = await compile("lib/vocabularyMistakeMark.ts", () => { throw Error("pure helper must not import"); });
 const classifierNoteModule = await compile("lib/classifierNote.ts", () => { throw Error("pure helper must not import"); });
 async function getRendering() {
   const parser = await compile("lib/vocabularyRichTextBlocks.ts", () => { throw Error("pure parser must not import"); });
@@ -139,6 +140,7 @@ test("different vocabulary pairs, counts and ZH/VI/EN locales render paired exam
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -208,6 +210,7 @@ test("approved Knowledge PR #124 uses common differences/examples sections witho
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -311,6 +314,7 @@ test("sections render full-width ordered copy with common ground, examples and c
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
     return require(name);
   });
   const empty={publicId:"ri",usage:null,usageNote:"",fullExplanation:"",
@@ -393,6 +397,7 @@ test("words with their own published page are links; the others stay plain text"
         VocabularyRichInline:({text})=>React.createElement("span",null,text)};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
     return require(name);
   });
   const render=wordLinks=>renderToStaticMarkup(React.createElement(support.default,{
@@ -414,6 +419,7 @@ test("dialogue examples show each speaker's pinyin and translation under that sp
       return {__esModule:true,default:({text})=>text,VocabularyRichInline:({text})=>text};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
     return require(name);
   });
   const example={publicId:"e",chineseText:"A：谢谢你！\nB：不客气。",pinyinText:"Xièxie nǐ!\nBú kèqi.",
@@ -459,6 +465,7 @@ test("measure words show pinyin beside the Chinese and keep authored line breaks
     if(name==="./VocabularyRichText") return {__esModule:true,default:RichText,VocabularyRichInline:Inline};
     if(name==="@/lib/exampleTurns") return exampleTurnsModule;
     if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
     return require(name);
   });
   const html=renderToStaticMarkup(React.createElement(support.default,{sourceExpression:"菜",labels:{classifiers:"Lượng từ"},
@@ -468,4 +475,46 @@ test("measure words show pinyin beside the Chinese and keep authored line breaks
       classifiers:[{publicId:"c",expression:"道",learnerNote:"dào · Đếm từng món.\nVí dụ: 三道菜"}]}}));
   assert.match(html,/<strong[^>]*>道<\/strong><span[^>]*>dào<\/span>/);
   assert.match(html,/Đếm từng món\.<br\/>Ví dụ: 三道菜/);
+});
+
+test("a sentence marked △ shows its mark after the right sentence, and ✕ keeps the wrong sentence first", async () => {
+  const React=require("react");
+  const {RichText,Inline}=await getRendering();
+  const support=await compile("app/knowledge/vocabulary/[publicId]/VocabularyRichSupport.tsx",name=>{
+    if(name.endsWith("VocabularyRichSupport.module.css"))
+      return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
+    if(name==="./VocabularyRichText") return {__esModule:true,default:RichText,VocabularyRichInline:Inline};
+    if(name==="@/lib/exampleTurns") return exampleTurnsModule;
+    if(name==="@/lib/classifierNote") return classifierNoteModule;
+    if(name==="@/lib/vocabularyMistakeMark") return mistakeMarkModule;
+    return require(name);
+  });
+  const render=incorrectExpression=>renderToStaticMarkup(React.createElement(support.default,{sourceExpression:"词",
+    labels:{commonMistakes:"Lỗi thường gặp"},
+    item:{publicId:"ri",usage:null,usageNote:"",fullExplanation:"",usageContext:"",socialContext:"",pragmaticExplanation:"",
+      translationEquivalents:[],collocations:[],classifiers:[],constructions:[],examples:[],lexicalRelations:[],relatedWords:[],
+      memoryTip:"",knowledgeLinks:[],practiceLinks:[],quickDistinctions:[],
+      commonMistakes:[{publicId:"m",incorrectExpression,correctExpression:"这是对的句子。",
+        learnerExplanation:"**Tiêu đề lỗi**\n\nCâu đầu đúng.\n\nCâu sau khác ý."}]}}));
+
+  const possible=render("△ 这是别的句子。");
+  assert.ok(possible.indexOf("✓ 这是对的句子。")<possible.indexOf("△ 这是别的句子。"));
+  assert.ok(possible.indexOf("✓")>=0);
+  assert.equal(possible.split("△ ").length,2,"the mark is printed once");
+  assert.doesNotMatch(possible,/✕/);
+  assert.match(possible,/data-mistake-mark="possible"/);
+  // The title and each authored paragraph stay separate.
+  assert.match(possible,/<p[^>]*><strong>Tiêu đề lỗi<\/strong><\/p><p[^>]*>Câu đầu đúng\.<\/p><p[^>]*>Câu sau khác ý\.<\/p>/);
+
+  const wrong=render("这是错的句子。");
+  const [first,second]=[wrong.indexOf("✕ 这是错的句子。"),wrong.indexOf("✓ 这是对的句子。")];
+  assert.ok(first>=0&&first<second);
+  assert.doesNotMatch(wrong,/△/);
+});
+
+test("the pronunciation note renders authored emphasis, also for a word with one reading", async () => {
+  const view=await read("app/knowledge/vocabulary/[publicId]/VocabularyDetailView.tsx");
+  assert.match(view,/!hasReadingNavigation && primaryPronunciation\?\.usage\?\.context/u);
+  assert.match(view,/<LearnerInline text=\{primaryPronunciation\.usage\.context\} \/>/u);
+  assert.match(view,/<small><LearnerInline text=\{pronunciation\.usage\.context\} \/><\/small>/u);
 });

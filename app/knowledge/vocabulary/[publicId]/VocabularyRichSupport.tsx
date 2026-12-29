@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useState } from "react";
+import { splitMistakeMark } from "@/lib/vocabularyMistakeMark";
 import VocabularyRichText, { VocabularyRichInline } from "./VocabularyRichText";
 import type {
   VocabularyExample,
@@ -654,23 +655,30 @@ export default function VocabularyRichSupport({ item, sourceExpression, wordLink
         <section className={styles.mistakeBlock} data-vocabulary-module="common-mistakes">
           <h4>{labels.commonMistakes}</h4>
           <div className={styles.mistakeList}>
-            {item.commonMistakes.map((mistake) => (
-              <article key={mistake.publicId} className={styles.mistakeItem}>
-                <div className={styles.mistakeContrast}>
-                  {mistake.incorrectExpression ? (
-                    <span>
-                      <CompactExample kind="mistake" prefix="✕ " expression={mistake.incorrectExpression} pinyin={mistake.incorrectPinyin} translation={mistake.incorrectTranslation} />
-                    </span>
+            {item.commonMistakes.map((mistake) => {
+              const marked = mistake.incorrectExpression ? splitMistakeMark(mistake.incorrectExpression) : null;
+              const incorrect = marked ? (
+                <span key="incorrect" data-mistake-mark={marked.mark === "△" ? "possible" : undefined}>
+                  <CompactExample kind="mistake" prefix={`${marked.mark} `} expression={marked.expression} pinyin={mistake.incorrectPinyin} translation={mistake.incorrectTranslation} />
+                </span>
+              ) : null;
+              const correct = mistake.correctExpression ? (
+                <strong key="correct">
+                  <CompactExample kind="mistake" prefix="✓ " expression={mistake.correctExpression} pinyin={mistake.correctPinyin} translation={mistake.correctTranslation} />
+                </strong>
+              ) : null;
+              return (
+                <article key={mistake.publicId} className={styles.mistakeItem}>
+                  <div className={styles.mistakeContrast}>
+                    {/* Approved copies print ✕ before ✓, but ✓ before △. Explanations say "the first sentence". */}
+                    {marked?.mark === "△" ? [correct, incorrect] : [incorrect, correct]}
+                  </div>
+                  {mistake.learnerExplanation ? (
+                    <LearnerProse text={mistake.learnerExplanation} keyPrefix={`${mistake.publicId}-explanation`} />
                   ) : null}
-                  {mistake.correctExpression ? (
-                    <strong>
-                      <CompactExample kind="mistake" prefix="✓ " expression={mistake.correctExpression} pinyin={mistake.correctPinyin} translation={mistake.correctTranslation} />
-                    </strong>
-                  ) : null}
-                </div>
-                {mistake.learnerExplanation ? <p><LearnerInline text={mistake.learnerExplanation} /></p> : null}
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
       ) : null}

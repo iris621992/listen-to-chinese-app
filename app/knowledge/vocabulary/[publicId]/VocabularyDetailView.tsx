@@ -287,6 +287,13 @@ export default function VocabularyDetailView({
                 </div>
               ) : null}
 
+              {/* With several readings each note sits beside its own reading below. */}
+              {!hasReadingNavigation && primaryPronunciation?.usage?.context ? (
+                <p className={styles.pronunciationNote} data-vocabulary-pronunciation-note="true">
+                  <LearnerInline text={primaryPronunciation.usage.context} />
+                </p>
+              ) : null}
+
               {hasReadingNavigation ? (
                 <div className={styles.readingSelector} role="group" aria-label={labels.readings}>
                   {detail.pronunciations.map((pronunciation) => (
@@ -388,7 +395,7 @@ export default function VocabularyDetailView({
                             </small>
                           ))}
                           {pronunciation.usage?.context ? (
-                            <small>{pronunciation.usage.context}</small>
+                            <small><LearnerInline text={pronunciation.usage.context} /></small>
                           ) : null}
                         </div>
                       ) : null}
