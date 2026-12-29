@@ -210,6 +210,7 @@ function parseContrastExample(
         sourceTranslation: stringValue(row.source_translation),
         targetTranslation: stringValue(row.target_translation),
         contentLocale: stringValue(row.content_locale),
+        ...(stringValue(row.text_before) ? { textBefore: stringValue(row.text_before)! } : {}),
       }
     : null;
 }
@@ -353,6 +354,7 @@ type DraftReadingExtensions = {
   pragmaticExplanation: string | null;
   constructions: VocabularyConstruction[];
   quickDistinctions: VocabularyQuickDistinction[];
+  commonMistakesNote: string | null;
   commonMistakes: VocabularyCommonMistake[];
   knowledgeLinks: VocabularyKnowledgeLink[];
   practiceLinks: VocabularyPracticeLink[];
@@ -368,6 +370,7 @@ const emptyDraftReadingExtensions = (): DraftReadingExtensions => ({
   pragmaticExplanation: null,
   constructions: [],
   quickDistinctions: [],
+  commonMistakesNote: null,
   commonMistakes: [],
   knowledgeLinks: [],
   practiceLinks: [],
@@ -407,6 +410,7 @@ function parseDraftReadingExtensions(
         `preview-distinction-extension:${itemIndex}:${index}`,
       ))
       .filter((item): item is VocabularyQuickDistinction => item !== null),
+    commonMistakesNote: stringValue(row.common_mistakes_note),
     commonMistakes: asArray(row.common_mistakes)
       .map((item, index) => parseCommonMistake(
         item,
@@ -538,6 +542,7 @@ function parseReadingItem(
     examples,
     constructions: extensions.constructions,
     quickDistinctions,
+    ...(extensions.commonMistakesNote ? { commonMistakesNote: extensions.commonMistakesNote } : {}),
     commonMistakes: extensions.commonMistakes,
     knowledgeLinks: extensions.knowledgeLinks,
     practiceLinks: extensions.practiceLinks,

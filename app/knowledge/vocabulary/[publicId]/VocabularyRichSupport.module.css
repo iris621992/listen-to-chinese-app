@@ -713,6 +713,14 @@
   background: #f9f8f3;
   color: #304d34;
 }
+.comparisonRow > .comparisonTextBefore {
+  grid-column: 1 / -1;
+  background: #edf4f8;
+  color: #345a70;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.mistakeNote { margin: 0 0 12px; }
 .comparisonClosingNote {
   margin: 12px 0 0;
   padding: 10px 12px;

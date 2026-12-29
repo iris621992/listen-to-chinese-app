@@ -236,33 +236,51 @@ function StructuredComparison({
     </div>
   );
 
+  // A remark stays where the approved copy prints it: a full-width row just before its example.
+  const remarkRow = (key: string, text: string) => (
+    <div className={styles.comparisonRow} role="row" key={key} data-comparison-text-before="true">
+      <div role="cell" aria-colspan={hasRows ? 3 : 2} className={styles.comparisonTextBefore}><ComparisonInline text={text} /></div>
+    </div>
+  );
   const contrastRows = contrast.map((example, index) => (
-    <div className={styles.comparisonRow} role="row" key={`contrast-${index}`} data-comparison-contrast-examples="true">
-      {hasRows ? (
-        <div className={styles.comparisonRowLabel} role="rowheader">
-          <strong>{contrast.length > 1 ? `${copy.examples} ${index + 1}` : copy.examples}</strong>
-        </div>
-      ) : null}
-      {exampleCell("source", example.sourceExpression, example.sourcePinyin, example.sourceTranslation)}
-      {exampleCell("target", example.targetExpression, example.targetPinyin, example.targetTranslation)}
-    </div>
-  ));
-  const contextRow = distinction.contextExamples.length > 0 ? (
-    <div className={styles.comparisonRow} role="row" data-comparison-context-examples="true">
-      {hasRows ? (
-        <div className={styles.comparisonRowLabel} role="rowheader">
-          <strong>{contrast.length > 0 ? copy.moreExamples : copy.examples}</strong>
-        </div>
-      ) : null}
-      <div role="cell" aria-colspan={2} className={styles.comparisonContextExamples}>
-        {distinction.contextExamples.map((example, index) => (
-          <div key={index} className={styles.comparisonCellExamples}>
-            <CompactExample expression={example.chinese} pinyin={example.pinyin} translation={example.translation} />
+    <Fragment key={`contrast-${index}`}>
+      {example.textBefore ? remarkRow("before", example.textBefore) : null}
+      <div className={styles.comparisonRow} role="row" data-comparison-contrast-examples="true">
+        {hasRows ? (
+          <div className={styles.comparisonRowLabel} role="rowheader">
+            <strong>{contrast.length > 1 ? `${copy.examples} ${index + 1}` : copy.examples}</strong>
           </div>
-        ))}
+        ) : null}
+        {exampleCell("source", example.sourceExpression, example.sourcePinyin, example.sourceTranslation)}
+        {exampleCell("target", example.targetExpression, example.targetPinyin, example.targetTranslation)}
       </div>
-    </div>
-  ) : null;
+    </Fragment>
+  ));
+  // Single sentences share one row, until a remark opens the next one.
+  const contextGroups = distinction.contextExamples.reduce<VocabularyQuickDistinction["contextExamples"][]>((groups, example) => {
+    if (!groups.length || example.textBefore) groups.push([]);
+    groups[groups.length - 1].push(example);
+    return groups;
+  }, []);
+  const contextRows = contextGroups.map((examples, groupIndex) => (
+    <Fragment key={`context-${groupIndex}`}>
+      {examples[0].textBefore ? remarkRow("before", examples[0].textBefore) : null}
+      <div className={styles.comparisonRow} role="row" data-comparison-context-examples="true">
+        {hasRows ? (
+          <div className={styles.comparisonRowLabel} role="rowheader">
+            <strong>{contrast.length > 0 || groupIndex > 0 ? copy.moreExamples : copy.examples}</strong>
+          </div>
+        ) : null}
+        <div role="cell" aria-colspan={2} className={styles.comparisonContextExamples}>
+          {examples.map((example, index) => (
+            <div key={index} className={styles.comparisonCellExamples}>
+              <CompactExample expression={example.chinese} pinyin={example.pinyin} translation={example.translation} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Fragment>
+  ));
 
   return (
     <details className={`${styles.structuredDistinction} ${styles.v5StructuredComparison}`} open>
@@ -314,7 +332,7 @@ function StructuredComparison({
           {hasExamples ? (
             <div role="rowgroup" data-comparison-section="examples">
               {contrastRows}
-              {contextRow}
+              {contextRows}
             </div>
           ) : null}
         </div>
@@ -333,7 +351,7 @@ function StructuredComparison({
               </div>
             ) : null}
             {contrastRows}
-            {contextRow}
+            {contextRows}
           </div>
         </section>
       ) : null}
@@ -654,6 +672,11 @@ export default function VocabularyRichSupport({ item, sourceExpression, wordLink
       {item.commonMistakes.length > 0 ? (
         <section className={styles.mistakeBlock} data-vocabulary-module="common-mistakes">
           <h4>{labels.commonMistakes}</h4>
+          {item.commonMistakesNote ? (
+            <div className={styles.mistakeNote} data-common-mistakes-note="true">
+              <LearnerProse text={item.commonMistakesNote} keyPrefix={`${item.publicId}-mistakes-note`} />
+            </div>
+          ) : null}
           <div className={styles.mistakeList}>
             {item.commonMistakes.map((mistake) => {
               const marked = mistake.incorrectExpression ? splitMistakeMark(mistake.incorrectExpression) : null;

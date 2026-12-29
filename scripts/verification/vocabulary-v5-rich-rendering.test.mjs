@@ -94,7 +94,7 @@ test("Vocabulary notes and comparisons use one safe renderer without losing publ
   assert.match(rich,/VocabularyRichText text=\{text\}/);
   assert.match(rich,/VocabularyRichInline text=\{text\}/);
   assert.match(rich,/distinction\.comparisonRows\.map/);
-  assert.match(rich,/distinction\.contextExamples\.map/);
+  assert.match(rich,/distinction\.contextExamples\.reduce/);
   assert.match(rich,/distinction\.closingNote/);
   assert.match(preview,/YUNCHINESE_VOCABULARY_V5_RICH_RENDERING_V1/);
 });
