@@ -109,6 +109,8 @@ export type VocabularyQuickDistinctionContrastExample = {
   sourceTranslation: string | null;
   targetTranslation: string | null;
   contentLocale: string | null;
+  // What the approved copy prints just before this example. Absent on older entries.
+  textBefore?: string;
 };
 
 
@@ -154,6 +156,7 @@ export type VocabularyComparisonContextExample = {
   pinyin: string;
   translation: string | null;
   contentLocale: string;
+  textBefore?: string;
 };
 
 export function parseVocabularyComparisonRows(value: unknown, locale: string | null): VocabularyComparisonRow[] {
@@ -182,7 +185,8 @@ export function parseVocabularyContextExamples(value: unknown, locale: string | 
     const loc = locs && locale ? asObject(locs[locale]) : null;
     const translation = loc ? stringValue(loc.translation) : null;
     if (!chinese || !pinyin || (locale !== "zh" && !translation)) return [];
-    return [{ chinese, pinyin, translation, contentLocale: locale ?? "zh" }];
+    const textBefore = loc ? stringValue(loc.text_before) : null;
+    return [{ chinese, pinyin, translation, contentLocale: locale ?? "zh", ...(textBefore ? { textBefore } : {}) }];
   });
 }
 
@@ -268,6 +272,8 @@ export type VocabularyReadingItem = {
   examples: VocabularyExample[];
   constructions: VocabularyConstruction[];
   quickDistinctions: VocabularyQuickDistinction[];
+  // Printed once before the first mistake. Absent on older entries.
+  commonMistakesNote?: string;
   commonMistakes: VocabularyCommonMistake[];
   knowledgeLinks: VocabularyKnowledgeLink[];
   practiceLinks: VocabularyPracticeLink[];
@@ -510,6 +516,7 @@ function parseQuickDistinctionContrastExample(
         sourceTranslation: stringValue(row.source_translation),
         targetTranslation: stringValue(row.target_translation),
         contentLocale: stringValue(row.content_locale),
+        ...(stringValue(row.text_before) ? { textBefore: stringValue(row.text_before)! } : {}),
       }
     : null;
 }
@@ -681,6 +688,8 @@ function parseReadingItem(value: unknown, richSupportEnabled: boolean): Vocabula
           .map((item) => parseQuickDistinction(item, publicId))
           .filter((item): item is VocabularyQuickDistinction => item !== null)
       : [],
+    ...(richSupportEnabled && stringValue(row.common_mistakes_note)
+      ? { commonMistakesNote: stringValue(row.common_mistakes_note)! } : {}),
     commonMistakes: richSupportEnabled
       ? asArray(row.common_mistakes)
           .map((item) => parseCommonMistake(item, publicId))
