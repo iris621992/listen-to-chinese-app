@@ -39,7 +39,7 @@ const APPROVED_POS_LABELS = {
   modal_particle: { zh: "语气词", vi: "Trợ từ ngữ khí", en: "Modal particle" },
   interjection: { zh: "叹词", vi: "Thán từ", en: "Interjection" },
   onomatopoeia: { zh: "拟声词", vi: "Từ tượng thanh", en: "Onomatopoeia" },
-  distinguishing_word: { zh: "区别词", vi: "Từ phân biệt", en: "Distinguishing word" },
+  distinguishing_word: { zh: "区别词", vi: "Từ phân loại", en: "Attributive word" },
   affix: { zh: "词缀（词的前缀、后缀）", vi: "Phụ tố", en: "Affix" },
 } satisfies Record<V5PosCode, PosLocaleLabels>;
 

@@ -296,6 +296,13 @@
   scroll-margin-top: 10.5rem;
 }
 
+.pronunciationNote {
+  margin: 8px 0 0;
+  color: #5e655e;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
 .readingHeading {
   display: flex;
   align-items: baseline;

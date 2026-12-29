@@ -143,7 +143,7 @@ test("Vocabulary POS/category label compatibility: approved codes render in both
     ["modal_particle", "语气词", "Trợ từ ngữ khí", "Modal particle"],
     ["interjection", "叹词", "Thán từ", "Interjection"],
     ["onomatopoeia", "拟声词", "Từ tượng thanh", "Onomatopoeia"],
-    ["distinguishing_word", "区别词", "Từ phân biệt", "Distinguishing word"],
+    ["distinguishing_word", "区别词", "Từ phân loại", "Attributive word"],
     ["affix", "词缀（词的前缀、后缀）", "Phụ tố", "Affix"],
   ];
   assert.deepEqual(Array.from(VOCABULARY_V5_APPROVED_POS_CODES), required.map(([code]) => code),
