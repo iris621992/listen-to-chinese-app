@@ -142,7 +142,7 @@ export function StrokeTable({ code, strokeRows, locale, labels = locale }: { cod
 
 const copy2 = {
   vi: { character: "Chữ", feature: "Điểm phân biệt", words: "Từ ví dụ", meaning: "Ý nghĩa", representative: "Từ tiêu biểu", gloss: "Nghĩa khái quát", byReading: "Ý nghĩa theo từng âm", center: "Nghĩa trung tâm", memory: "Sơ đồ chỉ để dễ nhớ, không phải trình tự lịch sử.", chronology: "Sơ đồ theo trình tự lịch sử có chứng cứ.", phrase: "Cụm từ hoặc ví dụ", formula: "Công thức cấu tạo" },
-  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义方向", representative: "代表词语", gloss: "简明说明", byReading: "各读音的意义", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", phrase: "组合或用例", formula: "构形公式" },
+  zh: { character: "字", feature: "区别", words: "例词", meaning: "意义类别", representative: "代表词语", gloss: "简明说明", byReading: "各读音的意义", center: "核心义", memory: "此图仅为帮助记忆，并非历史顺序。", chronology: "此图依据可考的历史顺序。", phrase: "组合或用例", formula: "构形公式" },
   en: { character: "Character", feature: "How to tell apart", words: "Example words", meaning: "What it conveys", representative: "Representative words", gloss: "Brief meaning", byReading: "Meanings by Reading", center: "Core meaning", memory: "A memory aid only, not a historical order.", chronology: "Follows a documented historical order.", phrase: "Phrases and uses", formula: "Formula" },
 };
 
