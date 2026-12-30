@@ -1,10 +1,11 @@
 type Item = Record<string, unknown>;
 
 // canonical_zh is read because it is present in every display language.
-// The bold line that opens an item, when text follows it: "**战国文字**\n\n…" gives "战国文字".
+// The bold line that opens an item: "**战国文字**\n\n…" gives "战国文字"; alone tells that no text follows it.
 function stageHeading(item: Item) {
   const body = typeof item.canonical_zh === "string" ? item.canonical_zh.trim() : "";
-  return /^\*\*([^*\n]+)\*\*[ \t]*\n\s*\S/u.exec(body)?.[1].trim() ?? "";
+  const line = /^\*\*([^*\n]+)\*\*[ \t]*(?:\n|$)/u.exec(body);
+  return { heading: line?.[1].trim() ?? "", alone: line?.[0].length === body.length };
 }
 
 // A heading names a script or a period when, without its brackets and book titles, it is a short name ending the way
@@ -18,10 +19,10 @@ function namesScript(heading: string) {
 }
 
 // Which historical_forms items are stages of the sequence; the others are ordinary paragraphs.
-// Scripts outside the registered roles arrive without historical_form_role and are known by their heading. An item
+// A script without historical_form_role is known by its heading, when text follows it. An item
 // with a role but no heading, among stages that have one, is a remark about that script, not a stage.
 export function historicalStages(items: Item[]): boolean[] {
-  const parts = items.map(item => ({ role: Boolean(item.historical_form_role), heading: stageHeading(item), picture: Boolean(item.glyph_image) }));
+  const parts = items.map(item => ({ role: Boolean(item.historical_form_role), ...stageHeading(item), picture: Boolean(item.glyph_image) }));
   const headed = parts.some(part => part.role && part.heading);
-  return parts.map(part => part.role ? !headed || Boolean(part.heading) || part.picture : namesScript(part.heading));
+  return parts.map(part => part.role ? !headed || Boolean(part.heading) || part.picture : !part.alone && namesScript(part.heading));
 }

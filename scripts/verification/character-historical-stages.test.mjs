@@ -70,6 +70,10 @@ test("机: a headed note about the word, or a heading on its own, is not a stage
   for (const name of ["从學到学", "字形演变", "补充说明", "为什么不同？", "参考书", "古书", "原文"]) assert.deepEqual(historicalStages([headed(name)]), [false], name);
 });
 
+test("a script entered as role other is a stage, with or without text below its name", () => {
+  assert.deepEqual(historicalStages([headed("女书", "other"), item("**楷书**", "regular"), item("女书的说明。", "other")]), [true, true, false]);
+});
+
 test("roles still decide when no stage has a heading, and a lone stage stays a paragraph", () => {
   assert.deepEqual(historicalStages([item("水与青", "seal"), item("笔画化", "clerical")]), [true, true]);
   assert.deepEqual(layout([item("明代《字汇》收录了懂。", "variant")]).stages, []);
