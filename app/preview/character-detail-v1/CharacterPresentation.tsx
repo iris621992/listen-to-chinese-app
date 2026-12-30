@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import CharacterGlyphArt from "./CharacterGlyphArt";
+import { historicalStages } from "./historicalStage";
 import { regularStageGlyph } from "./regularStageGlyph";
 import { CharacterMarkdown, CharacterMarkdownInline } from "./CharacterLearnerReview";
 import type { OverviewLocale } from "./characterOverview";
@@ -476,7 +477,7 @@ export function WordTable({ heading, words, phrases = [], groups = [], locale, l
   </>;
 }
 
-// Stages in the order they were authored; items without a form role are ordinary paragraphs.
+// Stages in the order they were authored. Paragraphs authored before the first stage stay above the row, the rest go below it.
 // A stage picture (Extension v2.1 historical_form_images, CHAR-L4-043) is the archived copy kept in the package (a
 // data: image of a registered type, at most 32 KB), or, for older packages, a file on a registered image host.
 const STAGE_IMAGE_HOSTS = ["upload.wikimedia.org", "xiaoxue.iis.sinica.edu.tw"];
@@ -510,18 +511,22 @@ function stageImage(value: unknown, locale: OverviewLocale): StageImage | null {
 export function HistoricalForms({ items, locale, labels = locale, glyph = "", forms = [] }: {
   items: Row[]; locale: OverviewLocale; labels?: OverviewLocale; glyph?: string; forms?: { glyph: string; scripts: string[] }[];
 }) {
-  const entries = items.map(item => {
+  const isStage = historicalStages(items);
+  const entries = items.map((item, index) => {
     const role = string(item.historical_form_role);
-    return { body: text(item, locale), stage: Boolean(role), image: role ? stageImage(item.glyph_image, locale) : null,
+    return { body: text(item, locale), stage: isStage[index], image: role ? stageImage(item.glyph_image, locale) : null,
       glyph: role === "regular" ? regularStageGlyph(item, forms, glyph) : "" };
   }).filter(entry => entry.body);
   const stages = entries.filter(entry => entry.stage);
   const asStages = stages.length > 1;
+  const rowAt = asStages ? entries.findIndex(entry => entry.stage) : entries.length;
+  const paragraphs = (part: typeof entries) => part.filter(entry => !asStages || !entry.stage)
+    .map((entry, index) => <CharacterMarkdown key={index} markdown={entry.body} />);
   const pictured = asStages && stages.some(entry => entry.image);
   const credited = stages.flatMap(entry => entry.image ? [entry.image] : []);
   const ui = stageCopy[labels];
   return <>
-    {entries.filter(entry => !asStages || !entry.stage).map((entry, index) => <CharacterMarkdown key={index} markdown={entry.body} />)}
+    {paragraphs(entries.slice(0, rowAt))}
     {asStages && <ol className={styles.stages}>{stages.map((entry, index) => <li key={index}>
       {pictured && <span className={styles.stagePicture} aria-hidden={entry.image ? undefined : true}>
         {entry.image
@@ -536,6 +541,7 @@ export function HistoricalForms({ items, locale, labels = locale, glyph = "", fo
         {` (${[image.credit, image.license === "PD" ? ui.PD : image.license].filter(Boolean).join(", ")})`}
       </span>)}
     </p>}
+    {paragraphs(entries.slice(rowAt))}
   </>;
 }
 
