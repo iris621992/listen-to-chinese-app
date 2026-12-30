@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
 import { writingDataUrl } from "@/app/knowledge/vocabulary/[publicId]/CharacterWritingPreview";
+import { correctStrokeData } from "@/lib/strokeDataCorrections";
 import styles from "./CharacterGlyphArt.module.css";
 
 type Props = {
@@ -31,7 +32,7 @@ export default function CharacterGlyphArt({ glyph, className, as: Tag = "h1" }: 
       .then((payload) => {
         const paths = payload && Array.isArray(payload.strokes) ? payload.strokes : [];
         if (paths.length > 0 && paths.every((path: unknown) => typeof path === "string")) {
-          setStrokes({ glyph, paths });
+          setStrokes({ glyph, paths: correctStrokeData(glyph, { strokes: paths as string[] }).strokes });
         }
       })
       .catch(() => {});

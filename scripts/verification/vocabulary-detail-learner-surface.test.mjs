@@ -6,12 +6,38 @@ import ts from "typescript";
 
 const read = (path) => readFile(path, "utf8");
 
+async function strokeDataCorrections() {
+  const { outputText } = ts.transpileModule(await read("lib/strokeDataCorrections.ts"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const exports = {};
+  new Function("exports", outputText)(exports);
+  return exports;
+}
+
+test("开 starts its left-falling stroke at the first horizontal, and other data is untouched", async () => {
+  const { correctStrokeData } = await strokeDataCorrections();
+  const source = await read("lib/strokeDataCorrections.ts");
+  const upstream = source.match(/upstream: "([^"]+)"/u)[1];
+  const data = { strokes: ["a", "b", upstream, "d"], medians: [[[0, 0]], [[1, 1]], [[339, 587]], [[3, 3]]], radStrokes: [1, 2, 3] };
+  const fixed = correctStrokeData("开", data);
+  // The first horizontal's lower edge sits near y=650 above this stroke.
+  assert.ok(fixed.medians[2][0][1] > 650);
+  assert.notEqual(fixed.strokes[2], upstream);
+  assert.deepEqual([0, 1, 3].map((i) => fixed.strokes[i]), ["a", "b", "d"]);
+  assert.deepEqual(fixed.radStrokes, data.radStrokes);
+  assert.equal(correctStrokeData("研", data), data);
+  const changedUpstream = { ...data, strokes: ["a", "b", "c", "d"] };
+  assert.equal(correctStrokeData("开", changedUpstream), changedUpstream);
+});
+
 // Execute the real component with controlled hooks, pending loads, timers and sizes.
 async function writingLifecycleHarness(realRenderer = false, intrinsicGrid = false) {
   const source = await read("app/knowledge/vocabulary/[publicId]/CharacterWritingPreview.tsx");
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
+  const corrections = await strokeDataCorrections();
   const hooks = [];
   const effects = [];
   const writers = [];
@@ -116,6 +142,7 @@ async function writingLifecycleHarness(realRenderer = false, intrinsicGrid = fal
       if (name === "react") return react;
       if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "fragment" };
       if (name.endsWith(".css")) return {};
+      if (name === "@/lib/strokeDataCorrections") return corrections;
       if (name === "hanzi-writer" && actualHanziWriter) return actualHanziWriter;
       if (name === "hanzi-writer") return {
         create: (container, glyph, options) => {
