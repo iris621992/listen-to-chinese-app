@@ -26,7 +26,18 @@ test("开 starts its left-falling stroke at the first horizontal, and other data
   assert.notEqual(fixed.strokes[2], upstream);
   assert.deepEqual([0, 1, 3].map((i) => fixed.strokes[i]), ["a", "b", "d"]);
   assert.deepEqual(fixed.radStrokes, data.radStrokes);
-  assert.equal(correctStrokeData("研", data), data);
+  assert.equal(correctStrokeData("形", data), data);
+  // Every entry replaces exactly its own stroke, starting higher than upstream did.
+  const entries = [...source.matchAll(/^ {2}(\p{Script=Han}): \{\n {4}strokeIndex: (\d+),\n {4}upstream: "([^"]+)"/gmu)];
+  assert.deepEqual(entries.map(([, glyph]) => glyph), ["开", "研", "笄", "岍"]);
+  const firstY = { 开: 587, 研: 580, 笄: 409, 岍: 572 };
+  for (const [, glyph, index, outline] of entries) {
+    const strokes = Array.from({ length: 10 }, (_, i) => (i === Number(index) ? outline : `s${i}`));
+    const medians = strokes.map(() => [[0, firstY[glyph]]]);
+    const result = correctStrokeData(glyph, { strokes, medians });
+    assert.deepEqual(result.strokes.flatMap((stroke, i) => (stroke === strokes[i] ? [] : [i])), [Number(index)]);
+    assert.ok(result.medians[index][0][1] > firstY[glyph] + 30);
+  }
   const changedUpstream = { ...data, strokes: ["a", "b", "c", "d"] };
   assert.equal(correctStrokeData("开", changedUpstream), changedUpstream);
 });
