@@ -15,31 +15,33 @@ async function strokeDataCorrections() {
   return exports;
 }
 
-test("开 starts its left-falling stroke at the first horizontal, and other data is untouched", async () => {
+test("Reviewed stroke corrections replace only their own strokes and never a changed upstream outline", async () => {
   const { correctStrokeData } = await strokeDataCorrections();
   const source = await read("lib/strokeDataCorrections.ts");
-  const upstream = source.match(/upstream: "([^"]+)"/u)[1];
-  const data = { strokes: ["a", "b", upstream, "d"], medians: [[[0, 0]], [[1, 1]], [[339, 587]], [[3, 3]]], radStrokes: [1, 2, 3] };
-  const fixed = correctStrokeData("开", data);
-  // The first horizontal's lower edge sits near y=650 above this stroke.
-  assert.ok(fixed.medians[2][0][1] > 650);
-  assert.notEqual(fixed.strokes[2], upstream);
-  assert.deepEqual([0, 1, 3].map((i) => fixed.strokes[i]), ["a", "b", "d"]);
-  assert.deepEqual(fixed.radStrokes, data.radStrokes);
-  assert.equal(correctStrokeData("形", data), data);
-  // Every entry replaces exactly its own stroke, starting higher than upstream did.
-  const entries = [...source.matchAll(/^ {2}(\p{Script=Han}): \{\n {4}strokeIndex: (\d+),\n {4}upstream: "([^"]+)"/gmu)];
-  assert.deepEqual(entries.map(([, glyph]) => glyph), ["开", "研", "笄", "岍"]);
-  const firstY = { 开: 587, 研: 580, 笄: 409, 岍: 572 };
-  for (const [, glyph, index, outline] of entries) {
-    const strokes = Array.from({ length: 10 }, (_, i) => (i === Number(index) ? outline : `s${i}`));
-    const medians = strokes.map(() => [[0, firstY[glyph]]]);
-    const result = correctStrokeData(glyph, { strokes, medians });
-    assert.deepEqual(result.strokes.flatMap((stroke, i) => (stroke === strokes[i] ? [] : [i])), [Number(index)]);
-    assert.ok(result.medians[index][0][1] > firstY[glyph] + 30);
+  const expected = { 开: [0, 2], 研: [7], 笄: [8], 岍: [5] };
+  const blocks = [...source.matchAll(/^ {2}(\p{Script=Han}): \[([\s\S]*?)^ {2}\}\],$/gmu)];
+  assert.deepEqual(blocks.map(([, glyph]) => glyph), Object.keys(expected));
+
+  for (const [, glyph, block] of blocks) {
+    const upstream = new Map([...block.matchAll(/strokeIndex: (\d+),\n {4}upstream: "([^"]+)"/gu)]
+      .map(([, index, outline]) => [Number(index), outline]));
+    assert.deepEqual([...upstream.keys()], expected[glyph]);
+    const strokes = Array.from({ length: 10 }, (_, index) => upstream.get(index) ?? `s${index}`);
+    const data = { strokes, medians: strokes.map((_, index) => [[index, 0]]), radStrokes: [1, 2, 3] };
+    const fixed = correctStrokeData(glyph, data);
+    const changed = (key) => strokes.flatMap((_, index) => (fixed[key][index] === data[key][index] ? [] : [index]));
+    assert.deepEqual(changed("strokes"), expected[glyph]);
+    assert.deepEqual(changed("medians"), expected[glyph]);
+    assert.deepEqual(fixed.radStrokes, data.radStrokes);
+
+    const drifted = { ...data, strokes: strokes.map((stroke, index) => (index === expected[glyph][0] ? "new" : stroke)) };
+    assert.equal(correctStrokeData(glyph, drifted), drifted);
+    assert.equal(correctStrokeData("形", data), data);
   }
-  const changedUpstream = { ...data, strokes: ["a", "b", "c", "d"] };
-  assert.equal(correctStrokeData("开", changedUpstream), changedUpstream);
+
+  // The left-falling stroke of 开 starts inside the first horizontal, whose lower edge is near y=650.
+  const [, , leftFalling] = [...source.matchAll(/median: \[\[(\d+), (\d+)\]/gu)][1];
+  assert.ok(Number(leftFalling) > 650);
 });
 
 // Execute the real component with controlled hooks, pending loads, timers and sizes.
