@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import HanziWriter from "hanzi-writer";
+import { correctStrokeData } from "@/lib/strokeDataCorrections";
 import type { VocabularyCharacterWriting } from "@/lib/vocabularyCharacterDelivery";
 import styles from "./CharacterWritingPreview.module.css";
 
@@ -144,6 +145,7 @@ export default function CharacterWritingPreview({ glyph, writing, sourceStrokeIn
               ) {
                 throw new Error("writing-data-invalid");
               }
+              payload = correctStrokeData(glyph, payload);
               if (!active) return;
               if (!sourceStrokeIndices) {
                 onLoad(payload);

@@ -6,12 +6,51 @@ import ts from "typescript";
 
 const read = (path) => readFile(path, "utf8");
 
+async function strokeDataCorrections() {
+  const { outputText } = ts.transpileModule(await read("lib/strokeDataCorrections.ts"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const exports = {};
+  new Function("exports", outputText)(exports);
+  return exports;
+}
+
+test("Reviewed stroke corrections replace only their own strokes and never a changed upstream outline", async () => {
+  const { correctStrokeData } = await strokeDataCorrections();
+  const source = await read("lib/strokeDataCorrections.ts");
+  const expected = { 开: [0, 2], 研: [7], 笄: [8], 岍: [5] };
+  const blocks = [...source.matchAll(/^ {2}(\p{Script=Han}): \[([\s\S]*?)^ {2}\}\],$/gmu)];
+  assert.deepEqual(blocks.map(([, glyph]) => glyph), Object.keys(expected));
+
+  for (const [, glyph, block] of blocks) {
+    const upstream = new Map([...block.matchAll(/strokeIndex: (\d+),\n {4}upstream: "([^"]+)"/gu)]
+      .map(([, index, outline]) => [Number(index), outline]));
+    assert.deepEqual([...upstream.keys()], expected[glyph]);
+    const strokes = Array.from({ length: 10 }, (_, index) => upstream.get(index) ?? `s${index}`);
+    const data = { strokes, medians: strokes.map((_, index) => [[index, 0]]), radStrokes: [1, 2, 3] };
+    const fixed = correctStrokeData(glyph, data);
+    const changed = (key) => strokes.flatMap((_, index) => (fixed[key][index] === data[key][index] ? [] : [index]));
+    assert.deepEqual(changed("strokes"), expected[glyph]);
+    assert.deepEqual(changed("medians"), expected[glyph]);
+    assert.deepEqual(fixed.radStrokes, data.radStrokes);
+
+    const drifted = { ...data, strokes: strokes.map((stroke, index) => (index === expected[glyph][0] ? "new" : stroke)) };
+    assert.equal(correctStrokeData(glyph, drifted), drifted);
+    assert.equal(correctStrokeData("形", data), data);
+  }
+
+  // The left-falling stroke of 开 starts inside the first horizontal, whose lower edge is near y=650.
+  const [, , leftFalling] = [...source.matchAll(/median: \[\[(\d+), (\d+)\]/gu)][1];
+  assert.ok(Number(leftFalling) > 650);
+});
+
 // Execute the real component with controlled hooks, pending loads, timers and sizes.
 async function writingLifecycleHarness(realRenderer = false, intrinsicGrid = false) {
   const source = await read("app/knowledge/vocabulary/[publicId]/CharacterWritingPreview.tsx");
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
+  const corrections = await strokeDataCorrections();
   const hooks = [];
   const effects = [];
   const writers = [];
@@ -116,6 +155,7 @@ async function writingLifecycleHarness(realRenderer = false, intrinsicGrid = fal
       if (name === "react") return react;
       if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "fragment" };
       if (name.endsWith(".css")) return {};
+      if (name === "@/lib/strokeDataCorrections") return corrections;
       if (name === "hanzi-writer" && actualHanziWriter) return actualHanziWriter;
       if (name === "hanzi-writer") return {
         create: (container, glyph, options) => {
