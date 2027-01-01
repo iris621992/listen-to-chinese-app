@@ -1,0 +1,27 @@
+# Search engines and everyone else may read the site.
+User-agent: *
+Allow: /
+
+# Please do not use this site's lessons to train AI models.
+# Shared signal backed by Google, Microsoft, OpenAI and Anthropic.
+User-agent: __usage_ai-training
+Disallow: /
+
+# Crawlers that collect pages for AI training.
+# AI search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot) are left out
+# on purpose: they send readers here. Google-Extended and Applebot-Extended
+# do not affect Google Search or Apple search.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: MistralAI-Training
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Amazonbot
+Disallow: /
+
+# SEO data crawler.
+User-agent: AhrefsBot
+Disallow: /
