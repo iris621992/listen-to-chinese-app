@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { sharedPageRewrites } from "./lib/sharedPages.ts";
 
 const legacyProficiencyRedirects = [
   { source: "/hsk1", destination: "/resources?levelSystem=HSK&level=HSK1", permanent: false },
@@ -21,6 +22,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [...legacyProficiencyRedirects];
+  },
+  async rewrites() {
+    return { beforeFiles: sharedPageRewrites(), afterFiles: [], fallback: [] };
   },
   async headers() {
     return [

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePageQuery } from "@/components/usePageAddress";
 import VocabularySearchForm from "../VocabularySearchForm";
 import searchStyles from "../VocabularySearch.module.css";
 import styles from "./VocabularyDetailSearch.module.css";
@@ -50,7 +50,7 @@ const LABELS: Record<string, Labels> = {
 const CONTEXT_KEYS = ["uiLang", "lang", "knowledgeLang", "levelSystem", "level"] as const;
 
 export default function VocabularyDetailSearch() {
-  const params = useSearchParams();
+  const params = usePageQuery();
   const localeCode = params.get("uiLang") ?? params.get("lang") ?? "en";
   const labels = LABELS[localeCode] ?? LABELS.en;
   const query = params.get("q")?.trim() ?? "";

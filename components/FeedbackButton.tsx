@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 import { accountHref } from "@/lib/auth/accountLocale";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { FEEDBACK_IMAGES_MAX, sendFeedbackImages, shrinkImage } from "@/lib/feedbackImages";
 import { feedbackOutcome, type FeedbackOutcome } from "@/lib/feedbackReport";
 import { INTERFACE_LOCALE_PARAM } from "@/lib/proficiencyContext";
 import { getBrowserAuthClient } from "@/lib/supabase/authBrowser";
+import { usePagePath, usePageQuery } from "./usePageAddress";
 import styles from "./FeedbackButton.module.css";
 
 type Kind = "error" | "suggestion";
@@ -120,8 +120,8 @@ const COPY = {
 } as const;
 
 function FeedbackWidget() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const pathname = usePagePath();
+  const searchParams = usePageQuery();
   const locale = resolveInterfaceLocale(searchParams.get(INTERFACE_LOCALE_PARAM), searchParams.get("lang")).code === "vi"
     ? "vi" : "en";
   const copy = COPY[locale];

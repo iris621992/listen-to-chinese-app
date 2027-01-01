@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   enabledInterfaceLocales,
   resolveInterfaceLocale,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/proficiencyContext";
 import styles from "./Header.module.css";
 import { LearnerAuthLink } from "./LearnerAuthLink";
+import { usePagePath, usePageQuery } from "./usePageAddress";
 
 type HeaderLabels = {
   home: string;
@@ -323,9 +324,9 @@ function HeaderContent({
 }
 
 function LocalizedHeader() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = usePageQuery();
   const interfaceLocale = resolveInterfaceLocale(searchParams.get(INTERFACE_LOCALE_PARAM), searchParams.get("lang"));
   const hrefFor = (path: string) => contextHref(path, searchParams.toString());
 

@@ -14,7 +14,7 @@ let query = "";
 const modules = new Map();
 const styles = new Proxy({}, { get: (_, name) => String(name) });
 const stubs = {
-  "next/navigation": { useSearchParams: () => new URLSearchParams(query) },
+  "@/components/usePageAddress": { usePageQuery: () => new URLSearchParams(query) },
   "./CharacterGlyphArt": { default: () => null },
   "./CharacterLessonLayout": { default: ({ sections }) =>
     sections.map(section => createElement("section", { key: section.id, id: section.id, "data-label": section.label, "data-glyph": section.overview }, section.content)) },

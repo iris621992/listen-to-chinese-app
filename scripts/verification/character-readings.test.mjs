@@ -14,7 +14,7 @@ let query = "uiLang=vi";
 const modules = new Map();
 const styles = new Proxy({}, { get: (_, name) => String(name) });
 const stubs = {
-  "next/navigation": { useSearchParams: () => new URLSearchParams(query) },
+  "@/components/usePageAddress": { usePageQuery: () => new URLSearchParams(query) },
   "./CharacterGlyphArt": { default: () => null },
   "./CharacterLessonLayout": { default: ({ sections, cue, summary }) => [
     cue && createElement("p", { key: "cue" }, cue), summary && createElement("p", { key: "summary" }, summary),
