@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { sharedPageQuery, sharedPageRewrites, visiblePath } from "../../lib/sharedPages.ts";
 
@@ -60,4 +60,19 @@ test("every enabled language is kept, and every kept page exists and never holds
     const ordinary = read(file).match(/import Page from "@\/(.*)";/u)[1];
     for (const source of [read(file), read(`${ordinary}.tsx`)]) assert.doesNotMatch(source, /authServer|next\/headers|cookies\(/u);
   }
+});
+
+test("links to a lesson never load it ahead, or a list would ask the database for dozens at the same time", () => {
+  const files = ["app", "components"].flatMap((folder) => readdirSync(new URL(`../../${folder}`, import.meta.url), { recursive: true })
+    .filter((name) => name.endsWith(".tsx")).map((name) => `${folder}/${name}`));
+  let found = 0;
+  for (const file of files) {
+    for (const [link] of read(file).matchAll(/<Link\b(?:=>|[^>])*>/gu)) {
+      if (!/knowledge\/(?:vocabulary|characters)\/\$|entry\.href|source\.href|href=\{href\}/u.test(link)) continue;
+      if (file === "app/knowledge/_library/parts.tsx" && link === "<Link href={href}>") continue; // the practice banner
+      found += 1;
+      assert.match(link, /prefetch=\{false\}/u, `${file}: ${link}`);
+    }
+  }
+  assert.ok(found >= 9, `only ${found} lesson links were found`);
 });

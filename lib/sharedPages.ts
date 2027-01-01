@@ -2,6 +2,8 @@
  * Lesson pages are the same for every reader, so Vercel keeps finished copies of them close to each reader.
  * A kept page cannot read the address's query, so next.config.ts sends the plain language choices here as a path:
  * /knowledge/characters?uiLang=vi&lang=vi is served by app/shared/[context] with the context "vi.vi.none".
+ * Links to a word or character say prefetch={false}: a list would otherwise have dozens of lessons made at the same
+ * time, which the database cannot answer.
  * Any other query (a search, a level, a filter) is left to the ordinary page, which is made for each request.
  */
 const NONE = "none";

@@ -355,7 +355,7 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
               <span className={styles.groupCount}>{characterItems.length}</span>
             </div>
             <div className={styles.resultList}>
-              {characterItems.map(item => <Link key={item.character_key} className={styles.resultCard}
+              {characterItems.map(item => <Link prefetch={false} key={item.character_key} className={styles.resultCard}
                 href={{
                   pathname: `/knowledge/characters/${item.character_key}`,
                   query: {
@@ -461,6 +461,7 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
                     <div className={styles.resultList}>
                       {result.items.map((item) => (
                         <Link
+                          prefetch={false}
                           key={item.publicId}
                           href={{
                             pathname: `/knowledge/vocabulary/${item.publicId}`,

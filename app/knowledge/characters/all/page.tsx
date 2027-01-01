@@ -28,7 +28,7 @@ export default async function AllCharactersPage({ searchParams }: { searchParams
   return <EntryBrowser family="characters" locale={locale} context={context} modes={modes}
     items={characters && [...characters].sort((left, right) => byPinyin.compare(left.pinyin[0] ?? "", right.pinyin[0] ?? ""))}
     view={{ by: one("by"), value: one("value"), page: one("page") }}>
-    {shown => <div className={styles.characterGrid}>{shown.map(character => <Link key={character.key} href={{ pathname: `/knowledge/characters/${character.key}`, query: context }}
+    {shown => <div className={styles.characterGrid}>{shown.map(character => <Link key={character.key} href={{ pathname: `/knowledge/characters/${character.key}`, query: context }} prefetch={false}
       className={styles.characterCard}>
       <span lang="zh" className={styles.glyph}>{character.glyph}</span>
       <strong>{character.pinyin.join(", ")}</strong>

@@ -25,7 +25,7 @@ export default async function AllWordsPage({ searchParams }: { searchParams: Lib
   return <EntryBrowser family="vocabulary" locale={locale} context={context} modes={modes}
     items={words && [...words].sort((left, right) => byPinyin.compare(left.pronunciation, right.pronunciation))}
     view={{ by: one("by"), value: one("value"), page: one("page") }}>
-    {shown => <div className={styles.wordGrid}>{shown.map(word => <Link key={word.publicId} href={{ pathname: `/knowledge/vocabulary/${word.publicId}`, query: context }}
+    {shown => <div className={styles.wordGrid}>{shown.map(word => <Link key={word.publicId} href={{ pathname: `/knowledge/vocabulary/${word.publicId}`, query: context }} prefetch={false}
       className={styles.wordCard}>
       <span className={styles.wordHead}>
         <span lang="zh" className={styles.word}>{word.displayForm}</span><strong>{word.pronunciation}</strong>

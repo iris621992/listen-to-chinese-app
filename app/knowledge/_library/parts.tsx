@@ -70,7 +70,7 @@ export function Shortcuts({ path, context, items }: {
 
 export type Entry = { id: string; href: string; form: string; reading: string; extra?: string; meaning: string; glyphClass?: string };
 
-/** A few entries to start from, the first one large. */
+/** A few entries to start from, the first one large. Lessons are not loaded ahead: see lib/sharedPages.ts. */
 export function EntryCards({ entries, context, first, read, glyphClass }: {
   entries: readonly Entry[]; context: LearnerContext; first: string; read: (form: string) => string; glyphClass: string;
 }) {
@@ -78,7 +78,7 @@ export function EntryCards({ entries, context, first, read, glyphClass }: {
     {entries.map((entry, index) => {
       const lead = index === 0;
       const form = entry.glyphClass ?? glyphClass;
-      return <Link key={entry.id} href={{ pathname: entry.href, query: context }} className={lead ? styles.leadEntry : styles.entry}>
+      return <Link key={entry.id} href={{ pathname: entry.href, query: context }} prefetch={false} className={lead ? styles.leadEntry : styles.entry}>
         {lead && <span aria-hidden="true" lang="zh" className={`${styles.shade} ${form}`}>{entry.form}</span>}
         {lead && <span className={styles.leadLabel}>{first}</span>}
         <span lang="zh" className={`${styles.form} ${form}`}>{entry.form}</span>
@@ -105,7 +105,7 @@ export function ContrastPair({ contrast, question, source }: {
   return <div className={styles.contrast}>
     {question && <h3>{question}</h3>}
     <div className={styles.pair}><Side side={contrast.sides[0]} /><Side side={contrast.sides[1]} /></div>
-    <Link href={source.href} className={styles.textLink}>{source.label} →</Link>
+    <Link href={source.href} prefetch={false} className={styles.textLink}>{source.label} →</Link>
   </div>;
 }
 

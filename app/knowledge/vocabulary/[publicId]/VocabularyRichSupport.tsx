@@ -94,7 +94,7 @@ function LinkedWord({ word, pinyin, wordLinks }: {
   wordLinks?: VocabularyWordLinks;
 }) {
   const href = wordLinks?.[`${word} ${pinyin}`] ?? wordLinks?.[word];
-  return href ? <Link href={href} className={styles.wordLink}>{word}</Link> : word;
+  return href ? <Link href={href} prefetch={false} className={styles.wordLink}>{word}</Link> : word;
 }
 
 function RelationTarget({
