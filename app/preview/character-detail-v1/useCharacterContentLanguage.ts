@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePageQuery } from "@/components/usePageAddress";
 import { resolveCharacterContentLanguage } from "@/lib/characterContentLanguage";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { KNOWLEDGE_LANGUAGE_PARAM, type KnowledgeLanguage } from "@/lib/knowledgeLanguage";
@@ -8,7 +8,7 @@ import { KNOWLEDGE_LANGUAGE_PARAM, type KnowledgeLanguage } from "@/lib/knowledg
 // Every language is already in the lesson, so switching only rewrites the address.
 // A server navigation is not needed, and an unsaved Admin draft stays on the page.
 export function useCharacterContentLanguage() {
-  const params = useSearchParams();
+  const params = usePageQuery();
   const language = resolveCharacterContentLanguage({
     uiLang: params.get("uiLang"), lang: params.get("lang"),
     contentLang: params.get("contentLang"), knowledgeLang: params.get(KNOWLEDGE_LANGUAGE_PARAM),

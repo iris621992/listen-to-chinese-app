@@ -174,7 +174,7 @@ export default function SavedList({ locale, library, notes, initialQuery = "", c
                 ? (vi ? "Trong bộ: " : "In: ") + inCollections.join(", ")
                 : (vi ? "Chưa xếp vào bộ sưu tập nào" : "Not in any collection")}</p>
               <div className={styles.itemActions}>
-                {href ? <Link className={styles.textButton} href={href}>{vi ? "Xem bài" : "Open lesson"}</Link> : null}
+                {href ? <Link className={styles.textButton} href={href} prefetch={false}>{vi ? "Xem bài" : "Open lesson"}</Link> : null}
                 {notes ? <ItemNotes locale={locale} item={item} headword={item.text ?? undefined} className={styles.textButton}
                   onSaved={() => router.refresh()} /> : null}
                 {collectionId ? <button type="button" className={styles.textButton} disabled={busy}

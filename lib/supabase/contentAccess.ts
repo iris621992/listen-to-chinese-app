@@ -20,7 +20,7 @@ export const SHARED_READS: ReadonlySet<string> = new Set([
 
 const REST = "/rest/v1/";
 const VERSION_READ = `${REST}rpc/published_content_version_v1`;
-const VERSION_MS = 10_000;
+export const VERSION_MS = 1_000;
 const MISSING_MS = 5 * 60_000;
 const VERSION_TIMEOUT_MS = 2_500;
 /** A new publication changes the version and with it every key, so this only limits how long unused copies are kept. */

@@ -148,7 +148,7 @@ export default function NotesList({ locale, notes, saved, initialAbout }: {
                       {note.pinned ? (vi ? "Bỏ ghim" : "Unpin") : (vi ? "Ghim lên đầu" : "Pin to top")}</button>
                     {item?.text && filter.about !== itemKey(item) ? <button type="button" className={styles.textButton}
                       onClick={() => change({ ...ALL, about: itemKey(item) })}>{vi ? "Mọi ghi chú về" : "All notes about"}&nbsp;<span lang="zh">{item.text}</span></button> : null}
-                    {href ? <Link className={styles.textButton} href={href}>{vi ? "Xem bài" : "Open lesson"}</Link> : null}
+                    {href ? <Link className={styles.textButton} href={href} prefetch={false}>{vi ? "Xem bài" : "Open lesson"}</Link> : null}
                     <button type="button" className={styles.textButton} style={{ color: "var(--status-danger)" }} disabled={busy}
                       onClick={() => { void remove(note); }}>{vi ? "Xóa" : "Delete"}</button>
                     {note.body.length > 400 ? <button type="button" className={`${styles.textButton} ${styles.end}`}

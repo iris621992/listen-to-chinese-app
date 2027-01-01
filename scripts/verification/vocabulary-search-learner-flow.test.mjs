@@ -71,7 +71,7 @@ test("Search forms preserve learner context, family selection, and the originati
   assert.match(searchForm, /initialFamilies/u);
   assert.match(searchForm, /name="searchBy"/u);
   assert.match(searchForm, /defaultValue=\{initialSearchBy\}/u);
-  assert.match(detailSearch, /useSearchParams/u);
+  assert.match(detailSearch, /usePageQuery/u);
   assert.match(detailSearch, /params\.get\("q"\)/u);
   assert.match(detailSearch, /params\.getAll\("family"\)/u);
   assert.match(detailSearch, /params\.get\("searchBy"\)/u);

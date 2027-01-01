@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePagePath, usePageQuery } from "@/components/usePageAddress";
 import {
   KNOWLEDGE_LANGUAGE_PARAM,
   VOCABULARY_LOCALE_CHANGE_EVENT,
@@ -19,9 +20,9 @@ export default function KnowledgeLanguageToggle({
   userLanguageLabel,
   compact = false,
 }: Props) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = usePageQuery();
 
   function select(nextValue: KnowledgeLanguage) {
     if (nextValue === value) return;

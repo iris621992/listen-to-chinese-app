@@ -29,7 +29,7 @@ export default function CharacterCard({ glyphs, characters, locale, query }: {
     <CharacterWritingPreview key={glyph} glyph={glyph} writing={buildCharacterWritingAsset(glyph)}
       labels={{ replay: copy.replay, unavailable: copy.noWriting }} />
     {facts.length > 0 && <dl>{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
-    {entry && <Link href={{ pathname: `/knowledge/characters/${entry.key}`, query }}>{copy.openCharacter(glyph)} →</Link>}
+    {entry && <Link href={{ pathname: `/knowledge/characters/${entry.key}`, query }} prefetch={false}>{copy.openCharacter(glyph)} →</Link>}
     <small>{copy.source}: Hanzi Writer Data · Arphic Public License</small>
   </section>;
 }
