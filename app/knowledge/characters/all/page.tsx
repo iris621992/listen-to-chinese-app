@@ -8,8 +8,11 @@ import { libraryCopy } from "../../_library/copy";
 import { pinyinLetter } from "../../_library/browse";
 import EntryBrowser, { type Mode } from "../../_library/EntryBrowser";
 import styles from "../../_library/Library.module.css";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
+
+export const generateMetadata = listMetadata("allCharacters");
 
 export default async function AllCharactersPage({ searchParams }: { searchParams: LibrarySearchParams }) {
   const { locale, context, one } = await readLibraryContext(searchParams);

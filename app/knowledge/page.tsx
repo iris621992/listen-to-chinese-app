@@ -14,6 +14,7 @@ import { libraryCopy } from "./_library/copy";
 import { Mixed } from "./grammar/ChineseText";
 import VocabularySearchForm from "./vocabulary/VocabularySearchForm";
 import styles from "./vocabulary/VocabularySearch.module.css";
+import { listMetadata } from "@/lib/listMetadata";
 
 type Props = {
   searchParams?: Promise<{
@@ -265,6 +266,8 @@ function SearchState({
     </div>
   );
 }
+
+export const generateMetadata = listMetadata("knowledge");
 
 export default async function KnowledgeSearchPage({ searchParams }: Props) {
   const query = await searchParams;

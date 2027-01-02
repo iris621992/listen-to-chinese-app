@@ -58,7 +58,7 @@ test("every enabled language is kept, and every kept page exists and never holds
   for (const path of new Set(rewrites.map(({ destination }) => destination.replace(/^\/shared\/[^/]+/u, "").replace(/:(\w+)/gu, "[$1]")))) {
     const file = `app/shared/[context]${path}/page.tsx`;
     assert.ok(existsSync(new URL(`../../${file}`, import.meta.url)), file);
-    const ordinary = read(file).match(/import Page from "@\/(.*)";/u)[1];
+    const ordinary = read(file).match(/import Page\b.* from "@\/(.*)";/u)[1];
     for (const source of [read(file), read(`${ordinary}.tsx`)]) assert.doesNotMatch(source, /authServer|next\/headers|cookies\(/u);
   }
 });

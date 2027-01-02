@@ -4,8 +4,11 @@ import { practiceGroups, practiceOverview } from "@/lib/practice/bank";
 import { preservedLearnerContextQuery, type LearnerContextQueryInput } from "@/lib/proficiencyContext";
 import PracticeBuilder from "./PracticeBuilder";
 import styles from "./Practice.module.css";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
+
+export const generateMetadata = listMetadata("practice");
 
 export default async function PracticePage({ searchParams }: {
   searchParams: Promise<LearnerContextQueryInput & { uiLang?: string; lang?: string }>;

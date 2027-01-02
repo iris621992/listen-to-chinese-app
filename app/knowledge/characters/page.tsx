@@ -14,6 +14,7 @@ import {
   Band, ContrastPair, EntryCards, Hero, LibraryPage, LibrarySearch, Notice, PracticeBanner, SectionHead, Shortcuts,
 } from "../_library/parts";
 import styles from "../_library/Library.module.css";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,8 @@ async function Contrasts({ characters, locale, context }: {
       question={copy.lookalikeQuestion(LOOKALIKE, lookalike.sides[1].form)} />}
   </Band>;
 }
+
+export const generateMetadata = listMetadata("characters");
 
 export default async function CharactersPage({ searchParams }: { searchParams: LibrarySearchParams }) {
   const { locale, context } = await readLibraryContext(searchParams);

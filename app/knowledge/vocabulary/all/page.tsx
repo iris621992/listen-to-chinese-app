@@ -7,8 +7,11 @@ import { readLibraryContext, type LibrarySearchParams } from "../../_library/con
 import { pinyinLetter } from "../../_library/browse";
 import EntryBrowser, { type Mode } from "../../_library/EntryBrowser";
 import styles from "../../_library/Library.module.css";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
+
+export const generateMetadata = listMetadata("allWords");
 
 export default async function AllWordsPage({ searchParams }: { searchParams: LibrarySearchParams }) {
   const { locale, context, one } = await readLibraryContext(searchParams);

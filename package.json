@@ -31,7 +31,7 @@
     "test:learner-profile-avatar": "node --test scripts/verification/learner-profile-avatar.test.mjs",
     "test:feedback-report": "node --test scripts/verification/feedback-report.test.mjs",
     "test:saved-library": "node --test scripts/verification/learner-saved-library.test.mjs",
-    "test:published-content": "node --test scripts/verification/published-content-access.test.mjs scripts/verification/shared-pages.test.mjs scripts/verification/lesson-address.test.mjs",
+    "test:published-content": "node --test scripts/verification/published-content-access.test.mjs scripts/verification/shared-pages.test.mjs scripts/verification/lesson-address.test.mjs scripts/verification/page-metadata.test.mjs",
     "test:practice": "node --test scripts/verification/practice.test.mjs"
   },
   "dependencies": {

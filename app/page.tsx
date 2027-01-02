@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getHomeCopy } from "@/lib/homeCopy";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
+import { listMetadata } from "@/lib/listMetadata";
 
 type Props = {
   searchParams: Promise<{ uiLang?: string; lang?: string; levelSystem?: string; level?: string }>;
@@ -23,6 +24,8 @@ function ContextLink({
 }) {
   return <Link href={{ pathname: href, query }} className={className}>{children}</Link>;
 }
+
+export const generateMetadata = listMetadata("home");
 
 export default async function Home({ searchParams }: Props) {
   const query = await searchParams;

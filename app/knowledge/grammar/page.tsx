@@ -16,6 +16,7 @@ import {
 } from "../_library/parts";
 import styles from "../_library/Library.module.css";
 import { Mixed } from "./ChineseText";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +58,8 @@ async function GrammarContrast({ entry, locale, context }: {
       source={{ label: copy.contrast.source(inLanguage(entry.title, locale)), href: { pathname: pageHref(entry.key), query: context } }} />
   </Band>;
 }
+
+export const generateMetadata = listMetadata("grammar");
 
 export default async function GrammarPage({ searchParams }: { searchParams: LibrarySearchParams }) {
   const { locale, context } = await readLibraryContext(searchParams);
