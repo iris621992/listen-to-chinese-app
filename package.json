@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:vocabulary-search && npm run test:knowledge-language && npm run test:home-port && npm run test:learner-account && npm run test:saved-library && npm run test:practice && npm run test:learner-profile-avatar && npm run test:feedback-report && npm run test:character-detail && npm run test:published-content && npm run test:architecture-direction && next build && npm run test:vocabulary-detail",
+    "build": "npm run test:vocabulary-search && npm run test:knowledge-language && npm run test:home-port && npm run test:learner-account && npm run test:saved-library && npm run test:practice && npm run test:learner-profile-avatar && npm run test:feedback-report && npm run test:character-detail && npm run test:published-content && npm run test:visit-counter && npm run test:architecture-direction && next build && npm run test:vocabulary-detail",
     "start": "next start",
     "lint": "eslint .",
     "test:architecture-direction": "node --test scripts/verification/architecture-direction.test.mjs",
@@ -31,6 +31,7 @@
     "test:learner-profile-avatar": "node --test scripts/verification/learner-profile-avatar.test.mjs",
     "test:feedback-report": "node --test scripts/verification/feedback-report.test.mjs",
     "test:saved-library": "node --test scripts/verification/learner-saved-library.test.mjs",
+    "test:visit-counter": "node --test scripts/verification/visit-counter.test.mjs",
     "test:published-content": "node --test scripts/verification/published-content-access.test.mjs scripts/verification/shared-pages.test.mjs scripts/verification/lesson-address.test.mjs scripts/verification/page-metadata.test.mjs",
     "test:practice": "node --test scripts/verification/practice.test.mjs"
   },
