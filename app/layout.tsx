@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Inter, Noto_Sans_Arabic } from "next/font/google";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { Header } from "@/components/Header";
+import { SiteVisit } from "@/components/SiteVisit";
 import { VisitCounter } from "@/components/VisitCounter";
 import "./globals.css";
 import "./home-fidelity.css";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <FeedbackButton />
         <VisitCounter />
+        <SiteVisit />
       </body>
     </html>
   );

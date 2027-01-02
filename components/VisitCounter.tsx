@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { rememberSource } from "@/lib/signupSource";
+import { vietnamDay } from "@/lib/siteVisit";
+import { visitsMeasured } from "@/lib/visitChoice";
 import { visitSource } from "@/lib/visitSource";
 
 const COUNTED = "yunchinese.visit-counted";
@@ -11,11 +14,12 @@ const COUNTED = "yunchinese.visit-counted";
  */
 export function VisitCounter() {
   useEffect(() => {
-    if (!/^(www\.)?yunchinese\.com$/u.test(location.hostname) || navigator.webdriver) return;
+    if (navigator.webdriver || !visitsMeasured()) return;
     try {
       if (sessionStorage.getItem(COUNTED)) return;
       sessionStorage.setItem(COUNTED, "1");
       const visit = visitSource(location.href, document.referrer);
+      if (visit) rememberSource(visit, vietnamDay(Date.now()));
       const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
       if (!visit || !key) return;
       void fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/record_marketing_visit_v1`, {
