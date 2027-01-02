@@ -26,7 +26,7 @@ test("Knowledge Search is canonical at /knowledge and uses the public Vocabulary
   assert.doesNotMatch(adapter, /\.from\(/u, "Search must use the learner-safe RPC rather than direct table reads.");
 
   assert.match(knowledgePage, /loadVocabularySearch\(rawQuery/u);
-  assert.match(knowledgePage, /pathname:\s*`\/knowledge\/vocabulary\/\$\{item\.publicId\}`/u);
+  assert.match(knowledgePage, /pathname:\s*wordPath\(item, result\.items\)/u);
   assert.match(knowledgePage, /family:\s*selectedFamilies/u);
   assert.match(knowledgePage, /unsupportedSelected/u);
   assert.match(knowledgePage, /hiện chỉ Từ vựng có chức năng tìm kiếm đang hoạt động/u);

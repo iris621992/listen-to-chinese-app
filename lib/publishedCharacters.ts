@@ -19,10 +19,13 @@ export async function searchPublishedCharacters(query: string, scope: string) {
   };
 }
 
-export async function readPublishedCharacter(key: string) {
-  if (!characterKey.test(key)) return null;
+/** Reads a lesson by its permanent key or by the character itself. */
+export async function readPublishedCharacter(address: string) {
+  const byKey = characterKey.test(address);
+  if (!byKey && !/^\p{Script=Han}$/u.test(address)) return null;
   const { data, error } = await createServerSupabaseClient({ shared: true }).from("hanzi_character_current_publications_v2")
-    .select("revision, lesson").eq("character_key", key).maybeSingle();
+    .select("character_key, primary_glyph, revision, lesson").eq(byKey ? "character_key" : "primary_glyph", address)
+    .order("published_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error("Could not load the published character.");
   if (!data?.lesson || typeof data.lesson !== "object" || Array.isArray(data.lesson)
     || !Number.isSafeInteger(data.revision) || data.revision < 1) return null;
@@ -31,6 +34,8 @@ export async function readPublishedCharacter(key: string) {
   const presentation = rawPresentation && typeof rawPresentation === "object" && !Array.isArray(rawPresentation)
     ? rawPresentation as Record<string, unknown> : {};
   return {
+    key: data.character_key as string,
+    glyph: data.primary_glyph as string,
     revision: data.revision as number,
     lesson: { character, relations, draft_presentation: {
       writing_groups: presentation.writing_groups,

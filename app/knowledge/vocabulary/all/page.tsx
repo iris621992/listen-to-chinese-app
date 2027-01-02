@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listWords } from "@/lib/knowledgeLibrary";
+import { wordPath } from "@/lib/lessonAddress";
 import { posLabel } from "@/lib/vocabularyPosLabels";
 import type { VocabularySearchItem } from "@/lib/vocabularySearch";
 import { readLibraryContext, type LibrarySearchParams } from "../../_library/context";
@@ -25,7 +26,7 @@ export default async function AllWordsPage({ searchParams }: { searchParams: Lib
   return <EntryBrowser family="vocabulary" locale={locale} context={context} modes={modes}
     items={words && [...words].sort((left, right) => byPinyin.compare(left.pronunciation, right.pronunciation))}
     view={{ by: one("by"), value: one("value"), page: one("page") }}>
-    {shown => <div className={styles.wordGrid}>{shown.map(word => <Link key={word.publicId} href={{ pathname: `/knowledge/vocabulary/${word.publicId}`, query: context }} prefetch={false}
+    {shown => <div className={styles.wordGrid}>{shown.map(word => <Link key={word.publicId} href={{ pathname: wordPath(word, words ?? []), query: context }} prefetch={false}
       className={styles.wordCard}>
       <span className={styles.wordHead}>
         <span lang="zh" className={styles.word}>{word.displayForm}</span><strong>{word.pronunciation}</strong>

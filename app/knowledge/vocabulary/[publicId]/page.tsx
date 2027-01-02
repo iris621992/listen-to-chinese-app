@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import PracticeLink from "@/components/PracticeLink";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import {
   resolveKnowledgeContentLocale,
   resolveKnowledgeLanguage,
 } from "@/lib/knowledgeLanguage";
+import { lessonPath, readAddress, withAddressQuery } from "@/lib/lessonAddress";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
+import { findWordAtAddress } from "@/lib/vocabularyAddress";
 import { withVocabularyCharacterDisplayFallback, loadVocabularyCharacterDelivery } from "@/lib/vocabularyCharacterDelivery";
 import { loadPublishedCharacterOverviews, withPublishedCharacterFacts } from "@/lib/vocabularyCharacterFacts";
 import { loadVocabularyDetail } from "@/lib/vocabularyDetail";
@@ -27,7 +29,7 @@ type Props = {
 };
 
 export default async function VocabularyDetailPage({ params, searchParams }: Props) {
-  const { publicId } = await params;
+  const address = readAddress((await params).publicId);
   const query = await searchParams;
   const interfaceLocale = resolveInterfaceLocale(query?.uiLang, query?.lang);
   const knowledgeLanguage = resolveKnowledgeLanguage(query?.knowledgeLang);
@@ -41,9 +43,16 @@ export default async function VocabularyDetailPage({ params, searchParams }: Pro
     level: query?.level,
   });
 
+  const word = await findWordAtAddress(address);
+  if (word.status === "NOT_FOUND") notFound();
+  // Words written alike: the search results tell them apart.
+  if (word.status === "SEVERAL") {
+    redirect(withAddressQuery("/knowledge", { ...learnerContextQuery, q: address, family: "vocabulary", searchBy: "written" }));
+  }
+  const publicId = word.status === "FOUND" ? word.publicId : null;
   const [result, characterResult] = await Promise.all([
-    loadVocabularyDetail(publicId, knowledgeContentLocale),
-    loadVocabularyCharacterDelivery(publicId, interfaceLocale.code),
+    publicId ? loadVocabularyDetail(publicId, knowledgeContentLocale) : { status: "DATABASE_ERROR" as const },
+    publicId ? loadVocabularyCharacterDelivery(publicId, interfaceLocale.code) : { status: "UNAVAILABLE" as const },
   ]);
 
   if (result.status === "NOT_FOUND" || result.status === "INVALID_INPUT") notFound();
@@ -60,6 +69,14 @@ export default async function VocabularyDetailPage({ params, searchParams }: Pro
         <p className={styles.unavailable}>{labels.unavailable}</p>
       </main>
     );
+  }
+
+  if (address === publicId) {
+    // An old address. A word that shares its written form with another one stays here.
+    const written = await findWordAtAddress(readAddress(encodeURIComponent(result.detail.displayForm)));
+    if (written.status === "FOUND" && written.publicId === publicId) {
+      permanentRedirect(withAddressQuery(lessonPath("vocabulary", result.detail.displayForm), query));
+    }
   }
 
   const projectedCharacters = withVocabularyCharacterDisplayFallback(

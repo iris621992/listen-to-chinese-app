@@ -362,7 +362,7 @@ function LocalizedHeader() {
     const isVocabularyDetail = pathParts.length === 4
       && pathParts[1] === "knowledge"
       && pathParts[2] === "vocabulary"
-      && /^vocab_[a-f0-9]{64}$/u.test(pathParts[3]);
+      && /^vocab_[a-f0-9]{64}$|%|[^\x00-\x7F]/u.test(pathParts[3]);
     const isCharacterDetail = pathParts.length === 4
       && pathParts[1] === "knowledge"
       && pathParts[2] === "characters";
