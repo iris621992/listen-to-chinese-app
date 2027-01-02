@@ -25,3 +25,5 @@ Disallow: /
 # SEO data crawler.
 User-agent: AhrefsBot
 Disallow: /
+
+Sitemap: https://yunchinese.com/sitemap.xml

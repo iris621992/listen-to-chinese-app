@@ -7,11 +7,13 @@ import {
   resolveKnowledgeLanguage,
 } from "@/lib/knowledgeLanguage";
 import { lessonPath, readAddress, withAddressQuery } from "@/lib/lessonAddress";
+import { pageMetadata, wordWords } from "@/lib/pageMetadata";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
 import { findWordAtAddress } from "@/lib/vocabularyAddress";
 import { withVocabularyCharacterDisplayFallback, loadVocabularyCharacterDelivery } from "@/lib/vocabularyCharacterDelivery";
 import { loadPublishedCharacterOverviews, withPublishedCharacterFacts } from "@/lib/vocabularyCharacterFacts";
 import { loadVocabularyDetail } from "@/lib/vocabularyDetail";
+import { posLabel } from "@/lib/vocabularyPosLabels";
 import { loadVocabularyWordLinks } from "@/lib/vocabularyWordLinks";
 import VocabularyDetailView from "./VocabularyDetailView";
 import { vocabularyDetailLabelsFor } from "./VocabularyDetailLabels";
@@ -27,6 +29,19 @@ type Props = {
     level?: string;
   }>;
 };
+
+export async function generateMetadata({ params, searchParams }: Props) {
+  const [{ publicId: part }, query] = await Promise.all([params, searchParams]);
+  const address = readAddress(part);
+  const word = await findWordAtAddress(address);
+  if (word.status !== "FOUND") return {};
+  const { code } = resolveInterfaceLocale(query?.uiLang, query?.lang);
+  const result = await loadVocabularyDetail(word.publicId, resolveKnowledgeContentLocale(code, resolveKnowledgeLanguage(query?.knowledgeLang)));
+  if (result.status !== "FOUND") return {};
+  // Only a word that shares its written form with another one is still shown at its id.
+  const path = address === word.publicId ? `/knowledge/vocabulary/${address}` : lessonPath("vocabulary", address);
+  return pageMetadata(wordWords(result.detail, code, posLabel), code, path);
+}
 
 export default async function VocabularyDetailPage({ params, searchParams }: Props) {
   const address = readAddress((await params).publicId);

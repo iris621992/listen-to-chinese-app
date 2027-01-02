@@ -12,6 +12,7 @@ import {
   Band, ContrastPair, EntryCards, Hero, LibraryPage, LibrarySearch, Notice, PracticeBanner, SectionHead, Shortcuts,
 } from "../_library/parts";
 import styles from "../_library/Library.module.css";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,8 @@ async function WordContrast({ word, locale, context }: {
     }} />
   </Band>;
 }
+
+export const generateMetadata = listMetadata("vocabulary");
 
 export default async function VocabularyPage({ searchParams }: { searchParams: LibrarySearchParams }) {
   await redirectOldSearch(searchParams);

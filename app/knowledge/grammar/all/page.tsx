@@ -10,6 +10,7 @@ import EntryBrowser, { type Mode } from "../../_library/EntryBrowser";
 import { LibrarySearch } from "../../_library/parts";
 import styles from "../../_library/Library.module.css";
 import { Formula, Mixed } from "../ChineseText";
+import { listMetadata } from "@/lib/listMetadata";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,8 @@ function Topics({ entries, locale, context }: {
     <Rows entries={members} locale={locale} context={context} />
   </section>);
 }
+
+export const generateMetadata = listMetadata("allGrammar");
 
 export default async function AllGrammarPage({ searchParams }: { searchParams: LibrarySearchParams }) {
   const { locale, context, one } = await readLibraryContext(searchParams);
