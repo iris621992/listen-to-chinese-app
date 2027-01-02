@@ -1,12 +1,14 @@
 /** Where a visit came from, for the daily totals in Admin. Reads only the address that brought the visitor. */
-const SITES: Record<string, RegExp> = {
+export const SITES: Record<string, RegExp> = {
   google: /(^|\.)google\./u, bing: /(^|\.)bing\.com$/u, facebook: /(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$/u,
   instagram: /(^|\.)instagram\.com$/u, reddit: /(^|\.)reddit\.com$/u, youtube: /(^|\.)(youtube\.com|youtu\.be)$/u,
   tiktok: /(^|\.)tiktok\.com$/u, zalo: /(^|\.)(zalo\.me|zaloapp\.com)$/u,
 };
 
+export type VisitSource = { p_source: string; p_post: string };
+
 /** Null when the visitor only moved within yunchinese.com, which is not a new visit. */
-export function visitSource(address: string, referrer: string): { p_source: string; p_post: string } | null {
+export function visitSource(address: string, referrer: string): VisitSource | null {
   const query = new URL(address).searchParams;
   const p_post = (query.get("utm_campaign") ?? "").slice(0, 40), named = (query.get("utm_source") ?? "").toLowerCase();
   if (named) return { p_source: Object.hasOwn(SITES, named) ? named : "other", p_post };

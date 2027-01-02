@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/authSiteUrl";
 import { getLearnerIdentity } from "@/lib/auth/learnerIdentity";
 import { accountHref, type AccountLocale } from "@/lib/auth/accountLocale";
+import { signupSourceData } from "@/lib/signupSource";
 import { createServerAuthClient } from "@/lib/supabase/authServer";
 
 const MAX_EMAIL_LENGTH = 254;
@@ -92,6 +93,7 @@ export async function signupLearner(formData: FormData) {
     password,
     options: {
       emailRedirectTo,
+      data: signupSourceData(formString(formData, "cameFrom")),
     },
   });
 
