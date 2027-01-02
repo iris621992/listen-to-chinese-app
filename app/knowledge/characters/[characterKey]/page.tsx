@@ -24,7 +24,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const publication = await readPublishedCharacter(readAddress(characterKey));
   const overview = publication && readCharacterOverview(publication.lesson.character);
   if (!publication || !overview) return {};
-  return pageMetadata(characterWords(overview, resolveCharacterContentLanguage(query).user),
+  return pageMetadata(characterWords(overview, resolveCharacterContentLanguage(query).user, publication.lesson.character),
     resolveInterfaceLocale(query.uiLang, query.lang).code, lessonPath("characters", publication.glyph));
 }
 

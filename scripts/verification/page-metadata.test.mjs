@@ -28,6 +28,9 @@ test("characters and grammar have their own patterns", () => {
   const overview = { forms: [{ glyph: "年", strokeCount: 6 }], readings: [{ pinyin: "nián", hanViet: ["niên"], explanations: [{ vi: "年 có nghĩa là “năm”.", en: "年 means “year.”" }] }] };
   assert.deepEqual(characterWords(overview, "vi"), { title: "Chữ 年 (nián): nghĩa, cách viết, từ liên quan", description: "Hán Việt: Niên. 6 nét. 年 có nghĩa là “năm”." });
   assert.equal(characterWords(overview, "en").description, "6 strokes. 年 means “year.”");
+  const general = { semantic_orientations: { state: "present", items: [{ localizations: { vi: "Một đơn vị đo thời gian." } }] } };
+  assert.equal(characterWords(overview, "vi", general).description, "Hán Việt: Niên. 6 nét. Một đơn vị đo thời gian.");
+  assert.equal(characterWords(overview, "en", general).description, "6 strokes. 年 means “year.”");
   const page = { kind: "structure", glyph: "把", formula: "S + 把 + O", title: { vi: "Câu chữ 把", en: "The 把 sentence" }, use: { vi: "Nói ai làm gì.", en: "" }, meaning: { vi: "", en: "" } };
   assert.deepEqual(grammarWords(page, "vi"), { title: "Câu chữ 把: cách dùng và ví dụ", description: "Nói ai làm gì." });
   assert.equal(grammarWords({ ...page, glyph: "", formula: "虽然…，但是…", title: { vi: "Tuy … nhưng …", en: "" } }, "vi").title, "虽然…，但是…: Tuy … nhưng …");

@@ -60,14 +60,23 @@ export function wordWords(detail: VocabularyDetail, locale: string, posLabel: (c
   };
 }
 
-export function characterWords(overview: CharacterOverview, locale: "vi" | "en"): Words {
+/** The lesson's own general explanation of a character, which opens its page. */
+function generalMeaning(character: unknown, locale: "vi" | "en"): string | null {
+  const field = (character as { semantic_orientations?: { state?: unknown; items?: unknown } } | null)?.semantic_orientations;
+  if (field?.state !== "present" || !Array.isArray(field.items)) return null;
+  const text: unknown = field.items[0]?.localizations?.[locale];
+  return typeof text === "string" && text.trim() ? text : null;
+}
+
+export function characterWords(overview: CharacterOverview, locale: "vi" | "en", character?: unknown): Words {
   const [form] = overview.forms;
   const reading = unique(overview.readings.map(({ pinyin }) => pinyin)).join(", ");
   const name = reading ? `${form.glyph} (${reading})` : form.glyph;
   const hanViet = unique(overview.readings.flatMap((item) => item.hanViet))
     .map((value) => value.charAt(0).toLocaleUpperCase("vi") + value.slice(1)).join(", ");
   const strokes = form.strokeCount;
-  const meaning = overview.readings[0]?.explanations[0]?.[locale];
+  const meaning = generalMeaning(character, locale)
+    ?? overview.readings.map((item) => item.explanations[0]?.[locale]?.trim()).filter(Boolean).join("; ");
   return locale === "vi" ? {
     title: `Chữ ${name}: nghĩa, cách viết, từ liên quan`,
     description: summary([hanViet && `Hán Việt: ${hanViet}`, strokes ? `${strokes} nét` : null, meaning]),
