@@ -21,7 +21,8 @@ function sentTo(address) {
   }
   return null;
 }
-const WORD = `/knowledge/vocabulary/vocab_${"a1".repeat(32)}`;
+const WORD = `/knowledge/vocabulary/${encodeURIComponent("超市")}`;
+const OLD_WORD = `/knowledge/vocabulary/vocab_${"a1".repeat(32)}`;
 
 test("lesson pages with plain language choices are served from kept copies", () => {
   assert.equal(sentTo("/"), "/shared/none.none.none/home");
@@ -34,7 +35,7 @@ test("lesson pages with plain language choices are served from kept copies", () 
 test("searches, filters, levels and personal pages are still made for each request", () => {
   for (const address of ["/knowledge?uiLang=vi&q=hao", "/knowledge?family=characters", "/knowledge/vocabulary?q=hao",
     "/knowledge/characters/all?uiLang=vi&by=radical", "/knowledge/vocabulary/all?page=2", "/?uiLang=vi&levelSystem=HSK&level=HSK1",
-    "/?uiLang=xx", "/knowledge/vocabulary/vocab_1", "/practice?uiLang=vi", "/account?uiLang=vi", "/login"]) {
+    "/?uiLang=xx", "/knowledge/vocabulary/vocab_1", `${OLD_WORD}?uiLang=vi`, "/knowledge/characters/character_6bf827fb-93ac-4d3a-bd77-c958b321be6a", "/practice?uiLang=vi", "/account?uiLang=vi", "/login"]) {
     assert.equal(sentTo(address), null, address);
   }
 });
@@ -68,7 +69,7 @@ test("links to a lesson never load it ahead, or a list would ask the database fo
   let found = 0;
   for (const file of files) {
     for (const [link] of read(file).matchAll(/<Link\b(?:=>|[^>])*>/gu)) {
-      if (!/knowledge\/(?:vocabulary|characters)\/\$|entry\.href|source\.href|href=\{href\}/u.test(link)) continue;
+      if (!/(?:wordPath|lessonPath)\(|entry\.href|source\.href|href=\{href\}/u.test(link)) continue;
       if (file === "app/knowledge/_library/parts.tsx" && link === "<Link href={href}>") continue; // the practice banner
       found += 1;
       assert.match(link, /prefetch=\{false\}/u, `${file}: ${link}`);

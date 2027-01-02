@@ -13,7 +13,7 @@ import styles from "./SavedItemButton.module.css";
 
 type SaveState = "loading" | "guest" | "saved" | "unsaved" | "error";
 type Folder = { id: string; folder_name: string };
-/** publicId is the identifier in the lesson address: a Vocabulary public id or a character key. */
+/** publicId is the permanent identifier: a Vocabulary public id or a character key. */
 type Props = { kind: SavedKind; publicId: string; locale: string; headword?: string };
 
 export default function SavedItemButton({ kind, publicId, locale, headword }: Props) {

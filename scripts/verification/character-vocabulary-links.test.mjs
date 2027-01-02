@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
+import * as lessonAddress from "../../lib/lessonAddress.ts";
 
 const compiled = ts.transpileModule(readFileSync("lib/characterVocabularyLinks.ts", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -15,7 +16,7 @@ const word = (lookup_text, pinyin, family = "vocabulary") =>
 async function links(relations, respond, options = {}) {
   const calls = [];
   const module = { exports: {} };
-  new Function("require", "exports", compiled)(() => ({
+  new Function("require", "exports", compiled)((name) => name === "@/lib/lessonAddress" ? lessonAddress : ({
     createServerSupabaseClient: () => ({ rpc: (name, args) => {
       assert.equal(name, "get_public_vocabulary_entries");
       assert.equal(args.p_search_scope, "written");
@@ -32,7 +33,7 @@ test("published words link, unpublished words stay plain, and one search covers 
     text => found(text === "清" ? [entry(1, "清楚", "qīngchu"), entry(2, "清楚明白", "x")] : [entry(3, "感情", "gǎnqíng")]),
     { query: { uiLang: "vi" } });
   assert.deepEqual(result.links, {
-    清楚: `/knowledge/vocabulary/${id(1)}?uiLang=vi`, 感情: `/knowledge/vocabulary/${id(3)}?uiLang=vi`,
+    清楚: `/knowledge/vocabulary/${encodeURIComponent("清楚")}?uiLang=vi`, 感情: `/knowledge/vocabulary/${encodeURIComponent("感情")}?uiLang=vi`,
   });
   assert.deepEqual(result.calls, [["清", 0], ["感情", 0]]);
 });
@@ -66,6 +67,6 @@ test("a word authored with two readings links each reading to its own entry", as
   });
   // Only one of the two is published: the other stays plain text instead of borrowing the link.
   assert.deepEqual((await links(both, () => found([entry(2, "好学", "hàoxué")]), options)).links, {
-    "好学 hàoxué": `/knowledge/vocabulary/${id(2)}`,
+    "好学 hàoxué": `/knowledge/vocabulary/${encodeURIComponent("好学")}`,
   });
 });

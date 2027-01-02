@@ -2,6 +2,7 @@
 import "lxgw-wenkai-gb-web/lxgwwenkaigb-regular/result.min.css";
 import Link from "next/link";
 import { listCharacters, type LibraryCharacter } from "@/lib/knowledgeLibrary";
+import { lessonPath } from "@/lib/lessonAddress";
 import { readLibraryContext, type LibrarySearchParams } from "../../_library/context";
 import { libraryCopy } from "../../_library/copy";
 import { pinyinLetter } from "../../_library/browse";
@@ -28,7 +29,7 @@ export default async function AllCharactersPage({ searchParams }: { searchParams
   return <EntryBrowser family="characters" locale={locale} context={context} modes={modes}
     items={characters && [...characters].sort((left, right) => byPinyin.compare(left.pinyin[0] ?? "", right.pinyin[0] ?? ""))}
     view={{ by: one("by"), value: one("value"), page: one("page") }}>
-    {shown => <div className={styles.characterGrid}>{shown.map(character => <Link key={character.key} href={{ pathname: `/knowledge/characters/${character.key}`, query: context }} prefetch={false}
+    {shown => <div className={styles.characterGrid}>{shown.map(character => <Link key={character.key} href={{ pathname: lessonPath("characters", character.glyph), query: context }} prefetch={false}
       className={styles.characterCard}>
       <span lang="zh" className={styles.glyph}>{character.glyph}</span>
       <strong>{character.pinyin.join(", ")}</strong>

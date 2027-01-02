@@ -1,3 +1,4 @@
+import { wordPath } from "@/lib/lessonAddress";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const PUBLIC_ID = /^vocab_[a-f0-9]{64}$/u;
@@ -77,10 +78,11 @@ export async function loadCharacterVocabularyLinks({ glyphs, relations, locale, 
   const others = [...words.keys()].filter(word => !shared.some(glyph => word.includes(glyph))).slice(0, MAX_SINGLE_LOOKUPS);
   await Promise.allSettled([...shared.map(readAll), ...others.map(word => readPage(word, 0))]);
 
+  const listed = [...entries.values()].map(({ form }) => ({ displayForm: form }));
   const suffix = new URLSearchParams(query).toString();
   return Object.fromEntries([...words].flatMap(([word, readings]) => {
     const link = (key: string, entry?: Entry) =>
-      entry ? [[key, `/knowledge/vocabulary/${entry.publicId}${suffix ? `?${suffix}` : ""}`]] : [];
+      entry ? [[key, `${wordPath({ publicId: entry.publicId, displayForm: entry.form }, listed)}${suffix ? `?${suffix}` : ""}`]] : [];
     if (readings.size < 2) return link(word, matchEntry(word, [...readings][0] ?? "", entries));
     // Written alike, read differently: each reading links only to the entry with that same pinyin.
     return [...readings].flatMap(pinyin => link(`${word} ${pinyin}`, [...entries.values()].find(entry =>

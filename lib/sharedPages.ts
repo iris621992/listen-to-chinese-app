@@ -15,16 +15,21 @@ const CHOICES = [
   { name: "knowledgeLang", group: "know", value: "user|zh" },
 ] as const;
 
+/**
+ * A lesson's address is the word or character, which arrives percent-encoded (lib/lessonAddress.ts). Old addresses with an
+ * id are not kept: the ordinary page sends them on with their whole query.
+ */
+const WRITTEN = "[A-Za-z0-9]*(?:%[0-9A-Fa-f]{2}|[^\\x00-\\x7F])[^/]*";
 /** Kept pages and the query names that change what each one shows. */
 const PAGES = [
   { source: "/", path: "/home", changes: [] },
   { source: "/knowledge", path: "/knowledge", changes: ["q", "family", "searchBy", "cursor"] },
   { source: "/knowledge/vocabulary", path: "/knowledge/vocabulary", changes: ["q", "family", "searchBy"] },
   { source: "/knowledge/vocabulary/all", path: "/knowledge/vocabulary/all", changes: ["by", "value", "page"] },
-  { source: "/knowledge/vocabulary/:publicId(vocab_[a-f0-9]{64})", path: "/knowledge/vocabulary/:publicId", changes: [] },
+  { source: `/knowledge/vocabulary/:publicId(${WRITTEN})`, path: "/knowledge/vocabulary/:publicId", changes: [] },
   { source: "/knowledge/characters", path: "/knowledge/characters", changes: [] },
   { source: "/knowledge/characters/all", path: "/knowledge/characters/all", changes: ["by", "value", "page"] },
-  { source: "/knowledge/characters/:characterKey(character_[0-9a-f-]{36})", path: "/knowledge/characters/:characterKey", changes: [] },
+  { source: `/knowledge/characters/:characterKey(${WRITTEN})`, path: "/knowledge/characters/:characterKey", changes: [] },
 ] as const;
 const NEVER_KEPT = ["level", "levelSystem", "contentLang"];
 

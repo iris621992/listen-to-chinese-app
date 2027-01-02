@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import CharacterWritingPreview from "@/app/knowledge/vocabulary/[publicId]/CharacterWritingPreview";
 import type { LibraryCharacter, LibraryLocale } from "@/lib/knowledgeLibrary";
+import { lessonPath } from "@/lib/lessonAddress";
 import { buildCharacterWritingAsset } from "@/lib/vocabularyCharacterDelivery";
 import { lessonCopy } from "./lessonCopy";
 import styles from "./GrammarLesson.module.css";
@@ -29,7 +30,7 @@ export default function CharacterCard({ glyphs, characters, locale, query }: {
     <CharacterWritingPreview key={glyph} glyph={glyph} writing={buildCharacterWritingAsset(glyph)}
       labels={{ replay: copy.replay, unavailable: copy.noWriting }} />
     {facts.length > 0 && <dl>{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
-    {entry && <Link href={{ pathname: `/knowledge/characters/${entry.key}`, query }} prefetch={false}>{copy.openCharacter(glyph)} →</Link>}
+    {entry && <Link href={{ pathname: lessonPath("characters", entry.glyph), query }} prefetch={false}>{copy.openCharacter(glyph)} →</Link>}
     <small>{copy.source}: Hanzi Writer Data · Arphic Public License</small>
   </section>;
 }

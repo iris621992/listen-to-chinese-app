@@ -301,7 +301,7 @@ test("Vocabulary detail and Draft Preview repeated VI/EN changes keep navigation
       privateHandoff: false,
     },
     {
-      pathname: "/knowledge/vocabulary/vocab_" + "b".repeat(64),
+      pathname: "/knowledge/vocabulary/" + encodeURIComponent("超市"),
       knowledgeLang: "zh",
       privateHandoff: false,
     },
@@ -363,6 +363,7 @@ test("Vocabulary-only scroll preservation leaves all other Header navigation unc
     "/knowledge",
     "/knowledge/vocabulary",
     "/knowledge/vocabulary/search",
+    "/knowledge/vocabulary/all",
     "/preview",
     "/preview/vocabulary/other",
     "/knowledge/vocabulary/vocab_" + "a".repeat(63),

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { resolveInterfaceLocale } from "@/lib/interfaceLocaleRegistry";
 import { preservedLearnerContextQuery } from "@/lib/proficiencyContext";
+import { lessonPath, wordPath } from "@/lib/lessonAddress";
 import { inLanguage } from "@/lib/grammarText";
 import { searchPublishedCharacters } from "@/lib/publishedCharacters";
 import { isGrammarOpen, listGrammar, searchGrammar } from "@/lib/publishedGrammar";
@@ -357,7 +358,7 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
             <div className={styles.resultList}>
               {characterItems.map(item => <Link prefetch={false} key={item.character_key} className={styles.resultCard}
                 href={{
-                  pathname: `/knowledge/characters/${item.character_key}`,
+                  pathname: lessonPath("characters", item.primary_glyph),
                   query: {
                     ...learnerContextQuery,
                     ...(searchQuery ? { q: searchQuery, family: "characters", searchBy } : {}),
@@ -464,7 +465,7 @@ export default async function KnowledgeSearchPage({ searchParams }: Props) {
                           prefetch={false}
                           key={item.publicId}
                           href={{
-                            pathname: `/knowledge/vocabulary/${item.publicId}`,
+                            pathname: wordPath(item, result.items),
                             query: {
                               ...learnerContextQuery,
                               q: searchQuery,

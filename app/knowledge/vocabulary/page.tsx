@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { listWords, readWordContrast, type LibraryLocale } from "@/lib/knowledgeLibrary";
+import { wordPath } from "@/lib/lessonAddress";
 import { sessionHref } from "@/lib/practice/session";
 import type { VocabularySearchItem } from "@/lib/vocabularySearch";
 import { readLibraryContext, type LearnerContext, type LibrarySearchParams } from "../_library/context";
@@ -51,7 +52,7 @@ async function WordContrast({ word, locale, context }: {
   return contrast && <Band tone="wash">
     <SectionHead {...head} />
     <ContrastPair contrast={contrast} source={{
-      label: head.source(word.displayForm), href: { pathname: `/knowledge/vocabulary/${word.publicId}`, query: context },
+      label: head.source(word.displayForm), href: { pathname: wordPath(word), query: context },
     }} />
   </Band>;
 }
@@ -75,7 +76,7 @@ export default async function VocabularyPage({ searchParams }: { searchParams: L
         <EntryCards context={context} first={entries.first} read={entries.read} glyphClass={styles.word}
           entries={openingWords(words).map(word => ({
             id: word.publicId,
-            href: `/knowledge/vocabulary/${word.publicId}`,
+            href: wordPath(word, words),
             form: word.displayForm,
             reading: word.pronunciation,
             meaning: word.learnerSummary,

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import {
   listCharacters, readLookalikeContrast, readReadingContrast, type LibraryCharacter, type LibraryLocale,
 } from "@/lib/knowledgeLibrary";
+import { lessonPath } from "@/lib/lessonAddress";
 import { sessionHref } from "@/lib/practice/session";
 import { readLibraryContext, type LearnerContext, type LibrarySearchParams } from "../_library/context";
 import { libraryCopy } from "../_library/copy";
@@ -33,14 +34,14 @@ async function Contrasts({ characters, locale, context }: {
     lookalikeKey ? readLookalikeContrast(lookalikeKey, locale) : null,
   ]);
   if (!reading && !lookalike) return null;
-  const source = (glyph: string, key?: string) => ({
-    label: copy.contrast.source(glyph), href: { pathname: `/knowledge/characters/${key}`, query: context },
+  const source = (glyph: string) => ({
+    label: copy.contrast.source(glyph), href: { pathname: lessonPath("characters", glyph), query: context },
   });
   return <Band tone="wash">
     <SectionHead {...copy.contrast} />
-    {reading && <ContrastPair contrast={reading} source={source(TWO_READINGS, readingKey)}
+    {reading && <ContrastPair contrast={reading} source={source(TWO_READINGS)}
       question={copy.readingQuestion(TWO_READINGS, reading.sides.map(side => side.form))} />}
-    {lookalike && <ContrastPair contrast={lookalike} source={source(LOOKALIKE, lookalikeKey)}
+    {lookalike && <ContrastPair contrast={lookalike} source={source(LOOKALIKE)}
       question={copy.lookalikeQuestion(LOOKALIKE, lookalike.sides[1].form)} />}
   </Band>;
 }
@@ -62,7 +63,7 @@ export default async function CharactersPage({ searchParams }: { searchParams: L
         <EntryCards context={context} first={entries.first} read={entries.read} glyphClass={styles.glyph}
           entries={characters.slice(0, SHOWN).map(character => ({
             id: character.key,
-            href: `/knowledge/characters/${character.key}`,
+            href: lessonPath("characters", character.glyph),
             form: character.glyph,
             reading: character.pinyin.join(", "),
             extra: locale === "vi" ? character.hanViet.join(", ") : undefined,
