@@ -51,7 +51,8 @@ export function wordWords(detail: VocabularyDetail, locale: string, posLabel: (c
   const reading = unique(detail.pronunciations.map(({ pronunciation }) => pronunciation)).join(", ");
   const name = reading ? `${detail.displayForm} (${reading})` : detail.displayForm;
   const senses = detail.pronunciations.flatMap(({ readingItems }) => readingItems);
-  const kinds = unique(senses.map(({ partOfSpeechCode }) => posLabel(partOfSpeechCode, locale) ?? ""));
+  // The note on old codes, such as "(mã cũ)", is for the lesson page only. Three kinds leave room for the meaning.
+  const kinds = unique(senses.map(({ partOfSpeechCode }) => (posLabel(partOfSpeechCode, locale) ?? "").replace(/\s*[（(].*$/u, ""))).slice(0, 3);
   const hanViet = locale === "vi" && detail.hanViet ? `Hán Việt: ${detail.hanViet.text}` : "";
   const first = senses.find(({ shortLabel }) => shortLabel?.trim());
   return {

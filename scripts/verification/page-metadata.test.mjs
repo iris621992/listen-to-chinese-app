@@ -24,6 +24,12 @@ test("a word's title asks what it means, and its description comes from the less
   assert.match(wordWords(word, "ar", posLabel).title, /^ما معنى 超市/u);
 });
 
+test("a description names at most three kinds of word, without notes on old codes", () => {
+  const readingItems = ["Danh từ riêng (mã cũ)", "Động từ", "Tính từ", "Họ"].map((code) => ({ partOfSpeechCode: code, shortLabel: "Bìa", fullExplanation: null }));
+  const made = wordWords({ displayForm: "本", hanViet: null, pronunciations: [{ pronunciation: "běn", readingItems }] }, "vi", (code) => code);
+  assert.equal(made.description, "Danh từ riêng, Động từ, Tính từ. Bìa.");
+});
+
 test("characters and grammar have their own patterns", () => {
   const overview = { forms: [{ glyph: "年", strokeCount: 6 }], readings: [{ pinyin: "nián", hanViet: ["niên"], explanations: [{ vi: "年 có nghĩa là “năm”.", en: "年 means “year.”" }] }] };
   assert.deepEqual(characterWords(overview, "vi"), { title: "Chữ 年 (nián): nghĩa, cách viết, từ liên quan", description: "Hán Việt: Niên. 6 nét. 年 có nghĩa là “năm”." });
