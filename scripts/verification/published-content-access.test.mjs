@@ -30,6 +30,19 @@ function setup(answer = () => json({ entry: 1 })) {
 }
 const post = (body = "{}", headers = {}) => ({ method: "POST", body, headers: { authorization: `Bearer ${KEY}`, ...headers } });
 
+test("the same lesson asked for twice at the same moment is read once, and a failure reaches both", async () => {
+  const { state, read } = setup();
+  const answers = await Promise.all([read(DETAIL, post()), read(DETAIL, post()), read(DETAIL, post('{"p_locale_code":"en"}'))]);
+  assert.deepEqual(await Promise.all(answers.map((answer) => answer.json())), Array(3).fill({ entry: 1 }));
+  assert.equal(state.asked.length, 2);
+  const broken = setup(() => json({ message: "timeout" }, 500));
+  const failures = await Promise.all([broken.read(DETAIL, post()), broken.read(DETAIL, post())]);
+  assert.deepEqual(failures.map(({ status }) => status), [500, 500]);
+  assert.equal(broken.state.asked.length, 1);
+  await broken.read(DETAIL, post());
+  assert.equal(broken.state.asked.length, 2, "a failure is not remembered");
+});
+
 test("a published lesson is read once for every reader and again after a new publication", async () => {
   const { state, read } = setup();
   assert.deepEqual(await (await read(DETAIL, post())).json(), { entry: 1 });

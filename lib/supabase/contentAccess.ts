@@ -53,6 +53,24 @@ export function createSharedFetch(publishableKey: string, { request = fetch, kee
   /** Functions this database does not have yet, so that asking again does not cost a round trip on every page. */
   const missing = new Map<string, { answer: Stored; until: number }>();
 
+  /** Reads on their way, so that the same question is not sent twice at the same time. */
+  const asking = new Map<string, Promise<Stored>>();
+
+  async function readOnce(key: string[], load: () => Promise<Response>): Promise<Stored> {
+    let failed: Response | null = null;
+    try {
+      return await keep(key, async () => {
+        const response = await load();
+        if (response.ok) return store(response);
+        failed = response;
+        throw new Error("The published content could not be read.");
+      });
+    } catch (error) {
+      if (failed) return store(failed);
+      throw error;
+    }
+  }
+
   async function readVersion(origin: string): Promise<string | null> {
     try {
       const response = await request(`${origin}${VERSION_READ}`, {
@@ -104,20 +122,14 @@ export function createSharedFetch(publishableKey: string, { request = fetch, kee
     const published = await currentVersion(url.origin);
     if (published === null) return load();
 
-    let failed: Response | null = null;
-    try {
-      return restore(await keep(
-        ["published-content.v1", published, url.href, headers.get("accept") ?? "", String(init?.body ?? "")],
-        async () => {
-          const response = await load();
-          if (response.ok) return store(response);
-          failed = response;
-          throw new Error("The published content could not be read.");
-        },
-      ));
-    } catch (error) {
-      if (failed) return failed;
-      throw error;
+    // A page and its title ask for the same lesson at the same moment; the database answers them once.
+    const key = ["published-content.v1", published, url.href, headers.get("accept") ?? "", String(init?.body ?? "")];
+    const asked = JSON.stringify(key);
+    let answer = asking.get(asked);
+    if (!answer) {
+      answer = readOnce(key, load).finally(() => asking.delete(asked));
+      asking.set(asked, answer);
     }
+    return restore(await answer);
   };
 }
